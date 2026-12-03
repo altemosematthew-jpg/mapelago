@@ -222,3 +222,7 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 .mx-find a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
 .mx-find a:not([aria-current]):hover{color:var(--ink);border-bottom-color:var(--line)}
 .mx-find a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+/* Atlas keeps to one phone screen: a compact tab bar, and the opening instruction steps aside once an answer is shown */
+.app:has(> .mx-find) .mx-find a{min-height:36px;padding:3px 4px;font-size:15px}
+.app:has(> .mx-find) .mx-find{margin-bottom:4px}
+.app:has(#shown:not([hidden])) .lede{display:none!important}
