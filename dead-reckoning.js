@@ -3,8 +3,7 @@
 (function () {
   "use strict";
   var KEY = "dailycity:reckoning:v1", GAP = 60, K = 1100, WEIGHTS = [1, 1.5, 2, 2.5, 3];
-  var NAMES = { "Nizhniy Novgorod": "Nizhny Novgorod" }; // common English names, as in Mystery city (display only: the schedule goes by position)
-  var P = (window.DR_PLACES || []).map(function (a, i) { return { i: i, raw: a[0], name: NAMES[a[0]] || a[0], country: a[1], lat: a[2], lon: a[3], pop: a[4], capital: !!a[5], tier: a[6] }; });
+  var P = (window.DR_PLACES || []).map(function (a, i) { return { i: i, name: a[0], country: a[1], lat: a[2], lon: a[3], pop: a[4], capital: !!a[5], tier: a[6] }; });
   // Duet's source-checked places that aren't cities, from No. 14 on. "where" is shown on the reveal only.
   (window.DR_LANDMARKS || []).forEach(function (a) { P.push({ i: P.length, lm: true, name: a[0], country: a[1], lat: a[2], lon: a[3], kind: a[4], diff: a[5], clue: a[6], tier: 0 }); });
   var PACK_FROM = 22, NLM = P.length; // content pack 1 joins the landmarks from No. 22; the days before it keep their pools
@@ -80,7 +79,7 @@
           for (var j = 0; j < L; j++) {
             var p = P[pool[(k + j) % L]];
             if (last[p.i] !== undefined && d - last[p.i] <= (d >= HARD_FROM ? GAP + 15 : d >= NR ? Math.max(GAP, L - 8) : GAP)) continue; // from No. 17 a place rests until nearly the whole of its pool has had a turn
-            if (pass === 0 && (used[p.country] || p.country === m[1] || (p.raw || p.name) === m[0])) continue;
+            if (pass === 0 && (used[p.country] || p.country === m[1] || p.name === m[0])) continue;
             chosen = p.i; break;
           }
         if (chosen < 0) chosen = pool[k];

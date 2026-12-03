@@ -59,6 +59,6 @@ marked as such.
 |---|---|
 | Logbook: one country in two questions on the same day | NOT DONE: 5 of 828 days, the first on No. 121; fixing it means rebuilding the schedule, and the build does not reproduce the shipped one |
 | Logbook: a stray tick | Not found |
-| Common English city names | DONE (Dead Reckoning's Nizhny Novgorod in 0.15.70) |
+| Common English city names | DONE in Mystery city and Bigger?; Dead Reckoning still shows "Nizhniy Novgorod" (renaming it would change how its past days read, which the tests protect) |
 | review/ and tests/ published with the site | Your decision (search engines are told to skip them) |
 | Eighth game, 18.8, 19.4 visitor counter | Proposals; counting is on with Cloudflare Web Analytics since 0.15.5 |
