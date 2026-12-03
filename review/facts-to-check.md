@@ -94,3 +94,29 @@ Two UN figures will surprise players. Both are held out of Bigger city? pairs, V
 - Accents are kept: Türkiye, Curaçao, Brașov, Orașul Stalin (from 0.15.66).
 - Brașov: the question now asks what it was called "until 1960, when its old name came back" (Orașul Stalin). "Before 1960" was ambiguous, because it was Brașov before 1950 too. (The source line gives only 1960, so no other date is added.)
 - Pillau: the grader noted "Pillau was German in 1946". Pillau was German until 1945, under Soviet rule from 1945, and renamed Baltiysk in November 1946. The event now reads "Pillau, once German, now in the Soviet Union, is renamed Baltiysk" (1946). If the note meant something else, it needs Matthew's word and a source.
+
+## Fact-check results (Gemini, 3 Dec 2026), applied in 0.15.72
+| Item | Result | What changed |
+|---|---|---|
+| Luxor 4,188,023 and Nay Pyi Taw 53,925 | Confirmed as the real UN WUP 2025 urban-centre figures, but both mislead players | Nothing: both stay held out of Bigger city?, Voyage and Mystery city (`HOLD` in un-cities.js) |
+| Tianjin "inland" | Coastal: the municipality has 153 km of Bohai coastline and is a major seaport | Mystery city No. 10 reads "coastal". The rule: coastal if the municipality touches the coast |
+| Pillau renamed Baltiysk, 27 Nov 1946 | The current wording is correct | Confirmed, no change |
+
+**The coastal rule, applied only where certain** (the city's own limits reach the open sea; Mystery city clue only, no score changes; past days read the new clue in the archive):
+- Tianjin (No. 10)
+- Bangkok (No. 17): Bang Khun Thian district is on the Gulf of Thailand.
+- Los Angeles (No. 19): the city limits include San Pedro and Venice Beach.
+- Ho Chi Minh City (No. 74): Cần Giờ district is on the South China Sea.
+- Rome (No. 129): Ostia is inside Roma Capitale.
+- Medan (No. 503): Belawan district is on the Strait of Malacca.
+
+**Other cities the rule would probably flip, not changed, for review:**
+| City | Why |
+|---|---|
+| Rotterdam (No. 78) | The municipality includes the port out to the North Sea at Maasvlakte |
+| Hamburg (No. 119) | The North Sea island Neuwerk belongs to Hamburg; the city itself is on the Elbe estuary |
+| Guangzhou (No. 600) | Nansha district fronts the Pearl River estuary (Lingdingyang); whether that counts as coast |
+| Jiangmen (No. 726) | The prefecture-level city reaches the South China Sea (Taishan); the urban core is inland |
+| Yangon (No. 47) | Yangon Region reaches the Gulf of Martaban; the city itself is on the river |
+| Guayaquil (No. 161) | The canton reaches the Gulf of Guayaquil through the estuary |
+| Foshan (No. 144) | Probably not: no coastline, listed only because it sits on the Pearl River delta |
