@@ -206,6 +206,14 @@ async function page(b, url, opts = {}) {
       walk(root);
       check(["review/", "tests/", "tools/", "copy/"].every((d) => cfg.includes("  - " + d)) && !fs.existsSync(path.join(root, ".nojekyll")) && !bad.length, "published site: review/, tests/, tools/ and copy/ stay unpublished, and every other file is copied exactly (no front matter, no underscore names)", bad.join(" "));
     }
+    // 1l. Today's games is not redrawn by ordinary changes to the page (a mismatched signature once redrew it on every
+    // change, which cost Ballast a quarter of its frame rate)
+    {
+      const { ctx, p } = await page(b, U + "fathoms.html#day-20", { wait: 900 });
+      const same = await p.evaluate(async () => { const s0 = document.querySelector(".mx-today"); for (let i = 0; i < 5; i++) { const d = document.createElement("i"); document.querySelector(".app").appendChild(d); await new Promise((r) => setTimeout(r, 120)); d.remove(); await new Promise((r) => setTimeout(r, 120)); } return !!s0 && document.querySelector(".mx-today") === s0; });
+      check(same, "today's games: not redrawn when the page changes (only when a game is finished)");
+      await ctx.close();
+    }
     // 1j. final pass: Stamps says what the last answer was after a reload between spins
     {
       const { ctx, p } = await page(b, U + "stamps.html#day-20", { storage: { "dailycity:stamps:v1": "{}" }, wait: 700 });
@@ -1306,10 +1314,10 @@ async function page(b, url, opts = {}) {
       await p.goto(U + "stamps.html?n=11#day-11"); await p.waitForTimeout(600);
       const s11 = await p.evaluate(() => [document.querySelector("#bigScore").textContent, document.querySelector("#bigSub").textContent]);
       await p.goto(U + "stamps.html?n=12#day-12"); await p.waitForTimeout(600);
-      const s12 = await p.evaluate(() => [document.querySelector("#bigScore").textContent, document.querySelector("#bigSub").textContent, MXS.info().find((s) => s.game.id === "stamps").cur]);
+      const s12 = await p.evaluate(() => [document.querySelector("#bigScore").textContent, document.querySelector("#bigSub").textContent, MXS.info().find((s) => s.game.id === "fathoms").cur /* Stamps is a mode of Atlas: its days count for Atlas */]);
       await p.goto(U + "stamps.html?n=13#day-13"); await p.waitForTimeout(600);
       const s13 = await p.evaluate(() => [__stamp.S().log.length, document.querySelector("#passTitle").textContent]);
-      check(s11.join() === "6 of 6,stamps in 6 spins" && s12.join() === "5 of 6,stamps in 8 spins,2" && s13.join() === "3,1 of 6 stamps",
+      check(s11.join() === "6 of 6,stamps in 6 spins" && s12.slice(0, 2).join() === "5 of 6,stamps in 8 spins" && s12[2] >= 2 && s13.join() === "3,1 of 6 stamps",
         `vx: ${v} save: Stamps results, streak and the round in progress load unchanged`, JSON.stringify([s11, s12, s13]));
       check(!p.errs.length, `vx: ${v} save: no errors`, p.errs.join("; "));
       await ctx.close();
@@ -1450,8 +1458,8 @@ async function page(b, url, opts = {}) {
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });
-      const r = await t.p.evaluate(() => ({ go: document.querySelector("#dvGo").getAttribute("href"), feat: [...document.querySelectorAll(".feat a")].map((a) => a.getAttribute("href")), more: document.querySelectorAll(".more a").length, top: document.querySelector("#dvGo").getBoundingClientRect().bottom }));
-      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "crossings.html,dead-reckoning.html,city.html" && r.more === 5 && !t.p.errs.length, "home: Daily Voyage above the fold, three featured games and five more", JSON.stringify(r));
+      const r = await t.p.evaluate(() => ({ go: document.querySelector("#dvGo").getAttribute("href"), feat: [...document.querySelectorAll(".feat a")].map((a) => a.getAttribute("href")), more: document.querySelectorAll(".more a").length, big: !!document.querySelector('.feat a[href="bigger.html"], .more a[href="bigger.html"]'), top: document.querySelector("#dvGo").getBoundingClientRect().bottom }));
+      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "crossings.html,dead-reckoning.html,city.html" && r.more === 3 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, three featured games and three more (Atlas holds Fathoms and Stamps; Bigger? is a Daily Voyage stop)", JSON.stringify(r));
       await t.ctx.close();
       const o = await page(b, U + "#b-mc-20-0-700", { wait: 900 });
       check(/city\.html$/.test(new URL(o.p.url()).pathname) && (await o.p.evaluate(() => !!window.__lf)), "home: an old Mystery city link (mapelago.com/#...) opens the game", o.p.url());
