@@ -105,7 +105,7 @@
     feats = Wd.objects.countries.geometries.map(function (g) { return g.type === "Polygon" ? [g.arcs.map(ring)] : g.type === "MultiPolygon" ? g.arcs.map(function (p) { return p.map(ring); }) : []; });
   }
   function drawMap(cv, pin, ans) {
-    decode(); var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
+    decode(); var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); // at most 2x and 4 million pixels (iPhone memory) cv.width = w * dpr; cv.height = h * dpr;
     var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return cs.getPropertyValue(v).trim() || d; };
     var V = cv.mxV || (cv.mxV = { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }); // the part of the world in view (zoom)
     var P = function (lat, lon) { return [(lon - V.lon0) / (V.lon1 - V.lon0) * w, (V.lat0 - lat) / (V.lat0 - V.lat1) * h]; };

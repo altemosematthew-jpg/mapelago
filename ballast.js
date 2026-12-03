@@ -446,7 +446,7 @@
   }
   function resize() {
     fit();
-    var w = cv.clientWidth || 360, hgt = cv.clientHeight || 520, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = cv.clientWidth || 360, hgt = cv.clientHeight || 520, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * hgt))); // at most 2x and 4 million pixels (iPhone memory)
     cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr);
   }
   function draw() {

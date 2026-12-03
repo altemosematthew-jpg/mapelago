@@ -978,7 +978,7 @@
     }
     function draw(cv, hi, dots) {
       dots = dots || [];
-      var w = cv.clientWidth || 300, h = cv.clientHeight || 72, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
+      var w = cv.clientWidth || 300, h = cv.clientHeight || 72, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); cv.width = w * dpr; cv.height = h * dpr;
       var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return (cs.getPropertyValue(v) || "").trim() || d; };
       var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
       hi.forEach(function (f) { f.polys.forEach(function (p) { p[0].forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); }); });
@@ -1016,7 +1016,7 @@
       if (!cv) return;
       load(function () {
         decode(); var f = feats.filter(function (x) { return x.id === +cid; })[0]; if (!f || !cv.isConnected) return;
-        var w = cv.clientWidth || 80, h = cv.clientHeight || 56, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
+        var w = cv.clientWidth || 80, h = cv.clientHeight || 56, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); cv.width = w * dpr; cv.height = h * dpr;
         var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return (cs.getPropertyValue(v) || "").trim() || d; };
         // the largest part decides the frame, so a far-off island does not shrink the mainland to a speck
         var big = f.polys.map(function (p) { var b = [1e9, 1e9, -1e9, -1e9]; p[0].forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); return b; }).sort(function (a, b) { return (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]); })[0];
@@ -1125,12 +1125,16 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        var key = ps.length + ":" + ps.map(function (p) { return (p.getAttribute("d") || "").length; }).join(",").length;
+        // 0.15.69 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
+        // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
+        var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;
+        var key = (light ? "l" : "") + ps.length + ":" + ps.map(function (p) { return (p.getAttribute("d") || "").length; }).join(",").length;
         if (g.getAttribute("data-ink-n") === key) return;
         Array.prototype.slice.call(g.querySelectorAll(":scope > [data-ink-copy]")).forEach(function (c) { c.remove(); });
         var ctm = g.getScreenCTM && g.getScreenCTM(), k = ctm && ctm.a ? 1 / Math.abs(ctm.a) : 1;
         var NS = "http://www.w3.org/2000/svg", id = svg.getAttribute("data-ink-pat");
-        if (!id) {
+        if (!id && !light) {
           id = "inkHatch" + (++inkId); svg.setAttribute("data-ink-pat", id);
           var defs = document.createElementNS(NS, "defs"), pat = document.createElementNS(NS, "pattern"), img = document.createElementNS(NS, "image");
           pat.setAttribute("id", id); pat.setAttribute("patternUnits", "userSpaceOnUse"); pat.setAttribute("width", "900"); pat.setAttribute("height", "900");
@@ -1138,7 +1142,7 @@
           img.setAttribute("width", "900"); img.setAttribute("height", "900");
           pat.appendChild(img); defs.appendChild(pat); defs.setAttribute("data-ink-copy", "1"); svg.insertBefore(defs, svg.firstChild);
         }
-        svg.querySelector("#" + id).setAttribute("patternTransform", "scale(" + k.toFixed(4) + ")");
+        if (!light) svg.querySelector("#" + id).setAttribute("patternTransform", "scale(" + k.toFixed(4) + ")");
         var rim = document.createElementNS(NS, "g"), hat = document.createElementNS(NS, "g");
         rim.setAttribute("data-ink-copy", "1"); hat.setAttribute("data-ink-copy", "1");
         rim.setAttribute("transform", "translate(" + (-1.3 * k).toFixed(3) + " " + (1.3 * k).toFixed(3) + ")");
@@ -1147,10 +1151,10 @@
         ps.forEach(function (p) {
           var a = p.cloneNode(false), b = p.cloneNode(false);
           [a, b].forEach(function (c) { c.removeAttribute("id"); c.removeAttribute("class"); c.removeAttribute("style"); c.removeAttribute("fill"); c.removeAttribute("stroke"); c.setAttribute("aria-hidden", "true"); });
-          rim.appendChild(a); hat.appendChild(b);
+          rim.appendChild(a); if (!light) hat.appendChild(b);
         });
         g.insertBefore(rim, ps[0]);
-        g.appendChild(hat);
+        if (!light) g.appendChild(hat);
         g.setAttribute("data-ink-n", key);
       });
     });

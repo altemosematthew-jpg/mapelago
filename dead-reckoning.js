@@ -158,9 +158,16 @@
       var pts = [];
       r.forEach(function (ai, k) { var a = ai < 0 ? arcs[~ai].slice().reverse() : arcs[ai]; (k ? a.slice(1) : a).forEach(function (p) { pts.push(p); }); });
       // break the ring where it jumps across the date line, so no stripe crosses the map
-      var d = "", prev = null;
-      pts.forEach(function (p) { var xy = toXY(p[1], p[0]); d += (prev && Math.abs(p[0] - prev[0]) < 180 ? "L" : "M") + xy[0].toFixed(2) + " " + xy[1].toFixed(2); prev = p; });
-      return d + "Z";
+      // 0.15.69 (iPhone memory): points closer than the map can show are dropped (0.25 degrees on the world map, under a
+      // pixel at its closest zoom; 0.02 on the detailed map), which more than halves the path
+      var d = "", prev = null, kept = null, tol = detailAsked ? 0.02 : 0.25, dp = detailAsked ? 2 : 1;
+      if (!detailAsked) { var x0 = 999, x1 = -999, y0 = 999, y1 = -999; pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); if (x1 - x0 < 0.2 && y1 - y0 < 0.2) return ""; } // an islet too small to see
+      pts.forEach(function (p, k) {
+        var jump = !prev || Math.abs(p[0] - prev[0]) >= 180;
+        if (!jump && kept && k < pts.length - 1 && Math.abs(p[0] - kept[0]) < tol && Math.abs(p[1] - kept[1]) < tol) { prev = p; return; }
+        var xy = toXY(p[1], p[0]); d += (jump ? "M" : "L") + xy[0].toFixed(dp) + " " + xy[1].toFixed(dp); prev = p; kept = p;
+      });
+      return d ? d + "Z" : "";
     }
     var d = "";
     W.objects.countries.geometries.forEach(function (g) {
