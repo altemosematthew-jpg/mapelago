@@ -171,7 +171,7 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 
 /* 11. (0.15.72) Fathoms: the list of right answers is a sounding chart, each a paper strip with water filled to its
    depth; the depth bar fills with a short ease. Logbook: the year slider is an inked paper ruler with a rust pin. */
-:is(html[data-look="chart"],html:not([data-look])) .allans li:not(.allhead){background:linear-gradient(90deg,rgba(126,156,147,.55) 0 var(--d,0%),#EFE6CF var(--d,0%))!important;color:#14110d!important;border:1.5px solid #14110d!important;border-radius:2px!important}
+:is(html[data-look="chart"],html:not([data-look])) .allans li:not(.allhead){background:linear-gradient(90deg,#A9BFB7 0 var(--d,0%),#EFE6CF var(--d,0%))!important;color:#14110d!important;border:1.5px solid #14110d!important;border-radius:2px!important}
 :is(html[data-look="chart"],html:not([data-look])) .allans li:not(.allhead) small{color:#4a3d26!important}
 :is(html[data-look="chart"],html:not([data-look])) .allans li.you{border:2.5px solid #14110d!important;box-shadow:3px 3px 0 #000}
 :is(html[data-look="chart"],html:not([data-look])) .allans li.you span::after{background:#14110d!important;color:#F6EEDC!important}
@@ -183,3 +183,5 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 :is(html[data-look="chart"],html:not([data-look])) #slider::-moz-range-track{height:14px;background:repeating-linear-gradient(90deg,#14110d 0 1.5px,transparent 1.5px 10%),#EFE6CF;border:2px solid #14110d;border-radius:2px}
 :is(html[data-look="chart"],html:not([data-look])) #slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:30px;margin-top:-10px;background:#A8442E;border:2px solid #14110d;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:2px 2px 0 #000;cursor:grab}
 :is(html[data-look="chart"],html:not([data-look])) #slider::-moz-range-thumb{width:22px;height:28px;background:#A8442E;border:2px solid #14110d;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:2px 2px 0 #000}
+:is(html[data-look="chart"],html:not([data-look])) #endModal:not([hidden]) .score > b{display:inline-block;transform-origin:50% 60%;animation:mxStamp .55s cubic-bezier(.2,.9,.3,1.2) .2s both}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) #endModal:not([hidden]) .score > b{animation:none}}
