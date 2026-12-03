@@ -226,3 +226,36 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 .app:has(> .mx-find) .mx-find a{min-height:36px;padding:3px 4px;font-size:15px}
 .app:has(> .mx-find) .mx-find{margin-bottom:4px}
 .app:has(#shown:not([hidden])) .lede{display:none!important}
+
+/* 16. (0.15.76) animated result reveals: the rows of a result (Dead Reckoning's five places, the Daily Voyage's four
+   stops and its route dots, Crossings' route) ink in one after another; nothing moves with reduced motion */
+@keyframes mxInk{from{opacity:0;transform:translateY(8px) rotate(-1deg)}to{opacity:1;transform:none}}
+@keyframes mxDot{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li{animation:mxInk .4s ease-out both}
+:has(#done:not([hidden])) #done svg circle{transform-box:fill-box;transform-origin:center;animation:mxDot .35s ease-out both}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(1),:has(#done:not([hidden])) #done svg circle:nth-of-type(1){animation-delay:0.33s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(2),:has(#done:not([hidden])) #done svg circle:nth-of-type(2){animation-delay:0.51s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(3),:has(#done:not([hidden])) #done svg circle:nth-of-type(3){animation-delay:0.69s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(4),:has(#done:not([hidden])) #done svg circle:nth-of-type(4){animation-delay:0.87s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(5),:has(#done:not([hidden])) #done svg circle:nth-of-type(5){animation-delay:1.05s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(6),:has(#done:not([hidden])) #done svg circle:nth-of-type(6){animation-delay:1.23s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(7),:has(#done:not([hidden])) #done svg circle:nth-of-type(7){animation-delay:1.41s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(8),:has(#done:not([hidden])) #done svg circle:nth-of-type(8){animation-delay:1.59s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(9),:has(#done:not([hidden])) #done svg circle:nth-of-type(9){animation-delay:1.77s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(10),:has(#done:not([hidden])) #done svg circle:nth-of-type(10){animation-delay:1.95s}
+@media (prefers-reduced-motion: reduce){:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li,:has(#done:not([hidden])) #done svg circle{animation:none}}
+/* Atlas's shared result card */
+.mx-atlas{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 10px;padding:8px 12px;background:#EFE6CF;color:#14110d;border:2px solid #14110d;box-shadow:3px 3px 0 #000;font-family:var(--hand,inherit);font-size:15px}
+.mx-atlas b{font-family:var(--title,inherit);font-weight:400;letter-spacing:.04em;font-size:17px;width:100%}
+.mx-atlas a{color:#7a2d1c;font-weight:700}
+
+/* 17. (0.15.76) feel: Logbook's answer pin drops onto the timeline and each question's content inks in; Bigger?'s new
+   pair deals in; Ballast's cleared level lands as a stamped rust seal */
+@keyframes mxDrop{0%{transform:translate(-50%,-26px);opacity:0}70%{transform:translate(-50%,3px);opacity:1}100%{transform:translate(-50%,0)}}
+:is(html[data-look="chart"],html:not([data-look])) .tlpin.ans{animation:mxDrop .45s cubic-bezier(.3,1.4,.5,1) both}
+:is(html[data-look="chart"],html:not([data-look])) #qbody > *{animation:mxInk .3s ease-out both}
+:is(html[data-look="chart"],html:not([data-look])) .pick > :is(.nm,.sb){animation:mxInk .32s ease-out both}
+:is(html[data-look="chart"],html:not([data-look])) #pick1 > :is(.nm,.sb){animation-delay:.12s}
+:is(html[data-look="chart"],html:not([data-look])) #toast.mx-seal.show{background:#A8442E!important;color:#F6EEDC!important;border:3px double #F6EEDC;box-shadow:0 0 0 2px #14110d,4px 4px 0 #000;font-family:var(--title);letter-spacing:.04em;font-weight:400;animation:mxSeal .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes mxSeal{0%{transform:translate(0,0) scale(1.8) rotate(-10deg);opacity:0}60%{transform:translate(0,0) scale(.95) rotate(-1deg);opacity:1}100%{transform:translate(0,0) scale(1) rotate(-2deg)}}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) :is(.tlpin.ans,#qbody > *,.pick > .nm,.pick > .sb,#toast.mx-seal.show){animation:none}}

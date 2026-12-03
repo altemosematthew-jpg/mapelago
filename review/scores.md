@@ -24,3 +24,16 @@ feel, art and reasons to come back. They are a reviewer's judgement, not player 
 - **Ballast (8.2):** the hard levels' list is drawn, not physical; making it physical changes scores and needs a start number.
 - **Daily Voyage, Crossings (8.4):** a short route animation on the result card.
 - **Mystery (8.5):** the end card's facts could carry one picture-like detail (the city's outline on the map at a larger size).
+
+## 0.15.76: reveals and feel (no puzzle or score changes)
+| Game | 0.15.75 | 0.15.76 | What moved it |
+|---|---|---|---|
+| Dead Reckoning | 8.1 | 8.4 | the five places ink in one by one on the result |
+| Daily Voyage | 8.4 | 8.7 | the route dots pop in and the four stops ink in |
+| Crossings | 8.4 | 8.6 | the route's steps ink in on the result |
+| Atlas | 8.2 | 8.6 | one "Atlas today" card on both modes' results, with a link to the mode still to play |
+| Logbook | 7.9 | 8.2 | the answer pin drops onto the timeline; each question's content inks in |
+| Bigger? | 8.0 | 8.2 | each new pair deals in, the second card a beat after the first |
+| Ballast | 8.2 | 8.4 | a cleared level lands as a stamped rust seal |
+
+Unchanged: Home 8.8, Mystery 8.5. Left for Matthew: Ballast's physical tilt and the Logbook schedule rebuild.
