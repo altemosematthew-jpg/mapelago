@@ -185,3 +185,26 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 :is(html[data-look="chart"],html:not([data-look])) #slider::-moz-range-thumb{width:22px;height:28px;background:#A8442E;border:2px solid #14110d;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:2px 2px 0 #000}
 :is(html[data-look="chart"],html:not([data-look])) #endModal:not([hidden]) .score > b{display:inline-block;transform-origin:50% 60%;animation:mxStamp .55s cubic-bezier(.2,.9,.3,1.2) .2s both}
 @media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) #endModal:not([hidden]) .score > b{animation:none}}
+
+/* 12. (0.15.73, review notes on the home page) */
+/* (a) every card's text lines up: Mystery's City/Country line sits under its blurb, at the same inset */
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) .mx-modes{padding:0 10px;margin-top:2px;font-family:var(--hand);font-size:14px!important;color:#7a2d1c!important}
+/* (b) the game drawings are brighter and crisper, so they read at small sizes */
+:is(html[data-look="chart"],html:not([data-look])) .ic.ink-ic img,:is(html[data-look="chart"],html:not([data-look])) .top .mark .ink-art{filter:brightness(1.35) contrast(1.12) saturate(1.15)}
+/* (c) the section headings are larger and clearer */
+:is(html[data-look="chart"],html:not([data-look])) h2.sec{font-family:var(--title);font-weight:400;font-size:24px!important;letter-spacing:.04em;color:#F3EAD3!important;text-shadow:2px 2px 0 #000;margin:18px 0 10px!important}
+/* (d) the hero's voyage path, reused: a dotted route with stops under each section heading */
+:is(html[data-look="chart"],html:not([data-look])) h2.sec::after{content:"";display:block;height:14px;margin-top:4px;max-width:260px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 14'%3E%3Cpath d='M6 9 C60 1 110 13 160 6 S230 3 254 8' fill='none' stroke='%23EFE6CF' stroke-width='2' stroke-dasharray='5 5'/%3E%3Ccircle cx='6' cy='9' r='4.5' fill='%23b4237d' stroke='%23EFE6CF' stroke-width='1.5'/%3E%3Ccircle cx='130' cy='9' r='4' fill='%23EFE6CF'/%3E%3Ccircle cx='254' cy='8' r='4' fill='%23EFE6CF'/%3E%3C/svg%3E") left center/contain no-repeat}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card .mx-modes{white-space:nowrap;font-size:12.5px}
+
+/* 13. (0.15.73, review notes on Mystery) */
+/* (f) the clue ladder is the focus: the next rung to make is filled, a little larger, gently pulsing, tagged NEXT */
+@keyframes mxNext{0%,100%{transform:scale(1.12)}50%{transform:scale(1.2)}}
+:is(html[data-look="chart"],html:not([data-look])) .sw.upnext{position:relative;transform:scale(1.12);background:#A8442E!important;color:#F6EEDC!important;border:2.5px solid #14110d!important;box-shadow:3px 3px 0 #000;animation:mxNext 1.8s ease-in-out infinite}
+:is(html[data-look="chart"],html:not([data-look])) .sw.upnext::after{content:"NEXT";position:absolute;left:50%;top:-12px;transform:translateX(-50%);padding:0 4px;font:700 9px/13px var(--hand,inherit);letter-spacing:.08em;color:#14110d;background:#EFE6CF;border:1.5px solid #14110d;border-radius:2px;font-style:normal}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) .sw.upnext{animation:none}}
+/* (e) the first-open ghost: a translucent 2 slides onto the other 2 and a 4 appears; a caption says which way to swipe */
+.mx-ghost{position:absolute;z-index:3;pointer-events:none;display:grid;place-items:center;font:800 1.6em/1 var(--num,inherit);color:#14110d;background:rgba(239,230,207,.75);border:2px dashed #14110d;border-radius:6px;animation:mxGhost 2.4s ease-in-out infinite}
+@keyframes mxGhost{0%,12%{transform:translate(0,0);opacity:0}22%{opacity:.9}62%{transform:translate(var(--dx),var(--dy));opacity:.9}72%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.mx-ghost-cap{position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%) rotate(-1deg);white-space:nowrap;pointer-events:none;padding:3px 9px;font-family:var(--hand,inherit);font-size:15px;color:#14110d;background:#EFE6CF;border:2px solid #14110d;box-shadow:3px 3px 0 #000}
+@media (prefers-reduced-motion: reduce){.mx-ghost{animation:none;opacity:.8;transform:translate(var(--dx),var(--dy))}}

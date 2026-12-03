@@ -1049,6 +1049,27 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
+  // Mystery, first open (0.15.73): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
+  function mysteryGhost() {
+    var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
+    setTimeout(function () {
+      var bd = document.querySelector(".board"), sw = document.getElementById("swipes");
+      if (!bd || !sw || sw.textContent.trim() !== "0" || bd.querySelector(".mx-ghost")) return;
+      var ts = [].filter.call(bd.querySelectorAll(".tile"), function (t) { return t.textContent.trim() === "2"; });
+      if (ts.length !== 2) return;
+      var a = ts[0].getBoundingClientRect(), c = ts[1].getBoundingClientRect(), r = bd.getBoundingClientRect();
+      var same = Math.abs(a.top - c.top) < 4 || Math.abs(a.left - c.left) < 4; if (!same) return;
+      var dx = c.left - a.left, dy = c.top - a.top, dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right \u2192" : "left \u2190") : (dy > 0 ? "down \u2193" : "up \u2191");
+      var g = document.createElement("div"); g.className = "mx-ghost"; g.setAttribute("aria-hidden", "true"); g.textContent = "2";
+      g.style.cssText = "left:" + (a.left - r.left) + "px;top:" + (a.top - r.top) + "px;width:" + a.width + "px;height:" + a.height + "px;--dx:" + dx + "px;--dy:" + dy + "px";
+      var cap = document.createElement("div"); cap.className = "mx-ghost-cap"; cap.setAttribute("aria-hidden", "true"); cap.textContent = "Swipe " + dir + " to join the 2s";
+      bd.appendChild(g); bd.appendChild(cap);
+      var gone = function () { g.remove(); cap.remove(); mo.disconnect(); };
+      var mo = new MutationObserver(function () { if (sw.textContent.trim() !== "0") gone(); }); mo.observe(sw, { childList: true, characterData: true, subtree: true });
+      bd.addEventListener("pointerdown", gone, { once: true }); document.addEventListener("keydown", gone, { once: true });
+    }, 900);
+  }
   // Feel: a right answer gives a small pop, a wrong one a short shake, in every game and mode (not with reduced motion)
   function answerMotion() {
     var app = document.querySelector(".app"); if (!app || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
@@ -1125,7 +1146,7 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        // 0.15.72 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // 0.15.73 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
         // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
         // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
         var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;
@@ -1232,6 +1253,7 @@
     setTimeout(arcLabel, 300); setTimeout(arcLabel, 1500); setTimeout(soundButton, 900); // after any game has added its own
     // desktop (scorecard 4): the one-column games (a 440 px column) use the screen; ink.css widens them from 900 px
     (function () { var a = document.querySelector(".app"); if (a && innerWidth >= 900 && getComputedStyle(a).maxWidth === "440px") { a.classList.add("mx-desk"); window.dispatchEvent(new Event("resize")); } /* phones: nothing to do, no redraw */ })();
+    mysteryGhost();
     addImageButton();
     watchDone();
     var nav = document.querySelector('nav[aria-label="Daily games"]');
