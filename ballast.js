@@ -792,8 +792,10 @@
     $("#doneLine").textContent = fmt(res.score) + " points: " + res.lvl + " × 100 for the levels + " + res.named + " × 10 for the names.";
     $("#doneWhy").textContent = r.mode === "daily" ? statsLine() + " Endless practice and the voyages are open any time." : r.mode === "captain" ? "The Captain's run is a Sunday extra on a harder sea: it never changes your Daily Ballast or your streak. Your best: " + (st.bestCaptain || 0) + " levels. Back next Sunday." : "Practice doesn't count for your streak. Best practice run: " + (st.bestPractice || 0) + " levels.";
     var share = $("#shareText"), sb = $("#shareBtn");
-    share.hidden = sb.hidden = r.mode !== "daily";
+    share.hidden = sb.hidden = r.mode !== "daily" && r.mode !== "captain";
     if (r.mode === "daily") share.textContent = shareText(dayNo, res);
+    // the Captain's run shares too (it was the one result with nothing to post); the same marks, its own line
+    else if (r.mode === "captain") share.textContent = "Mapelago Ballast Captain's run No. " + dayNo + " \u{1F422} " + fmt(res.score) + " points\n" + String(res.marks || "").replace(/\u{1F7E9}|\u{1F7E8}/gu, "\u{1F4E6}").replace(/\u{1F7E5}/gu, "\u{1F30A}") + "\nLoaded " + res.lvl + (res.lvl === 1 ? " level" : " levels") + " on the Sunday sea. Can you beat it? mapelago.com/ballast.html";
     $("#nextLvl").hidden = true; $("#retryBtn").hidden = r.mode !== "practice"; $("#retryBtn").textContent = "Another practice run";
     RUN = null;
     showDone();

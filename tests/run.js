@@ -194,6 +194,17 @@ async function page(b, url, opts = {}) {
         check(z === 180 && /is to the (north|south|east|west|northeast|northwest|southeast|southwest) of your pin\. It's in /.test(say.t) && say.a, "daily voyage: the pin map zooms; a miss gives the direction, where it is and a link to read about it", JSON.stringify([z, say]));
         await ctx.close(); }
     }
+    // 1j. final pass: Stamps says what the last answer was after a reload between spins
+    {
+      const { ctx, p } = await page(b, U + "stamps.html#day-20", { storage: { "dailycity:stamps:v1": "{}" }, wait: 700 });
+      await p.evaluate(() => document.querySelector("#spin").click()); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector("#wheelbox").click());
+      await p.waitForFunction(() => !document.querySelector("#quiz").hidden && __stamp.S().cur);
+      const right = await p.evaluate(() => { const c = __stamp.S().cur, bt = [...document.querySelectorAll("#qopts .opt")]; const r = bt[c.answer].textContent.trim(); bt[(c.answer + 1) % bt.length].click(); return r; });
+      await p.waitForTimeout(400); await p.reload(); await p.waitForTimeout(900);
+      const say = await p.evaluate(() => document.querySelector("#say").textContent);
+      check(/^Last question: .+ The answer: /.test(say) && say.includes(right) && /You chose /.test(say), "stamps: after a reload between spins it says the last question, its answer and your pick", say);
+      await ctx.close();
+    }
     // 1i. scorecard 3 difficulty (from No. 16)
     {
       const { ctx, p } = await page(b, U + "ballast.html#day-20", { storage: { "dailycity:ballast:v1": '{"tut":1}' }, wait: 900 });
