@@ -1,0 +1,9 @@
+# GitHub Pages builds the site with Jekyll. No published file has front matter, so every file is copied exactly as it
+# is (checked byte for byte with Jekyll 3.10 and the Pages default plugins: 324 files, no difference). The review notes,
+# the test suite and the build sources stay in the repository but are not published.
+exclude:
+  - review/
+  - tests/
+  - tools/
+  - copy/
+  - _config.yml

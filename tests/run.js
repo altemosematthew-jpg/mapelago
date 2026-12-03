@@ -194,6 +194,18 @@ async function page(b, url, opts = {}) {
         check(z === 180 && /is to the (north|south|east|west|northeast|northwest|southeast|southwest) of your pin\. It's in /.test(say.t) && say.a, "daily voyage: the pin map zooms; a miss gives the direction, where it is and a link to read about it", JSON.stringify([z, say]));
         await ctx.close(); }
     }
+    // 1k. the published site: GitHub Pages builds with Jekyll and _config.yml leaves out review/, tests/, tools/ and copy/;
+    // every other file must be copied exactly, so none may start with front matter or with an underscore
+    {
+      const root = path.join(__dirname, ".."), cfg = fs.readFileSync(path.join(root, "_config.yml"), "utf8"), bad = [];
+      const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const f = path.join(d, e.name), rel = path.relative(root, f);
+        if (/^(\.git|node_modules|review|tests|tools|copy)$/.test(rel)) return;
+        if (e.isDirectory()) return walk(f);
+        if (/(^|\/)_/.test(rel) && rel !== "_config.yml") bad.push(rel);
+        else if (/\.(html|md|xml|txt|js|css|json|svg|webmanifest)$/.test(e.name) && fs.readFileSync(f, "utf8").startsWith("---")) bad.push(rel); });
+      walk(root);
+      check(["review/", "tests/", "tools/", "copy/"].every((d) => cfg.includes("  - " + d)) && !fs.existsSync(path.join(root, ".nojekyll")) && !bad.length, "published site: review/, tests/, tools/ and copy/ stay unpublished, and every other file is copied exactly (no front matter, no underscore names)", bad.join(" "));
+    }
     // 1j. final pass: Stamps says what the last answer was after a reload between spins
     {
       const { ctx, p } = await page(b, U + "stamps.html#day-20", { storage: { "dailycity:stamps:v1": "{}" }, wait: 700 });
