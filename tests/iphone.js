@@ -1,7 +1,7 @@
 // iPhone check (0.15.69, after an iPhone tab crash on Crossings): every game in WebKit, Playwright's Safari engine, as an
 // iPhone 13 and an iPhone SE at 3x. Each page loads fresh and must stay up with no script errors, inside a memory budget
 // that iOS keeps (canvas backing at most 4.2 million pixels each and 8 million in all, map path data under 450 KB, and no
-// hatch texture on a 3x screen). Crossings is played through and its Share image opened; every game draws its share card.
+// hatch texture on a 3x screen; every visible canvas at least as large as it shows). Crossings is played through and its Share image opened; every game draws its share card.
 // Run: node tests/iphone.js   (needs Playwright's WebKit: npx playwright install webkit && npx playwright install-deps webkit)
 const { webkit, devices } = require("playwright"); const start = require("./server.js");
 const DAY = 20;
@@ -31,7 +31,8 @@ const CARD = "Mapelago Daily Voyage No. 20 \u{1F422} 78 of 100\n⚓\u{1F9ED}⚓\
         const m = await p.evaluate((id) => {
           const cv = [...document.querySelectorAll("canvas")].map((c) => c.width * c.height);
           const svgs = [...document.querySelectorAll("svg")].map((s) => [...s.querySelectorAll("path")].reduce((t, x) => t + (x.getAttribute("d") || "").length, 0));
-          return { canvasMax: Math.max(0, ...cv), canvasAll: cv.reduce((a, x) => a + x, 0), pathKB: Math.round(Math.max(0, ...svgs) / 1024), hatch: !!document.querySelector("pattern[id^=inkHatch]"), nodes: document.getElementsByTagName("*").length,
+          const blurry = [...document.querySelectorAll("canvas")].filter((c) => c.clientWidth > 100 && c.offsetParent && c.width < c.clientWidth).map((c) => (c.id || c.className || "canvas") + " " + c.width + " for " + c.clientWidth + " px");
+          return { blurry, canvasMax: Math.max(0, ...cv), canvasAll: cv.reduce((a, x) => a + x, 0), pathKB: Math.round(Math.max(0, ...svgs) / 1024), hatch: !!document.querySelector("pattern[id^=inkHatch]"), nodes: document.getElementsByTagName("*").length,
             done: id === "crossings" ? !document.querySelector("#done").hidden : null };
         }, id);
         const why = [];
@@ -41,6 +42,7 @@ const CARD = "Mapelago Daily Voyage No. 20 \u{1F422} 78 of 100\n⚓\u{1F9ED}⚓\
         if (m.canvasAll > 8e6) why.push("canvases of " + (m.canvasAll / 1e6).toFixed(1) + " million pixels in all");
         if (m.pathKB > 450) why.push("map path data " + m.pathKB + " KB");
         if (m.hatch) why.push("a hatch texture on a 3x screen");
+        if (m.blurry.length) why.push("a canvas drawn smaller than it shows: " + m.blurry.join(", "));
         if (card <= 0) why.push("no share card");
         if (id === "crossings" && !m.done) why.push("Crossings did not finish");
         if (why.length) bad++;
