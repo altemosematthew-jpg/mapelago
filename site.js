@@ -1049,7 +1049,7 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
-  // Mystery, first open (0.15.73): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // Mystery, first open (0.15.74): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
   // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
   function mysteryGhost() {
     var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
@@ -1146,7 +1146,7 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        // 0.15.73 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // 0.15.74 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
         // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
         // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
         var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;

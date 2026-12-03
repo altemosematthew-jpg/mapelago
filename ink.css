@@ -208,3 +208,10 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 @keyframes mxGhost{0%,12%{transform:translate(0,0);opacity:0}22%{opacity:.9}62%{transform:translate(var(--dx),var(--dy));opacity:.9}72%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 .mx-ghost-cap{position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%) rotate(-1deg);white-space:nowrap;pointer-events:none;padding:3px 9px;font-family:var(--hand,inherit);font-size:15px;color:#14110d;background:#EFE6CF;border:2px solid #14110d;box-shadow:3px 3px 0 #000}
 @media (prefers-reduced-motion: reduce){.mx-ghost{animation:none;opacity:.8;transform:translate(var(--dx),var(--dy))}}
+
+/* 14. (0.15.74) Crossings' map key matches its ink-look heat ramp (set in crossings.html) */
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(1) i{background:#5b2a4a!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(2) i{background:#8a4a6e!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(3) i{background:#b98aa3!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(4) i{background:#dcc3cf!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(5) i{background:#F6EEDC!important}
