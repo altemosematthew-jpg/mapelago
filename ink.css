@@ -215,3 +215,10 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 :is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(3) i{background:#b98aa3!important}
 :is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(4) i{background:#dcc3cf!important}
 :is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(5) i{background:#F6EEDC!important}
+
+/* 15. (0.15.75) Atlas's two tabs (Fathoms and Stamps), the same bar as Mystery's City and Country */
+.mx-find{display:grid;grid-template-columns:1fr 1fr;margin:0 0 8px;border-bottom:var(--bw,2px) solid var(--line,#000)}
+.mx-find a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 4px;margin-bottom:calc(-1 * var(--bw,2px));border-bottom:5px solid transparent;color:var(--ink-2);font-weight:800;font-size:16px;text-decoration:none}
+.mx-find a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.mx-find a:not([aria-current]):hover{color:var(--ink);border-bottom-color:var(--line)}
+.mx-find a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}

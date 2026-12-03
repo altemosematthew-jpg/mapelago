@@ -102,12 +102,14 @@
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
     // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game: it saves where Bigger city? did, and Bigger
     // country?'s days count toward its streak and stats. The old pages still play Nos. 1 to 16.
-    { id: "bigger", name: "Bigger?", key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
+    { id: "bigger", name: "Bigger?", quiet: true, /* a Daily Voyage stop since 0.15.75: its page and streak stay, but it is off the home page and the lists */ key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
     { id: "bigcountry", parent: "bigger", name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
     // Voyage retired on No. 14: its best question is a Daily Voyage stop, and its days count toward the Daily Voyage streak
     { id: "voyage", parent: "daily", name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
-    { id: "fathoms", name: "Fathoms", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Name the least obvious right answer." },
-    { id: "stamps", name: "Stamps", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Spin, answer, and fill a page of stamps." },
+    // Atlas (0.15.75) is Fathoms and Stamps as one game with two modes, like Mystery: each keeps its own save and daily
+    // puzzle, and Stamps' days count toward Atlas's streak and stats
+    { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Two modes: Fathoms (name the least obvious answer) and Stamps (spin and fill six stamps)." },
+    { id: "stamps", parent: "fathoms", name: "Atlas (Stamps)", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
     { id: "crossings", name: "Crossings", key: "dailycity:crossings:v1", url: "crossings.html", icon: "\u{1F9ED}", about: "Name the countries between two others, border by border." }
   ];
   var FREEZE_EVERY = 7, FREEZE_MAX = 2;
@@ -657,13 +659,14 @@
 
   // 16.5 Today's games: a card for every game with today's status, and what to play next
   // Mystery has two modes, each with its own daily puzzle: the card says which are done today
+  var MODES = { city: ["City", "country", "Country"], fathoms: ["Fathoms", "stamps", "Stamps"] };
   function modeLine(g) {
-    if (g.id !== "city") return "";
-    var t = today(), c = !!results(g)[t], k = !!results(GAMES.filter(function (x) { return x.id === "country"; })[0])[t];
-    return '<span class="mx-modes">City ' + (c ? "\u2713" : "\u25CB") + " \u00b7 Country " + (k ? "\u2713" : "\u25CB") + "</span>";
+    var m = MODES[g.id]; if (!m) return "";
+    var t = today(), c = !!results(g)[t], k = !!results(GAMES.filter(function (x) { return x.id === m[1]; })[0])[t];
+    return '<span class="mx-modes">' + m[0] + " " + (c ? "\u2713" : "\u25CB") + " \u00b7 " + m[2] + " " + (k ? "\u2713" : "\u25CB") + "</span>";
   }
   function today_games(app) {
-    var me = here(), all = info();
+    var me = here(), all = info().filter(function (s) { return !s.game.quiet || (me && topId(me) === s.game.id); });
     var sec = document.createElement("section");
     sec.className = "mx-today"; sec.setAttribute("aria-labelledby", "mxTodayH");
     var next = nextUp(all, me), meLeft = me && all.some(function (s) { return s.game.id === topId(me) && !s.doneToday; });
@@ -738,7 +741,7 @@
   // ---------- Ballast: end ----------
 
   // The first game not yet played today, in menu order, leaving out the one you're on.
-  function nextUp(all, me) { return (all || info()).filter(function (s) { return !s.doneToday && (!me || s.game.id !== topId(me)); })[0]; }
+  function nextUp(all, me) { return (all || info()).filter(function (s) { return !s.doneToday && !s.game.quiet && (!me || s.game.id !== topId(me)); })[0]; }
   // Every result's "play next" button goes to the first unplayed game (or to All games once everything is done).
   function nextButtons() {
     var me = here(); if (!me) return;
@@ -1214,7 +1217,7 @@
     // the home page: "To be continued..." and how many games are left today
     var home = id === "home" && document.querySelector(".app, main");
     if (home && !document.getElementById("inkTbc")) {
-      var t = today(), left = info().filter(function (s) { return !s.res[t]; }).length;
+      var t = today(), left = info().filter(function (s) { return !s.res[t] && !s.game.quiet; }).length;
       var p = document.createElement("p"); p.id = "inkTbc"; p.className = "ink-tbc";
       p.textContent = left ? "To be continued... " + left + " more game" + (left === 1 ? "" : "s") + " today." : "To be continued... tomorrow.";
       var foot = home.querySelector("footer"); if (foot) foot.parentNode.insertBefore(p, foot); else home.appendChild(p);

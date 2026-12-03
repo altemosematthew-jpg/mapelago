@@ -34,10 +34,8 @@ h2.sec{font-size:18px;margin:0 0 8px}
 FEAT = [("crossings.html", "\U0001F9ED", "Crossings", "Get from one country to another, border by border."),
         ("dead-reckoning.html", "\U0001F4CD", "Dead Reckoning", "Five places, a blank map, the closer the better."),
         ("city.html", "\U0001F3D9️", "Mystery", "Slide tiles for clues, then pin today's city or country.")]
-MORE = [("bigger.html", "\U0001F465", "Bigger?", "Cities by people, countries by land: tap the bigger one."),
-        ("ballast.html", "\U0001F6A2", "Ballast", "Stack real countries on a rocking ship."),
-        ("fathoms.html", "\U0001F419", "Fathoms", "Name a country nobody else would."),
-        ("stamps.html", "\U0001F4EE", "Stamps", "Spin the wheel, fill six stamps."),
+MORE = [("ballast.html", "\U0001F6A2", "Ballast", "Stack real countries on a rocking ship."),
+        ("fathoms.html", "\U0001F419", "Atlas", "Two ways to play: name what nobody else would, or spin for six stamps."),
         ("history.html", "\U0001F4DC", "Logbook", "How the map changed since 1800.")]
 card = lambda c: '<a href="%s" data-game="%s"><span class="ic" aria-hidden="true">%s</span><b>%s</b><span>%s</span></a>' % (c[0], c[0], c[1], c[2], c[3])
 ROUTE = '<svg viewBox="0 0 320 50" aria-hidden="true"><path d="M18 32 C70 6 110 46 160 24 S250 8 302 28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/><circle cx="18" cy="32" r="8" fill="#b4237d" stroke="currentColor" stroke-width="2"/><circle cx="112" cy="30" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="208" cy="18" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="302" cy="28" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>'

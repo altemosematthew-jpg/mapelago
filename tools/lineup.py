@@ -18,13 +18,16 @@ for f in subprocess.check_output(["git", "ls-files", "*.html"]).decode().split()
         blk = re.sub(r'\n?[ \t]*<a href="' + P + r'voyage\.html"[^>]*>Voyage</a>', "", blk)
         blk = re.sub(r'(<a href="(?:' + P + r')(?:city\.html|)"[^>]*>)Mystery city(</a>)', r"\1Mystery\2", blk)
         blk = re.sub(r'(<a href="' + P + r'bigger\.html"[^>]*>)Bigger city\?(</a>)', r"\1Bigger?\2", blk)
+        # Atlas (0.15.75): Fathoms and Stamps are one game; the menus list it once, by Fathoms' page
+        blk = re.sub(r'(<a href="' + P + r'fathoms\.html"[^>]*>)Fathoms(</a>)', r"\1Atlas\2", blk)
+        blk = re.sub(r'\n?[ \t]*<a href="' + P + r'stamps\.html"[^>]*>Stamps</a>', "", blk)
         if "daily.html" not in blk and ">Mystery</a>" in blk:
             blk = re.sub(r'(<a href="((?:\.\./|\./|https://mapelago\.com/)?)(?:city\.html|)"[^>]*>Mystery</a>)', r'<a href="\2daily.html">Daily Voyage</a> \1', blk, count=1)
         # footer menus list every game (some never had the newer ones)
         if blk.startswith('<nav class="foot"'):
             pre = (re.search(r'<a href="((?:\.\./|\./|https://mapelago\.com/)?)daily\.html"', blk) or [None, ""])[1] if "daily.html" in blk else ""
             last = None
-            for href, name in [("bigger.html", "Bigger?"), ("crossings.html", "Crossings"), ("dead-reckoning.html", "Dead Reckoning"), ("ballast.html", "Ballast"), ("fathoms.html", "Fathoms"), ("stamps.html", "Stamps"), ("history.html", "Logbook")]:
+            for href, name in [("bigger.html", "Bigger?"), ("crossings.html", "Crossings"), ("dead-reckoning.html", "Dead Reckoning"), ("ballast.html", "Ballast"), ("fathoms.html", "Atlas"), ("history.html", "Logbook")]:
                 m2 = re.search(r'\n?[ \t]*<a href="' + re.escape(pre) + re.escape(href) + r'"[^>]*>[^<]*</a>', blk)
                 if m2: last = m2; continue
                 at = last.end() if last else blk.find(">", blk.find("Mystery</a>")) + 1
