@@ -110,7 +110,7 @@
     // puzzle, and Stamps' days count toward Atlas's streak and stats
     { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Two modes: Fathoms (name the least obvious answer) and Stamps (spin and fill six stamps)." },
     { id: "stamps", parent: "fathoms", name: "Atlas (Stamps)", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
-    { id: "crossings", name: "Crossings", key: "dailycity:crossings:v1", url: "crossings.html", icon: "\u{1F9ED}", about: "Name the countries between two others, border by border." }
+    { id: "crossings", quiet: true, name: "Crossings", key: "dailycity:crossings:v1", url: "crossings.html", icon: "\u{1F9ED}", about: "Name the countries between two others, border by border." }
   ];
   var FREEZE_EVERY = 7, FREEZE_MAX = 2;
   function today() {
@@ -715,7 +715,7 @@
   // ---------- Logbook (history game): start ----------
   // Logbook joins streaks, "Today's games", today's combined message, challenge links and the share image.
   // Its page is history.html; its own code is history.js. Merge notes: review/history-merge-notes.md
-  GAMES.push({ id: "history", name: "Logbook", key: "dailycity:history:v1", url: "history.html", icon: "\u{1F4DC}", about: "Eight questions on how the world map has changed since 1800." });
+  GAMES.push({ id: "history", quiet: true, name: "Logbook", key: "dailycity:history:v1", url: "history.html", icon: "\u{1F4DC}", about: "Eight questions on how the world map has changed since 1800." });
   UNIT.history = function (n) { return n + " points"; };
   var MXFILL = { "\u{1F3AF}": "#7a0177", "\u{1F525}": "#e06a00", "\u{1F321}": "#f3d98a", "\u2744": "#a9d3e8", "\u{1F9CA}": "#dcedf5" };
   // Until every page's footer lists Logbook, add it to the "Daily games" links on pages that don't.
@@ -731,7 +731,7 @@
   // ---------- Dead Reckoning: start ----------
   // Dead Reckoning joins streaks, "Today's games", today's combined message and challenge links. Its page is
   // dead-reckoning.html; its own code is dead-reckoning.js. Merge notes: review/dead-reckoning-merge-notes.md
-  GAMES.push({ id: "reckoning", name: "Dead Reckoning", key: "dailycity:reckoning:v1", url: "dead-reckoning.html", icon: "\u{1F4CD}", about: "Tap five places on a blank map. Closer scores more." });
+  GAMES.push({ id: "reckoning", quiet: true, name: "Dead Reckoning", key: "dailycity:reckoning:v1", url: "dead-reckoning.html", icon: "\u{1F4CD}", about: "Tap five places on a blank map. Closer scores more." });
   UNIT.reckoning = function (n) { return Number(n).toLocaleString("en-US") + " of 1,000"; };
   // ---------- Dead Reckoning: end ----------
   // ---------- Ballast ----------

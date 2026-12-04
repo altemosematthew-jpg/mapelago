@@ -30,3 +30,16 @@ number at least two days ahead; saves, streaks and past days from every release 
   tools/ink-link.py, tools/lineup.py. Suite: `node tests/run.js && node tests/history.js && node tests/screen.js &&
   node tests/repeat.js && node tests/iphone.js` on a clean `git archive` copy.
 - iphone.js needs Playwright's WebKit (`npx playwright install webkit && npx playwright install-deps webkit`).
+
+## Progress
+- 0.15.76 RELEASE READY: 78ec9b4.
+- 0.15.77 (in progress): items 1, 2 and 7 done. Home features Daily Voyage, Ballast, Atlas, Mystery; Crossings,
+  Dead Reckoning, Logbook and Bigger? are `quiet` in site.js GAMES (off the home page, Today's games and next-game
+  buttons; pages, saves and streaks unchanged) and sit under "More games" on games/ (section id more-games). The Daily
+  Voyage already has their stops (Pin, Bigger, Crossing, and Logbook in the rotation). Item 7: Mystery's text (6 a
+  move) matches the code (checked: 4 moves, 1,000 to 978 with a 2-point tile bonus); no old Voyage rules on games/;
+  every page is on one version.
+- Still to do: item 3 (Mystery Quick by default: many tests assume Tiles first; set it for new players only),
+  item 4 (all-4 badge on the shared streak; the site streak already counts any game), item 5 (Fathoms rarity: needs a
+  server to count other players' picks, so a proposal unless a fixed estimate is acceptable), item 6 (Ballast tower
+  snapshot share card: Ballast already shares a picture of the stack; make it the tower at its tallest).

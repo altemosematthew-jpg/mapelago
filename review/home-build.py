@@ -31,12 +31,10 @@ h2.sec{font-size:18px;margin:0 0 8px}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}.more a{grid-template-columns:auto 1fr;padding:10px}.more b{font-size:15px}.more span{font-size:12.5px}
 @media (min-width:900px){.app{max-width:760px}.feat{grid-template-columns:repeat(3,1fr)}.more{grid-template-columns:repeat(4,1fr)}}
 '''
-FEAT = [("crossings.html", "\U0001F9ED", "Crossings", "Get from one country to another, border by border."),
-        ("dead-reckoning.html", "\U0001F4CD", "Dead Reckoning", "Five places, a blank map, the closer the better."),
-        ("city.html", "\U0001F3D9️", "Mystery", "Slide tiles for clues, then pin today's city or country.")]
-MORE = [("ballast.html", "\U0001F6A2", "Ballast", "Stack real countries on a rocking ship."),
+FEAT = [("ballast.html", "\U0001F6A2", "Ballast", "Stack real countries on a rocking ship."),
         ("fathoms.html", "\U0001F419", "Atlas", "Two ways to play: name what nobody else would, or spin for six stamps."),
-        ("history.html", "\U0001F4DC", "Logbook", "How the map changed since 1800.")]
+        ("city.html", "\U0001F3D9\uFE0F", "Mystery", "Slide tiles for clues, then pin today's city or country.")]
+MORE = []  # from 0.15.77 the other games are Daily Voyage stops, linked from the games page
 card = lambda c: '<a href="%s" data-game="%s"><span class="ic" aria-hidden="true">%s</span><b>%s</b><span>%s</span></a>' % (c[0], c[0], c[1], c[2], c[3])
 ROUTE = '<svg viewBox="0 0 320 50" aria-hidden="true"><path d="M18 32 C70 6 110 46 160 24 S250 8 302 28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/><circle cx="18" cy="32" r="8" fill="#b4237d" stroke="currentColor" stroke-width="2"/><circle cx="112" cy="30" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="208" cy="18" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="302" cy="28" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>'
 BODY = '''
@@ -65,10 +63,9 @@ BODY = '''
     <p id="dvLine">Four stops, one score, a few minutes. The same voyage for everyone.</p>
     <a class="act" id="dvGo" href="daily.html">Play today's Daily Voyage</a>
   </section>
-  <h2 class="sec">Featured games</h2>
+  <h2 class="sec">Today's games</h2>
   <nav class="feat" aria-label="Featured games">%s</nav>
-  <h2 class="sec">More games</h2>
-  <nav class="more" aria-label="More games">%s</nav>
+  <p class="more-link"><a href="games/#more-games">More games: Crossings, Dead Reckoning, Logbook and Bigger?</a></p>%s
   <footer class="about">
     <nav aria-label="Site">
       <a href="games/">All games</a>

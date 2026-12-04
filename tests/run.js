@@ -1459,7 +1459,7 @@ async function page(b, url, opts = {}) {
     {
       const t = await page(b, U, { wait: 600 });
       const r = await t.p.evaluate(() => ({ go: document.querySelector("#dvGo").getAttribute("href"), feat: [...document.querySelectorAll(".feat a")].map((a) => a.getAttribute("href")), more: document.querySelectorAll(".more a").length, big: !!document.querySelector('.feat a[href="bigger.html"], .more a[href="bigger.html"]'), top: document.querySelector("#dvGo").getBoundingClientRect().bottom }));
-      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "crossings.html,dead-reckoning.html,city.html" && r.more === 3 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, three featured games and three more (Atlas holds Fathoms and Stamps; Bigger? is a Daily Voyage stop)", JSON.stringify(r));
+      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "ballast.html,fathoms.html,city.html" && r.more === 0 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, then Ballast, Atlas and Mystery (the other games are Daily Voyage stops, linked from the games page)", JSON.stringify(r));
       await t.ctx.close();
       const o = await page(b, U + "#b-mc-20-0-700", { wait: 900 });
       check(/city\.html$/.test(new URL(o.p.url()).pathname) && (await o.p.evaluate(() => !!window.__lf)), "home: an old Mystery city link (mapelago.com/#...) opens the game", o.p.url());
