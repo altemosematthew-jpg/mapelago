@@ -102,11 +102,11 @@
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
     // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game: it saves where Bigger city? did, and Bigger
     // country?'s days count toward its streak and stats. The old pages still play Nos. 1 to 16.
-    { id: "bigger", name: "Bigger?", quiet: true, /* a Daily Voyage stop since 0.15.76: its page and streak stay, but it is off the home page and the lists */ key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
+    { id: "bigger", name: "Bigger?", quiet: true, /* a Daily Voyage stop since 0.15.77: its page and streak stay, but it is off the home page and the lists */ key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
     { id: "bigcountry", parent: "bigger", name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
     // Voyage retired on No. 14: its best question is a Daily Voyage stop, and its days count toward the Daily Voyage streak
     { id: "voyage", parent: "daily", name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
-    // Atlas (0.15.76) is Fathoms and Stamps as one game with two modes, like Mystery: each keeps its own save and daily
+    // Atlas (0.15.77) is Fathoms and Stamps as one game with two modes, like Mystery: each keeps its own save and daily
     // puzzle, and Stamps' days count toward Atlas's streak and stats
     { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Two modes: Fathoms (name the least obvious answer) and Stamps (spin and fill six stamps)." },
     { id: "stamps", parent: "fathoms", name: "Atlas (Stamps)", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
@@ -679,6 +679,10 @@
     // the shared streak, under the heading
     var sst = siteStreak(), sp = document.createElement("p"); sp.className = "mx-next mx-site";
     sp.textContent = siteText(sst);
+    // (0.15.77) a badge for playing all four of today's games: the Daily Voyage, Ballast, Atlas and Mystery
+    var four = ["daily", "ballast", "fathoms", "city"], got = info().filter(function (x) { return four.indexOf(x.game.id) >= 0 && x.doneToday; }).length;
+    if (got === 4) { var bd = document.createElement("span"); bd.className = "mx-four"; bd.textContent = "\u{1F3C5} All four played today"; sp.appendChild(document.createTextNode(" ")); sp.appendChild(bd); }
+    else if (got) sp.appendChild(document.createTextNode(" " + got + " of today's 4 played."));
     sec.insertBefore(sp, sec.querySelector(".mx-cards"));
     var tt = todayText();
     if (tt.n >= 2) {
@@ -1052,7 +1056,7 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
-  // Mystery, first open (0.15.76): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // Mystery, first open (0.15.77): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
   // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
   function mysteryGhost() {
     var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
@@ -1073,7 +1077,7 @@
       bd.addEventListener("pointerdown", gone, { once: true }); document.addEventListener("keydown", gone, { once: true });
     }, 900);
   }
-  // Atlas (0.15.76): one result card for both modes. When either mode's result shows, a card at its top says how today
+  // Atlas (0.15.77): one result card for both modes. When either mode's result shows, a card at its top says how today
   // went in Fathoms and in Stamps, with a link to whichever is still to play.
   function atlasCard() {
     var me = here(); if (!me || (me.id !== "fathoms" && me.id !== "stamps")) return;
@@ -1165,7 +1169,7 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        // 0.15.76 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // 0.15.77 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
         // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
         // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
         var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;

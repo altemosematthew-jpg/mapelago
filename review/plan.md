@@ -39,7 +39,8 @@ number at least two days ahead; saves, streaks and past days from every release 
   Voyage already has their stops (Pin, Bigger, Crossing, and Logbook in the rotation). Item 7: Mystery's text (6 a
   move) matches the code (checked: 4 moves, 1,000 to 978 with a 2-point tile bonus); no old Voyage rules on games/;
   every page is on one version.
+- Item 4 done in 0.15.77: the shared streak line shows "1 of today's 4 played" and a medal for all four.
 - Still to do: item 3 (Mystery Quick by default: many tests assume Tiles first; set it for new players only),
-  item 4 (all-4 badge on the shared streak; the site streak already counts any game), item 5 (Fathoms rarity: needs a
+  item 5 (Fathoms rarity: needs a
   server to count other players' picks, so a proposal unless a fixed estimate is acceptable), item 6 (Ballast tower
   snapshot share card: Ballast already shares a picture of the stack; make it the tower at its tallest).

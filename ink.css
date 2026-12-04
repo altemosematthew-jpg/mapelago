@@ -262,3 +262,4 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 /* (0.15.77) the home page's link to the other games */
 .more-link{margin:14px 0 6px;font-family:var(--hand,inherit);font-size:16px}
 .more-link a{color:#F0B070}
+.mx-four{display:inline-block;margin-left:4px;padding:1px 8px;background:#7d9a5a;color:#14110d;border:2px solid #14110d;box-shadow:2px 2px 0 #000;font-weight:800}
