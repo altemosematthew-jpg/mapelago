@@ -381,10 +381,10 @@ async function page(b, url, opts = {}) {
       // easier to find: both mystery games side by side at the top of each, and first in the game list; the city's end card offers the country
       for (const [f, key, cur] of [["", "dailycity:v2", "City"], ["country.html", "dailycity:country:v1", "Country"]]) {
         const { ctx, p } = await page(b, U + f + "#day-12", { storage: { [key]: '{"games":{},"results":{},"seenHelp":true}' }, ctx: { viewport: { width: 375, height: 667 } } });
-        const r = await p.evaluate(() => { const n = document.querySelector(".mx-find"); return { links: [...n.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.lastChild.textContent, a.getAttribute("aria-current")]), first: document.querySelector("header.top").nextElementSibling === n, bottom: n.getBoundingClientRect().bottom, cards: [...document.querySelectorAll(".mx-cards li b")].slice(0, 2).map((x) => x.textContent) }; });
+        const r = await p.evaluate(() => { const n = document.querySelector(".mx-find"); return { links: [...n.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.lastChild.textContent, a.getAttribute("aria-current")]), first: document.querySelector("header.top").nextElementSibling === n, bottom: n.getBoundingClientRect().bottom, cards: [...document.querySelectorAll(".mx-cards li b")].slice(0, 3).map((x) => x.textContent) }; });
         check(JSON.stringify(r.links.map((l) => [l[0], l[1]])) === JSON.stringify([["city.html", "City"], ["country.html", "Country"]]) && r.links.filter((l) => l[2] === "page").map((l) => l[1]).join() === cur && r.first && r.bottom < 160,
           `find it: Mystery's City / Country switch at the top of /${f}`, JSON.stringify(r));
-        check(r.cards[0] === "Mystery", `find it: Mystery leads the game list on /${f}`, r.cards.join());
+        check(r.cards.join() === "Daily Voyage,Crossings,Mystery", `find it: Mystery is in the lineup's game list on /${f} (Daily Voyage, Crossings, Mystery from 0.15.78)`, r.cards.join());
         if (!f) {
           await p.focus(".mx-find a[href='country.html']"); await p.keyboard.press("Enter"); await p.waitForURL(/country\.html/);
           check(true, "find it: the country tab works by keyboard");
@@ -616,7 +616,7 @@ async function page(b, url, opts = {}) {
         await ctx.close();
       }
       const t = fs.readFileSync(path.join(__dirname, "../teachers/index.html"), "utf8").replace(/<[^>]+>/g, " ");
-      check(["no accounts", "no ads", "no cookies", "Nothing to install", "same puzzles", "projector", "student devices", "offline", "Bigger?", "Daily Voyage", "Crossings", "Logbook", "Scale", "Borders", "Capitals", "History", "Place"].every((w) => t.includes(w)), "teachers page says what it promised");
+      check(["no accounts", "no ads", "no cookies", "Nothing to install", "same puzzles", "projector", "student devices", "offline", "Daily Voyage", "Crossings", "Ballast", "Atlas", "Scale", "Borders", "Capitals", "history", "Place"].every((w) => t.includes(w)), "teachers page says what it promised");
       const pages = ["index.html", "country.html", "bigger.html", "bigger-city.html", "bigger-country.html", "voyage.html", "fathoms.html", "stamps.html", "crossings.html", "history.html", "hints.html", "offline.html", "about/index.html", "privacy/index.html", "how-to-play/index.html", "games/index.html", "teachers/index.html"];
       const missing = pages.filter((f) => { const s = fs.readFileSync(path.join(__dirname, "..", f), "utf8"); return (s.match(/href="(?:\.\.?\/)?teachers\/"[^>]*>For teachers<\/a>/g) || []).length !== 1; });
       check(!missing.length, "every page's menu has For teachers, once", missing.join());
@@ -1179,7 +1179,7 @@ async function page(b, url, opts = {}) {
       check(/^Mapelago release \d+\.\d+\.\d+$/.test(await p.textContent(".mx-ver")), "the footer names the release");
       await ctx.close();
       // with every other game done and this one not, it doesn't say everything is done
-      const all = {}; for (const k of ["dailycity:v2", "dailycity:country:v1", "dailycity:bigger:v1", "dailycity:bigcountry:v1", "dailycity:voyage:v1", "dailycity:fathoms:v1", "dailycity:stamps:v1", "dailycity:history:v1", "dailycity:reckoning:v1", "dailycity:ballast:v1"]) all[k] = done(); all["dailycity:bigger:v1"] = JSON.stringify({ results: { [T]: { score: 5, bq: 1 } }, games: {} }); // played on Bigger? itself
+      const all = {}; for (const k of ["dailycity:dailyvoyage:v1", "dailycity:v2", "dailycity:country:v1", "dailycity:bigger:v1", "dailycity:bigcountry:v1", "dailycity:voyage:v1", "dailycity:fathoms:v1", "dailycity:stamps:v1", "dailycity:history:v1", "dailycity:reckoning:v1", "dailycity:ballast:v1"]) all[k] = done(); all["dailycity:bigger:v1"] = JSON.stringify({ results: { [T]: { score: 5, bq: 1 } }, games: {} }); // played on Bigger? itself
       const q = await page(b, U + "crossings.html", { storage: all, wait: 600 });
       const line = await q.p.evaluate(() => [...document.querySelectorAll(".mx-next")].map((e) => e.textContent).join(" "));
       check(!/Every game done/.test(line) && /last game left/.test(line), "today's games: not 'every game done' while this one is unplayed", line);
@@ -1478,7 +1478,7 @@ async function page(b, url, opts = {}) {
     {
       const t = await page(b, U, { wait: 600 });
       const r = await t.p.evaluate(() => ({ go: document.querySelector("#dvGo").getAttribute("href"), feat: [...document.querySelectorAll(".feat a")].map((a) => a.getAttribute("href")), more: document.querySelectorAll(".more a").length, big: !!document.querySelector('.feat a[href="bigger.html"], .more a[href="bigger.html"]'), top: document.querySelector("#dvGo").getBoundingClientRect().bottom }));
-      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "ballast.html,fathoms.html,city.html" && r.more === 0 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, then Ballast, Atlas and Mystery (the other games are Daily Voyage stops, linked from the games page)", JSON.stringify(r));
+      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "crossings.html,ballast.html,fathoms.html,city.html" && r.more === 0 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, then Crossings, Ballast, Atlas and Mystery (0.15.78)", JSON.stringify(r));
       await t.ctx.close();
       const o = await page(b, U + "#b-mc-20-0-700", { wait: 900 });
       check(/city\.html$/.test(new URL(o.p.url()).pathname) && (await o.p.evaluate(() => !!window.__lf)), "home: an old Mystery city link (mapelago.com/#...) opens the game", o.p.url());
