@@ -38,7 +38,7 @@ async function page(b, url, opts = {}) {
 
 (async () => {
   const srv = await start(); const U = srv.url;
-  const b = await chromium.launch();
+  const b = require("./stay.js")(await chromium.launch());
   try {
     // 1. every page loads cleanly at phone and desktop size
     for (const f of ["city.html", "country.html", "bigger.html", "bigger-city.html", "bigger-country.html", "voyage.html", "fathoms.html", "stamps.html", "crossings.html", "history.html", "dead-reckoning.html", "ballast.html", "hints.html", "about/", "how-to-play/", "privacy/", "games/", "offline.html", "404.html"])
@@ -407,7 +407,7 @@ async function page(b, url, opts = {}) {
       check(/Each move costs 6 points/.test(t) && !/costs 8 points/.test(t), "hints page: city moves cost 6");
       await ctx.close();
       const ab = fs.readFileSync(path.join(__dirname, "../about/index.html"), "utf8");
-      check(!/One mystery city a day/.test(ab) && ["Daily Voyage", "Mystery", "Bigger?", "Fathoms", "Stamps", "Crossings", "Logbook", "Dead Reckoning", "Ballast"].every((g) => (/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1].includes(g)) && /eight games a day/.test(ab), "about page: names the Daily Voyage and all eight games");
+      check(!/One mystery city a day/.test(ab) && ["Daily Voyage", "Crossings", "Mystery", "Ballast", "Atlas"].every((g) => (/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1].includes(g)) && /four more games a day/.test(ab) && !/Stamps/.test((/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1]), "about page: names the Daily Voyage and the four other games (0.15.78)");
     }
     // ---- end mx-country-rules ----
 
@@ -1151,7 +1151,7 @@ async function page(b, url, opts = {}) {
       const ok = (m.shortcuts || []).every((x) => fs.existsSync(path.join(__dirname, "..", x.url === "./" ? "index.html" : x.url.endsWith("/") ? x.url + "index.html" : x.url)));
       check(ok && m.shortcuts.length >= 3, "manifest: shortcuts point at real pages");
       const home = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
-      check(/Eight free daily geography games[^"]*Dead Reckoning[^"]*Daily Voyage/.test(home), "home page search data lists the eight games and the Daily Voyage");
+      check(/Five free daily geography games: the Daily Voyage[^"]*Crossings[^"]*Mystery[^"]*Ballast and Atlas/.test(home), "home page search data lists the five games (0.15.78)");
     }
 
     // 23. Crossings speaks in countries: par is the countries between, and the result shows one shortest route
@@ -1217,13 +1217,32 @@ async function page(b, url, opts = {}) {
       }
     }
 
+    // W1 (0.15.78): five games. Dead Reckoning, Logbook and Bigger? are Daily Voyage stops; Stamps retired into Atlas
+    {
+      const st = { "dailycity:reckoning:v1": JSON.stringify({ results: { 20: { score: 500 }, 21: { score: 600 }, 22: { score: 700 } } }), "dailycity:history:v1": JSON.stringify({ results: { 19: { score: 1 } } }),
+        "dailycity:bigger:v1": JSON.stringify({ results: { 18: { score: 5 } } }), "dailycity:stamps:v1": JSON.stringify({ results: { 21: { got: 6 }, 22: { got: 4 } } }) };
+      const { ctx, p } = await page(b, U + "crossings.html", { storage: st, clock: new Date("2026-12-05T12:00:00") /* No. 22 */, wait: 900 });
+      const r = await p.evaluate(() => { const i = MXS.info(); return { ids: i.map((s) => s.game.id).join(), daily: i.find((s) => s.game.id === "daily"), atlas: i.find((s) => s.game.id === "fathoms"), menus: [...document.querySelectorAll("nav a")].map((a) => a.textContent.trim()) }; });
+      check(r.ids === "daily,crossings,city,ballast,fathoms", "W1: five games, in order: Daily Voyage, Crossings, Mystery, Ballast, Atlas", r.ids);
+      check(r.daily.cur === 5 && !r.daily.doneToday && r.atlas.cur === 2 && !r.atlas.doneToday, "W1: Dead Reckoning, Logbook and Bigger? days count for the Daily Voyage streak, Stamps days for Atlas, and neither marks today done", JSON.stringify([r.daily.cur, r.daily.doneToday, r.atlas.cur, r.atlas.doneToday]));
+      check(!r.menus.some((t) => /^(Dead Reckoning|Logbook|Bigger\?|Stamps)$/.test(t)) && r.menus.includes("Crossings"), "W1: the menus list the five games only", r.menus.join("|"));
+      await ctx.close();
+      const home = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+      check(/<nav class="feat"[^>]*><a href="crossings\.html"/.test(home) && !/more-link/.test(home.replace(/\.more-link[^}]*\}/g, "")), "W1: the home page features Crossings first and has no More games line");
+      for (const [f, to] of [["dead-reckoning.html", "daily.html"], ["history.html", "daily.html"], ["bigger.html", "daily.html"], ["stamps.html", "fathoms.html"]]) {
+        const go = async (u, when) => { const c = await b.rawContext(PHONE), q = await c.newPage(); await q.clock.install({ time: new Date(when) }); await q.goto(U + u); await q.waitForTimeout(300); const at = q.url(); await c.close(); return at; };
+        const on24 = await go(f, "2026-12-07T12:00:00"), on23 = await go(f, "2026-12-06T12:00:00"), past = await go(f + "#day-20", "2026-12-07T12:00:00");
+        check(on24.endsWith("/" + to) && on23.endsWith("/" + f) && past.endsWith(f + "#day-20"), `W1: ${f} hands over to ${to} from No. 24; earlier days and past days stay`, [on24, on23, past].join(" "));
+      }
+    }
+
     // 26. site-wide: one rules text per game on How to play; 1,000 with a comma; common English city names
     {
       const C = JSON.parse(fs.readFileSync(path.join(__dirname, "../copy/copy.json"), "utf8")).games;
       const how = fs.readFileSync(path.join(__dirname, "../how-to-play/index.html"), "utf8"), strip = (t) => t.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim();
-      const bad = ["fathoms", "history", "stamps", "crossings", "ballast", "bigger"].filter((id) => { const m = new RegExp("<!-- rules:" + id + " -->([\\s\\S]*?)<!-- /rules:" + id + " -->").exec(how); return !m || strip(m[1]) !== C[id].explainer; });
+      const bad = ["fathoms", "crossings", "ballast"].filter((id) => { const m = new RegExp("<!-- rules:" + id + " -->([\\s\\S]*?)<!-- /rules:" + id + " -->").exec(how); return !m || strip(m[1]) !== C[id].explainer; });
       check(!bad.length, "how to play: each game's rules are the same text as its footer and All games (copy.json)", bad.join(" "));
-      check(/<h2 id="crossings">/.test(how) && /the Daily Voyage and all eight games/.test(how) && how.indexOf("From No. 14, on 27 November 2026") < how.indexOf("plays by the same rules as Mystery city"), "how to play: Crossings has its own heading; the title covers every game; Mystery country's date comes first");
+      check(/<h2 id="crossings">/.test(how) && /all five daily games/.test(how) && !/rules:(stamps|history|bigger)/.test(how) && how.indexOf("From No. 14, on 27 November 2026") < how.indexOf("plays by the same rules as Mystery city"), "how to play: Crossings has its own heading; the title covers every game; Mystery country's date comes first");
       const { ctx, p } = await page(b, U + "city.html#day-12", { storage: { "dailycity:v2": '{"games":{},"results":{},"seenHelp":true}', "dailycity:coach": "1" } });
       await p.waitForFunction(() => window.__WORLD);
       const s0 = await p.textContent("#score");

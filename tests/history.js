@@ -167,7 +167,7 @@ function spoilerFree(share, day) {
 (async () => {
   dataChecks();
   const srv = await start(); const U = srv.url;
-  const b = await chromium.launch();
+  const b = require("./stay.js")(await chromium.launch());
   try {
     // 5. loads cleanly, phone (375 px) and desktop
     for (const desktop of [false, true]) {
@@ -347,7 +347,7 @@ function spoilerFree(share, day) {
 
   // 10. offline after the first visit. The games skip the service worker on localhost; ?sw switches it on for this test.
   {
-    const ob = await chromium.launch();
+    const ob = require("./stay.js")(await chromium.launch());
     try {
       const ctx = await ob.newContext(PHONE); const p = await ctx.newPage(); const errs = [];
       p.on("pageerror", (e) => errs.push(e.message));
