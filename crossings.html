@@ -491,16 +491,16 @@ a.act{text-decoration:none}
   <template id="mxHelp"><h2>How to play Crossings</h2>
 <ul>
 <li>Get from one country to the other overland: name the countries in between, one border at a time, in any order.</li>
-<li>Par is the fewest countries a route needs. Each guess beyond par costs 100 points; a hint costs 150.</li>
+<li>Par is the fewest countries a route needs. Each guess beyond par costs 100 points; a hint costs 150. Four guesses beyond par and the border stays shut.</li>
 <li>The map colours each country you name by how close it is to a shortest route: darkest is on one, then 1 off, 2 off, 3 to 4 off, and palest is 5 or more off.</li>
 <li>You finish when your countries join the two ends.</li>
 </ul></template>
   <footer class="about">
     <!-- copy:start -->
     <h1 class="about-h">Cross the map, one border at a time.</h1>
-    <p>Crossings is Mapelago&#x27;s daily route game. You get two countries joined by land, such as France and Poland, and you name the countries in between until your chain links them border to border. Par is the shortest route. Each country you name is coloured by how far it is from a shortest route, so the map warms up as you close in. Every guess beyond par costs 100 points (250 on No. 16 only), and a hint, which reveals a country on a shortest route, costs 150. Four guesses beyond par and the border stays shut. Monday is a short hop between well-known countries; through the week the routes get longer and pass through less familiar ones, and Saturday is the hardest. Only land borders count, so island countries can&#x27;t be on a route. Borders that exist only through an exclave or overseas territory, such as Kaliningrad or French Guiana, aren&#x27;t used in daily crossings. Monday&#x27;s crossing is short and Sunday&#x27;s is a long haul. Everyone gets the same crossing, and a new one arrives at midnight, your time.</p>
+    <p>Crossings is Mapelago&#x27;s daily route game. You get two countries joined by land, such as France and Poland, and you name the countries in between until your chain links them border to border. Par is the shortest route. Each country you name is coloured by how far it is from a shortest route, so the map warms up as you close in. Every guess beyond par costs 100 points, and a hint, which reveals a country on a shortest route, costs 150. Four guesses beyond par and the border stays shut. Monday is a short hop between well-known countries; through the week the routes get longer and pass through less familiar ones, and Saturday is the hardest: from No. 29 it takes only the longest or least-known routes. Only land borders count, so island countries can&#x27;t be on a route. Borders that exist only through an exclave or overseas territory, such as Kaliningrad or French Guiana, aren&#x27;t used in daily crossings. Everyone gets the same crossing, and a new one arrives at midnight, your time.</p>
     <h2>How to play</h2>
-    <ol class="howto"><li>Read today&#x27;s two countries and par, the fewest borders between them.</li><li>Type a country you&#x27;d pass through on the way.</li><li>Its colour shows how far it is from a shortest route. The darkest colour is on one.</li><li>Keep naming countries until your chain joins the two, border to border.</li><li>Score 1,000 at par. Each extra guess costs 100 and each hint 150.</li></ol>
+    <ol class="howto"><li>Read today&#x27;s two countries and par, the fewest borders between them.</li><li>Type a country you&#x27;d pass through on the way.</li><li>Its colour shows how far it is from a shortest route. The darkest colour is on one.</li><li>Keep naming countries until your chain joins the two, border to border.</li><li>Score 1,000 at par. Each guess beyond par costs 100 and each hint 150. Four guesses beyond par and the border stays shut.</li></ol>
     <!-- copy:end -->
     <nav aria-label="Daily games"><a href="daily.html">Daily Voyage</a> <a href="crossings.html">Crossings</a> <a href="city.html">Mystery</a>
       <a href="ballast.html">Ballast</a>
@@ -586,7 +586,8 @@ a.act{text-decoration:none}
   function obscurity(a, b) { var cur = a, s = 0, k = 0; while (dist[cur][b] > 1) { var best = -1; for (var i = 0; i < N; i++) if (dist[cur][i] === 1 && dist[i][b] === dist[cur][b] - 1 && (best < 0 || rank[i] < rank[best])) best = i; s += rank[best]; k++; cur = best; } return k ? s / k : 0; }
   var CLASSES2 = ["Sunday's long road", "Monday's short hop", "Tuesday's middle distance", "Wednesday's hard middle", "Thursday's long road", "Friday's far road", "Saturday's long haul"];
   function weekday2(L, o) { return L === 3 ? 1 : L === 4 ? (o < 25 ? -1 : o < 50 ? 2 : 3) : L === 5 ? (o < 40 ? -1 : o < 70 ? 4 : 5) : L >= 6 && L <= 8 ? (o < 40 ? -1 : o < 70 ? 0 : 6) : -1; }
-  var lists2 = null;
+  var lists2 = null, SAT_FROM = 29, satList = null;
+  function satHard() { if (!satList) { if (!lists2) makeLists2(); var played = Math.floor((SAT_FROM - NEW) / 7); satList = lists2[6].filter(function (p, i) { return i >= played && (dist[p[0]][p[1]] >= 7 || obscurity(p[0], p[1]) >= 95); }); } return satList; }
   function makeLists2() {
     lists2 = [[], [], [], [], [], [], []];
     for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) { var L = dist[a][b]; if (L < 3) continue; var w = weekday2(L, obscurity(a, b)); if (w >= 0) lists2[w].push([a, b]); }
@@ -597,6 +598,9 @@ a.act{text-decoration:none}
   }
   function daily(n) {
     if (n >= NEW) { if (!lists2) makeLists2(); var w2 = weekday(n), l2 = lists2[w2], p2 = l2[Math.floor((n - NEW) / 7) % l2.length], f2 = rng(n * 31 + 7)() < 0.5;
+      // From No. 29 (scorecard 5: Saturday No. 22 scored 84-100%) Saturday takes only the longest or least-known of its
+      // routes: seven or more borders, or a best-known route through countries ranked 95th or lower on average.
+      if (w2 === 6 && n >= SAT_FROM) { var hs = satHard(); p2 = hs[Math.floor((n - SAT_FROM) / 7) % hs.length]; }
       return { from: f2 ? p2[1] : p2[0], to: f2 ? p2[0] : p2[1], kind: CLASSES2[w2], hard: 1, n: n }; }
     var w = weekday(n), list = getLists()[w], k = Math.floor((n - 1) / 7), p = list[k % list.length];
     var flip = rng(n * 31 + 7)() < 0.5;
@@ -915,7 +919,6 @@ a.act{text-decoration:none}
     var marks = G.steps.map(function (s) { return s.hint ? "\u{1F4A1}" : band(heat(s.i)).mark; }).join("");
     var sc = G.won ? score() : 0;
     // the picture card names the country at each stepping stone (the text stays as it was)
-    window.MX_SHARE_NAMES = G.steps.map(function (s) { return nameOf(s.i); });
     return "Mapelago Crossings No. " + dayNo + " \u{1F422} " + fmt(sc) + " points\n" + marks + "\n"
       + nameOf(P.from) + " to " + nameOf(P.to) + " · par " + (P.par - 1) + (P.par - 1 === 1 ? " country" : " countries") + " · " + (G.won ? guesses() + (guesses() === 1 ? " guess" : " guesses") + (hints() ? ", " + hints() + (hints() === 1 ? " hint" : " hints") : "") : "didn't make it") + "\n"
       + ((window.MXCOPY && MXCOPY.invite && MXCOPY.invite.crossings) || "Can you cross it?") + " mapelago.com/crossings.html#c-" + dayNo + "-" + sc;
