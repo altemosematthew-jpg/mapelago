@@ -44,3 +44,41 @@ number at least two days ahead; saves, streaks and past days from every release 
   item 5 (Fathoms rarity: needs a
   server to count other players' picks, so a proposal unless a fixed estimate is acceptable), item 6 (Ballast tower
   snapshot share card: Ballast already shares a picture of the stack; make it the tower at its tallest).
+
+## Item W (after scorecard 5; Matthew's decision, 5 Dec 2026). One release per step, rule changes two days ahead.
+Benchmark: Wordle 9.4, Krillion 8.1. 0.15.77 scored Crossings 7.9, Mystery City 7.9, Mystery Country 7.8, Dead Reckoning
+7.7, Daily Voyage 7.6, Fathoms 7.5, Bigger? 7.5, Logbook 7.4, Ballast 7.3, Stamps 7.1, home about 6.5 (doc "Mapelago
+scorecard 5").
+1. LINEUP, five games: Daily Voyage (front door), Crossings (featured row), Mystery, Ballast, Atlas = Fathoms only.
+   Dead Reckoning, Bigger? and Logbook become Daily Voyage stops only: off the home page and menus, their pages redirect
+   to daily.html (keep their archives reachable from the Daily Voyage if cheap), their streak days count for the Daily
+   Voyage streak (site.js GAMES: give them parent "daily", as Voyage has). Retire Stamps: Atlas = Fathoms only (drop the
+   tabs), stamps.html redirects to fathoms.html, Stamps' days count for Atlas (keep parent "fathoms"). No lost streaks.
+   Redirect pattern: see bigger-city.html / voyage.html (`if (n >= START && !/^#day-/.test(location.hash)) location.replace(...)`).
+2. SITE-WIDE: one shared stats panel and ONE streak line on every result screen, same words; mark every played game in
+   every list; "Every game done" only when all are done; one "Today's games" list; fix clipped "City ✓ · Country ✓"
+   card text. Real hard days: Saturday actually hard in every kept game and stop (most scored 84-100% on Sat No. 22);
+   one hardest day stated everywhere (Saturday).
+3. Crossings: spoiler-free share image (route as dots, no names: undo 0.15.67's MX_SHARE_NAMES labels); one rule set
+   (100 per guess beyond par; the 4-beyond-par limit in How to play; drop the "250 on No. 16 only" note); keep every
+   route label (Guinea vanishes after Mali); shorten long names ("DR Congo"); legend shown in portrait; no stray comma
+   at 320 px. iPhone: cap the share image size (about 1 MB now; JPEG or smaller canvas) and keep tests/iphone.js.
+4. Mystery: close the map dialog after a find, fit it to the screen at desktop; fix the clue tracker ("32 · 32 NEXT",
+   64 skipped) and make the share's clue count match the page; draw the Great Lakes; check facts like Suzuka
+   "subtropical" (facts-to-check.md, no unreviewed changes); city share link to city.html (now mapelago.com/#b-mc-...).
+5. Daily Voyage: pin map full width at 375 with working zoom (about 325x200 now); one line explaining the share marks;
+   one-line reason when a Logbook answer is wrong; name the first stop the same everywhere ("Pin"); Dead Reckoning
+   place data in its stop (a borough shown as "capital or famous city", "beside" Mexico City, a "Mine" label); totals
+   that don't match rows (314 vs 313).
+6. Fathoms: score "halfway" answers consistently (Tuvalu 596 vs 625: MxHalf puts the tiny ten at the middle index; use
+   one fixed depth, e.g. 625, for all of them); add Kosovo; How to play matches scoring; full-size Pass button; tiers in
+   the share text instead of the fixed line; no touch hint at desktop.
+7. Ballast: make level 1 matter (aim, wind or a smaller deck from the start) so a hard day bites in the first minute and
+   the session is shorter (a rule change: start two days ahead); keep a typed name when the next country drops (the
+   queued question in 0.15.68 keeps the open one; check typing survives); one fail system; replace the native confirm
+   box on Menu; clear the stale "Americas" line on Africa levels.
+8. Logbook and Bigger? as stops: Logbook year slider starts outside the scoring window, harder distractors, map every
+   place named (Tarnovo: add to tools/history-places.js EXTRA only if checked), Dunaújváros accents; Bigger? closer
+   pairs on hard days, larger reveal map, redraw Bahrain and Micronesia outlines, remove the stray "Your pick".
+Also: Mystery Quick default for new players; Ballast tower share card; Fathoms rarity as a fixed estimate (fine).
+Then report SCORECARD READY.
