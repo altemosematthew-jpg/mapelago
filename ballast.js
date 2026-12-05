@@ -446,7 +446,7 @@
   }
   function resize() {
     fit();
-    var w = cv.clientWidth || 360, hgt = cv.clientHeight || 520, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = cv.clientWidth || 360, hgt = cv.clientHeight || 520, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * hgt))); // at most 2x and 4 million pixels (iPhone memory)
     cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr);
   }
   function draw() {
@@ -765,7 +765,7 @@
       }
       pendT = setTimeout(function () { if (RUN === r) start(TUTORIAL[r.lvl - 1]); }, ok ? 700 : 1100); return;
     }
-    if (ok) { r.cleared++; r.marks.push(S.lost.length ? "\u{1F7E8}" : "\u{1F7E9}"); r.lvl++; r.attempt = 0; SFX.line(); turtle("swim"); var spare = L.list.length - S.i; toast("Level " + (r.lvl - 1) + " loaded" + (spare > 0 ? ", " + spare + " left unneeded" : "") + ". Next: level " + r.lvl + "."); }
+    if (ok) { r.cleared++; r.marks.push(S.lost.length ? "\u{1F7E8}" : "\u{1F7E9}"); r.lvl++; r.attempt = 0; SFX.line(); turtle("swim"); var spare = L.list.length - S.i; toast("Level " + (r.lvl - 1) + " loaded" + (spare > 0 ? ", " + spare + " left unneeded" : "") + ". Next: level " + r.lvl + ".", true); /* a level cleared lands as a stamped seal */ }
     else { r.lives--; r.marks.push("\u{1F7E5}"); r.attempt++; SFX.fail(); turtle("peek"); if (r.lives > 0) toast((S.cause === "overboard" ? "Too many overboard. " : "Below the line. ") + r.lives + (r.lives === 1 ? " life" : " lives") + " left: the same cargo again for level " + r.lvl + "."); }
     if (r.mode === "daily") { save.run = { day: dayNo, lvl: r.lvl, lives: r.lives, cleared: r.cleared, named: r.named, lost: r.lost, marks: r.marks, attempt: r.attempt, pic: r.pic }; store(); }
     if (r.lives > 0) { pendT = setTimeout(function () { if (RUN === r) start(runLevel(r)); }, 900); return; }
@@ -792,8 +792,10 @@
     $("#doneLine").textContent = fmt(res.score) + " points: " + res.lvl + " × 100 for the levels + " + res.named + " × 10 for the names.";
     $("#doneWhy").textContent = r.mode === "daily" ? statsLine() + " Endless practice and the voyages are open any time." : r.mode === "captain" ? "The Captain's run is a Sunday extra on a harder sea: it never changes your Daily Ballast or your streak. Your best: " + (st.bestCaptain || 0) + " levels. Back next Sunday." : "Practice doesn't count for your streak. Best practice run: " + (st.bestPractice || 0) + " levels.";
     var share = $("#shareText"), sb = $("#shareBtn");
-    share.hidden = sb.hidden = r.mode !== "daily";
+    share.hidden = sb.hidden = r.mode !== "daily" && r.mode !== "captain";
     if (r.mode === "daily") share.textContent = shareText(dayNo, res);
+    // the Captain's run shares too (it was the one result with nothing to post); the same marks, its own line
+    else if (r.mode === "captain") share.textContent = "Mapelago Ballast Captain's run No. " + dayNo + " \u{1F422} " + fmt(res.score) + " points\n" + String(res.marks || "").replace(/\u{1F7E9}|\u{1F7E8}/gu, "\u{1F4E6}").replace(/\u{1F7E5}/gu, "\u{1F30A}") + "\nLoaded " + res.lvl + (res.lvl === 1 ? " level" : " levels") + " on the Sunday sea. Can you beat it? mapelago.com/ballast.html";
     $("#nextLvl").hidden = true; $("#retryBtn").hidden = r.mode !== "practice"; $("#retryBtn").textContent = "Another practice run";
     RUN = null;
     showDone();
@@ -884,7 +886,7 @@
     if (move === "peek") t.animate([{ transform: "translateY(0)" }, { transform: "translateY(7px) scale(.94)" }, { transform: "translateY(0)" }], { duration: 650 });
   }
   var tT = 0;
-  function toast(t) { var el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tT); tT = setTimeout(function () { el.classList.remove("show"); }, 1800); }
+  function toast(t, seal) { var el = $("#toast"); el.textContent = t; el.classList.toggle("mx-seal", !!seal); el.classList.add("show"); clearTimeout(tT); tT = setTimeout(function () { el.classList.remove("show"); }, 1800); }
 
   // ---------- input ----------
   function move(dx, dy) { if (state !== "aim" || !hover) return; if (dy) hover.y = hoverPos().y + dy; hover.x += dx; clampHover(); }

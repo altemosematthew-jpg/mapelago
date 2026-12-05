@@ -288,13 +288,13 @@ module.exports = async function ({ b, U, page, check }) {
       B.home(); await new Promise((r) => setTimeout(r, 100)); const cb = document.querySelector("#captainBtn"); o.btn = !!cb.offsetParent && !cb.disabled;
       cb.click(); await new Promise((r) => setTimeout(r, 200)); o.mode = B.run().mode; o.sea = [B.L().swell, B.L().wind, document.querySelector("#lvlTitle").textContent];
       B.run().lives = 1; B.S().cleared = false; B.finish(); await new Promise((r) => setTimeout(r, 300));
-      const sv = B.save(); o.captain = sv.captain && Object.keys(sv.captain); o.daily = Object.keys(sv.results).length; o.share = !document.querySelector("#shareBtn").hidden;
+      const sv = B.save(); o.captain = sv.captain && Object.keys(sv.captain); o.daily = Object.keys(sv.results).length; o.share = !document.querySelector("#shareBtn").hidden && /^Mapelago Ballast Captain's run No\. 16 \u{1F422} /u.test(document.querySelector("#shareText").textContent);
       B.home(); await new Promise((r) => setTimeout(r, 100)); o.after = [cb.disabled, cb.textContent, document.querySelector("#dailyBtn").disabled];
       return o;
     });
     check(r.list[0] > 0.002 && r.list[1] > 0.5 && r.same, "ballast ship: it sits lower and lists toward the heavy side, and the physics is untouched", JSON.stringify([r.list, r.same]));
     check(r.sun[0] && !r.sun[1] && r.sun[2] && r.btn && r.mode === "captain" && r.sea[0] > 0 && r.sea[1] > 0 && /Captain's run · Level 1/.test(r.sea[2]), "ballast Captain's run: offered on Sundays, level 1 already has swell and wind", JSON.stringify([r.sun, r.btn, r.mode, r.sea]));
-    check(JSON.stringify(r.captain) === '["16"]' && r.daily === 0 && !r.share && r.after[0] && /done/.test(r.after[1]) && !r.after[2], "ballast Captain's run: one a Sunday, saved apart, the Daily Ballast is still there to play", JSON.stringify([r.captain, r.daily, r.share, r.after]));
+    check(JSON.stringify(r.captain) === '["16"]' && r.daily === 0 && r.share && r.after[0] && /done/.test(r.after[1]) && !r.after[2], "ballast Captain's run: one a Sunday, saved apart, with its own share text; the Daily Ballast is still there to play", JSON.stringify([r.captain, r.daily, r.share, r.after]));
     await ctx.close();
     const t = await page(b, U + "ballast.html", { storage: SEEN, clock: new Date("2026-11-26T12:00:00"), wait: 500 });
     const thu = await t.p.evaluate(async () => { __ballast.home(); await new Promise((r) => setTimeout(r, 100)); return !!document.querySelector("#captainBtn").offsetParent; });

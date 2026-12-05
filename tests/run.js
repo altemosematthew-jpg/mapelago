@@ -194,6 +194,37 @@ async function page(b, url, opts = {}) {
         check(z === 180 && /is to the (north|south|east|west|northeast|northwest|southeast|southwest) of your pin\. It's in /.test(say.t) && say.a, "daily voyage: the pin map zooms; a miss gives the direction, where it is and a link to read about it", JSON.stringify([z, say]));
         await ctx.close(); }
     }
+    // 1k. the published site: GitHub Pages builds with Jekyll and _config.yml leaves out review/, tests/, tools/ and copy/;
+    // every other file must be copied exactly, so none may start with front matter or with an underscore
+    {
+      const root = path.join(__dirname, ".."), cfg = fs.readFileSync(path.join(root, "_config.yml"), "utf8"), bad = [];
+      const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const f = path.join(d, e.name), rel = path.relative(root, f);
+        if (/^(\.git|node_modules|review|tests|tools|copy)$/.test(rel)) return;
+        if (e.isDirectory()) return walk(f);
+        if (/(^|\/)_/.test(rel) && rel !== "_config.yml") bad.push(rel);
+        else if (/\.(html|md|xml|txt|js|css|json|svg|webmanifest)$/.test(e.name) && fs.readFileSync(f, "utf8").startsWith("---")) bad.push(rel); });
+      walk(root);
+      check(["review/", "tests/", "tools/", "copy/"].every((d) => cfg.includes("  - " + d)) && !fs.existsSync(path.join(root, ".nojekyll")) && !bad.length, "published site: review/, tests/, tools/ and copy/ stay unpublished, and every other file is copied exactly (no front matter, no underscore names)", bad.join(" "));
+    }
+    // 1l. Today's games is not redrawn by ordinary changes to the page (a mismatched signature once redrew it on every
+    // change, which cost Ballast a quarter of its frame rate)
+    {
+      const { ctx, p } = await page(b, U + "fathoms.html#day-20", { wait: 900 });
+      const same = await p.evaluate(async () => { const s0 = document.querySelector(".mx-today"); for (let i = 0; i < 5; i++) { const d = document.createElement("i"); document.querySelector(".app").appendChild(d); await new Promise((r) => setTimeout(r, 120)); d.remove(); await new Promise((r) => setTimeout(r, 120)); } return !!s0 && document.querySelector(".mx-today") === s0; });
+      check(same, "today's games: not redrawn when the page changes (only when a game is finished)");
+      await ctx.close();
+    }
+    // 1j. final pass: Stamps says what the last answer was after a reload between spins
+    {
+      const { ctx, p } = await page(b, U + "stamps.html#day-20", { storage: { "dailycity:stamps:v1": "{}" }, wait: 700 });
+      await p.evaluate(() => document.querySelector("#spin").click()); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector("#wheelbox").click());
+      await p.waitForFunction(() => !document.querySelector("#quiz").hidden && __stamp.S().cur);
+      const right = await p.evaluate(() => { const c = __stamp.S().cur, bt = [...document.querySelectorAll("#qopts .opt")]; const r = bt[c.answer].textContent.trim(); bt[(c.answer + 1) % bt.length].click(); return r; });
+      await p.waitForTimeout(400); await p.reload(); await p.waitForTimeout(900);
+      const say = await p.evaluate(() => document.querySelector("#say").textContent);
+      check(/^Last question: .+ The answer: /.test(say) && say.includes(right) && /You chose /.test(say), "stamps: after a reload between spins it says the last question, its answer and your pick", say);
+      await ctx.close();
+    }
     // 1i. scorecard 3 difficulty (from No. 16)
     {
       const { ctx, p } = await page(b, U + "ballast.html#day-20", { storage: { "dailycity:ballast:v1": '{"tut":1}' }, wait: 900 });
@@ -1075,7 +1106,7 @@ async function page(b, url, opts = {}) {
         await f.p.click("#fpass"); await f.p.waitForTimeout(300);
         const list = await f.p.evaluate(() => ({ vis: document.querySelector("#allAns").getBoundingClientRect().height > 40, head: (document.querySelector("#allAns .allhead") || {}).textContent, rows: document.querySelectorAll("#allAns li:not(.allhead)").length, why: [...document.querySelectorAll("#allAns small")].map((x) => x.textContent), depth: [...document.querySelectorAll("#allAns li:not(.allhead) b")].map((x) => Number(x.textContent.replace(/,/g, ""))) }));
         check(list.vis && /deepest first/.test(list.head) && list.rows === first && list.depth.every((x, i) => !i || x <= list.depth[i - 1]), "fathoms: after a prompt every right answer is listed, deepest first", JSON.stringify([list.rows, first]));
-        check(list.why.length === first && list.why.every((w) => /^placed by the size of its largest city$|^one of the ten smallest countries: halfway down$/.test(w)), "fathoms: each answer says why it is that deep", list.why.slice(0, 3).join(" | "));
+        check(list.why.length === first && list.why.every((w) => /^$|^one of the ten smallest countries: halfway down$/.test(w)), "fathoms: only the ten smallest countries carry a note (the rule is in the list's heading)", list.why.slice(0, 3).join(" | "));
         const t = await f.p.evaluate(() => [__fath.the("Name a country that borders Democratic Republic of the Congo."), __fath.the("Name a country that covers more land than United Kingdom."), __fath.the("Name a country that borders Chad."), __fath.cap("SM")]);
         check(t[0] === "Name a country that borders the Democratic Republic of the Congo." && / than the United Kingdom\./.test(t[1]) && t[2] === "Name a country that borders Chad." && t[3] === "San Marino", "fathoms: 'borders the Democratic Republic of the Congo'; San Marino's capital is San Marino", JSON.stringify(t));
         await f.ctx.close();
@@ -1283,10 +1314,10 @@ async function page(b, url, opts = {}) {
       await p.goto(U + "stamps.html?n=11#day-11"); await p.waitForTimeout(600);
       const s11 = await p.evaluate(() => [document.querySelector("#bigScore").textContent, document.querySelector("#bigSub").textContent]);
       await p.goto(U + "stamps.html?n=12#day-12"); await p.waitForTimeout(600);
-      const s12 = await p.evaluate(() => [document.querySelector("#bigScore").textContent, document.querySelector("#bigSub").textContent, MXS.info().find((s) => s.game.id === "stamps").cur]);
+      const s12 = await p.evaluate(() => [document.querySelector("#bigScore").textContent, document.querySelector("#bigSub").textContent, MXS.info().find((s) => s.game.id === "fathoms").cur /* Stamps is a mode of Atlas: its days count for Atlas */]);
       await p.goto(U + "stamps.html?n=13#day-13"); await p.waitForTimeout(600);
       const s13 = await p.evaluate(() => [__stamp.S().log.length, document.querySelector("#passTitle").textContent]);
-      check(s11.join() === "6 of 6,stamps in 6 spins" && s12.join() === "5 of 6,stamps in 8 spins,2" && s13.join() === "3,1 of 6 stamps",
+      check(s11.join() === "6 of 6,stamps in 6 spins" && s12.slice(0, 2).join() === "5 of 6,stamps in 8 spins" && s12[2] >= 2 && s13.join() === "3,1 of 6 stamps",
         `vx: ${v} save: Stamps results, streak and the round in progress load unchanged`, JSON.stringify([s11, s12, s13]));
       check(!p.errs.length, `vx: ${v} save: no errors`, p.errs.join("; "));
       await ctx.close();
@@ -1427,8 +1458,8 @@ async function page(b, url, opts = {}) {
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });
-      const r = await t.p.evaluate(() => ({ go: document.querySelector("#dvGo").getAttribute("href"), feat: [...document.querySelectorAll(".feat a")].map((a) => a.getAttribute("href")), more: document.querySelectorAll(".more a").length, top: document.querySelector("#dvGo").getBoundingClientRect().bottom }));
-      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "crossings.html,dead-reckoning.html,city.html" && r.more === 5 && !t.p.errs.length, "home: Daily Voyage above the fold, three featured games and five more", JSON.stringify(r));
+      const r = await t.p.evaluate(() => ({ go: document.querySelector("#dvGo").getAttribute("href"), feat: [...document.querySelectorAll(".feat a")].map((a) => a.getAttribute("href")), more: document.querySelectorAll(".more a").length, big: !!document.querySelector('.feat a[href="bigger.html"], .more a[href="bigger.html"]'), top: document.querySelector("#dvGo").getBoundingClientRect().bottom }));
+      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "ballast.html,fathoms.html,city.html" && r.more === 0 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, then Ballast, Atlas and Mystery (the other games are Daily Voyage stops, linked from the games page)", JSON.stringify(r));
       await t.ctx.close();
       const o = await page(b, U + "#b-mc-20-0-700", { wait: 900 });
       check(/city\.html$/.test(new URL(o.p.url()).pathname) && (await o.p.evaluate(() => !!window.__lf)), "home: an old Mystery city link (mapelago.com/#...) opens the game", o.p.url());

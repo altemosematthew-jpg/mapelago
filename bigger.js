@@ -76,6 +76,14 @@
   function times(a, b) { var q = Math.max(a, b) / Math.min(a, b); return q >= 1.995 ? q.toFixed(1).replace(/\.0$/, "") + " times" : Math.round((q - 1) * 100) + "%"; }
   // Macau (scorecard 4): the UN urban centre matched to it is the wrong one, so its figure is withdrawn. It was dealt only
   // on No. 14, whose answer stands; from No. 17 it is never dealt.
+  // the reveal counts both figures up together (0.15.77), so the gap is felt; instant with reduced motion
+  function countUp(el, x) {
+    if (!el) return;
+    var red = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (red || WITHDRAWN[x.key] || !window.requestAnimationFrame) { el.textContent = unit(x); return; }
+    var t0 = performance.now(), v = x.v;
+    (function step(now) { var k = Math.max(0, Math.min(1, (now - t0) / 650)), e = 1 - Math.pow(1 - k, 3); el.textContent = unit(Object.assign({}, x, { v: Math.round(v * e) })); if (k < 1) requestAnimationFrame(step); })(t0);
+  }
   function unit(x) { return WITHDRAWN[x.key] ? "figure withdrawn" : x.t === "city" ? fmt(x.v) + " people" : fmt(x.v) + " km²"; }
   // a city whose name already says its country (Singapore, Djibouti, Mexico City) is shown without the country again
   function subOf(x) { return x.t === "city" && (x.name.indexOf(x.sub) === 0 || WITHDRAWN[x.key]) ? "" : x.sub; }
@@ -109,7 +117,7 @@
     if (phase !== "choose" || Date.now() - shownAt < 250) return; // a tap left over from the last round never answers the new pair unseen
     var i = g.picks.length, p = pairs[i], w = p[0].v > p[1].v ? 0 : 1;
     g.picks.push(j); phase = "reveal";
-    [0, 1].forEach(function (q) { var b = $("#pick" + q); b.disabled = true; b.classList.add(q === w ? "right" : "wrong"); if (q === j) b.classList.add("mine"); b.querySelector(".fig").textContent = unit(p[q]); });
+    [0, 1].forEach(function (q) { var b = $("#pick" + q); b.disabled = true; b.classList.add(q === w ? "right" : "wrong"); if (q === j) b.classList.add("mine"); countUp(b.querySelector(".fig"), p[q]); });
     var right = j === w, src = kind(i) === "city" ? "urban area population, UN WUP 2025" : "surface area, UN Demographic Yearbook 2023";
     $("#say").innerHTML = (right ? "<b>Right.</b> " : "<b>Not this one.</b> ") + the(p[w].name) + " is " + times(p[0].v, p[1].v) + (kind(i) === "city" ? " bigger by people" : " bigger by land") + ". <span class=\"src\">(" + src + ")</span>";
     if (window.MXMAP) MXMAP.show($("#say"), kind(i) === "city" ? p[0].sub + " " + p[1].sub : p[0].name + " " + p[1].name);

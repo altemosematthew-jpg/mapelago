@@ -106,3 +106,160 @@ html:not([data-look]) main,html:not([data-look]) .page{color:var(--ink)}
 #toast.show { transform: translate(0, 0) !important; }
 /* long country names wrap inside answer buttons instead of being cut off */
 #nameOpts .opt, #qopts .opt, #opts .opt { white-space: normal; overflow-wrap: break-word; line-height: 1.15; }
+
+/* 8. (0.15.71) answer cards are paper tickets: every choice button, Bigger?'s two cards and the answer boxes are cream
+   paper with an ink line and a hard offset shadow, pressed in when tapped, so the play area matches the inked frames */
+:is(html[data-look="chart"],html:not([data-look])) :is(.opt,.pick):not(.right):not(.wrong):not(.is){background:#EFE6CF!important;color:#14110d!important;border:2px solid #14110d!important;box-shadow:3px 3px 0 #000!important;border-radius:3px!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(.opt,.pick):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(.opt,.pick).wrong{background:#3a3530!important;color:#d8ccb0!important;border:2px solid #14110d!important;box-shadow:none!important;text-decoration:line-through;text-decoration-thickness:2px}
+:is(html[data-look="chart"],html:not([data-look])) .pick.right{background:#7d9a5a!important;color:#14110d!important;border:2px solid #14110d!important;box-shadow:3px 3px 0 #000!important}
+:is(html[data-look="chart"],html:not([data-look])) .pick .sb,:is(html[data-look="chart"],html:not([data-look])) .opt span,:is(html[data-look="chart"],html:not([data-look])) .opt small{color:#5a4a30!important}
+:is(html[data-look="chart"],html:not([data-look])) .pick .nm{font-family:var(--title);letter-spacing:.03em}
+:is(html[data-look="chart"],html:not([data-look])) .pick .fig{color:#14110d!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#fin,#cin,#din,#nin,input.mx-in){background:#F6EEDC!important;color:#14110d!important;border:2px solid #14110d!important;box-shadow:inset 2px 2px 0 rgba(0,0,0,.18)!important;border-radius:3px!important;font-family:var(--hand);font-size:1.08em}
+:is(html[data-look="chart"],html:not([data-look])) :is(#fin,#cin,#din,#nin)::placeholder{color:#7a6a4a}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) :is(.opt,.pick):active{transform:none}}
+:is(html[data-look="chart"],html:not([data-look])) .pick.wrong{text-decoration:none;opacity:1!important}
+:is(html[data-look="chart"],html:not([data-look])) .pick.wrong .nm{text-decoration:line-through;text-decoration-thickness:2px}
+:is(html[data-look="chart"],html:not([data-look])) .pick.wrong .fig{color:#F6EEDC!important}
+:is(html[data-look="chart"],html:not([data-look])) .pick.wrong .sb{color:#b9ae94!important}
+
+/* 9. (0.15.71) the home page: game cards are comic panels (each game's drawing across the top, its name in the title
+   face, a short line in the hand face), the Daily Voyage hero sits on chart paper with its own drawing, and on a desktop
+   the page uses the width. The art is the same small SVGs as before, so the page stays light. */
+:is(html[data-look="chart"],html:not([data-look])) .app:has(> .hero){max-width:440px}
+@media (min-width:900px){:is(html[data-look="chart"],html:not([data-look])) .app:has(> .hero){max-width:980px}}
+:is(html[data-look="chart"],html:not([data-look])) .hero{position:relative;background:#CDB98E!important;color:#14110d!important;border:2px solid #14110d!important;box-shadow:5px 5px 0 #000!important;border-radius:3px!important;padding:16px 16px 18px!important;overflow:hidden}
+html.ink-ready .hero{background-image:var(--paper-tex)!important}
+:is(html[data-look="chart"],html:not([data-look])) .hero h1{font-size:30px!important;color:#14110d!important;text-shadow:none}
+:is(html[data-look="chart"],html:not([data-look])) .hero p{color:#3d3020!important;font-family:var(--hand);font-size:1.05em}
+:is(html[data-look="chart"],html:not([data-look])) .hero svg{color:#14110d}
+:is(html[data-look="chart"],html:not([data-look])) .hero::after{content:"";position:absolute;right:-6px;top:52px;width:150px;height:105px;background:url(ink/art/daily.svg) center/contain no-repeat;transform:rotate(3deg);opacity:.95;pointer-events:none;filter:drop-shadow(3px 3px 0 #000)}
+:is(html[data-look="chart"],html:not([data-look])) .hero h1,:is(html[data-look="chart"],html:not([data-look])) .hero p{position:relative;max-width:calc(100% - 140px)}
+@media (max-width:380px){:is(html[data-look="chart"],html:not([data-look])) .hero::after{width:110px;height:77px;top:58px}:is(html[data-look="chart"],html:not([data-look])) .hero h1,:is(html[data-look="chart"],html:not([data-look])) .hero p{max-width:calc(100% - 100px)}}
+:is(html[data-look="chart"],html:not([data-look])) .hero .act{position:relative}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more){display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important}
+@media (min-width:900px){:is(html[data-look="chart"],html:not([data-look])) .feat{grid-template-columns:repeat(3,1fr)!important}:is(html[data-look="chart"],html:not([data-look])) .more{grid-template-columns:repeat(5,1fr)!important}}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;padding:0 0 10px!important;background:#EFE6CF!important;color:#14110d!important;border:2px solid #14110d!important;box-shadow:4px 4px 0 #000!important;border-radius:2px!important;overflow:hidden;position:relative;transition:transform .12s}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a:nth-child(odd){transform:rotate(-.6deg)}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a:nth-child(even){transform:rotate(.5deg)}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a:hover{transform:rotate(0) translateY(-2px)}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a{transition:none}:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a:hover{transform:none}}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) .ic.ink-ic{width:100%!important;height:auto!important;aspect-ratio:120/84;border-bottom:2px solid #14110d;margin:0 0 4px}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) .ic.ink-ic img{width:100%!important;height:100%!important;transform:none;box-shadow:none;object-fit:cover}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) b{font-family:var(--title);font-weight:400;font-size:20px!important;letter-spacing:.03em;padding:0 10px;color:#14110d!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) span:not(.ic){font-family:var(--hand);font-size:14.5px!important;line-height:1.2;color:#3d3020!important;padding:0 10px;font-weight:400!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a.done::after{content:"Done";position:absolute;right:8px;top:8px;padding:2px 9px;font-family:var(--title);font-size:15px;letter-spacing:.06em;color:#F6EEDC;background:#7d9a5a;border:2px solid #14110d;transform:rotate(6deg);box-shadow:2px 2px 0 #000}
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) a.done b::after{content:none!important}
+:is(html[data-look="chart"],html:not([data-look])) .hero svg{max-width:min(100% - 150px,460px)}
+@media (min-width:900px){:is(html[data-look="chart"],html:not([data-look])) .hero::after{width:220px;height:154px;top:24px;right:18px}:is(html[data-look="chart"],html:not([data-look])) .hero .act{max-width:520px}:is(html[data-look="chart"],html:not([data-look])) .hero h1{font-size:38px!important}}
+/* Today's games, under every game: the same paper cards, compact */
+:is(html[data-look="chart"],html:not([data-look])) .mx-cards{gap:12px!important}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card a{background:#EFE6CF!important;color:#14110d!important;border:2px solid #14110d!important;box-shadow:3px 3px 0 #000!important;border-radius:2px!important}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card b{font-family:var(--title);font-weight:400;letter-spacing:.03em;color:#14110d!important}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card .ab{font-family:var(--hand);color:#3d3020!important;font-size:13.5px!important}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card .st{color:#7a2d1c!important}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card.done a{background:#cfdcb9!important}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card.here a{outline:3px solid #A8442E!important;outline-offset:2px}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card a *{color:inherit}
+
+/* 10. (0.15.71) the win moment: every result's big number is stamped onto the page (a quick drop, overshoot and
+   settle, slightly crooked); nothing moves with reduced motion */
+@keyframes mxStamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}55%{transform:scale(.9) rotate(-1deg);opacity:1}75%{transform:scale(1.06) rotate(-3deg)}100%{transform:scale(1) rotate(-2deg)}}
+:is(html[data-look="chart"],html:not([data-look])) #done:not([hidden]) :is(.score > b,#bigScore,.big-score){display:inline-block;transform-origin:50% 60%;animation:mxStamp .55s cubic-bezier(.2,.9,.3,1.2) .15s both}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) #done:not([hidden]) :is(.score > b,#bigScore,.big-score){animation:none;transform:rotate(-2deg)}}
+
+/* 11. (0.15.72) Fathoms: the list of right answers is a sounding chart, each a paper strip with water filled to its
+   depth; the depth bar fills with a short ease. Logbook: the year slider is an inked paper ruler with a rust pin. */
+:is(html[data-look="chart"],html:not([data-look])) .allans li:not(.allhead){background:linear-gradient(90deg,#A9BFB7 0 var(--d,0%),#EFE6CF var(--d,0%))!important;color:#14110d!important;border:1.5px solid #14110d!important;border-radius:2px!important}
+:is(html[data-look="chart"],html:not([data-look])) .allans li:not(.allhead) small{color:#4a3d26!important}
+:is(html[data-look="chart"],html:not([data-look])) .allans li.you{border:2.5px solid #14110d!important;box-shadow:3px 3px 0 #000}
+:is(html[data-look="chart"],html:not([data-look])) .allans li.you span::after{background:#14110d!important;color:#F6EEDC!important}
+:is(html[data-look="chart"],html:not([data-look])) .allans li.allhead{color:#EFE6CF}
+:is(html[data-look="chart"],html:not([data-look])) #depthBar{transition:width .7s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) #depthBar{transition:none}}
+:is(html[data-look="chart"],html:not([data-look])) #slider{-webkit-appearance:none;appearance:none;height:34px;background:transparent}
+:is(html[data-look="chart"],html:not([data-look])) #slider::-webkit-slider-runnable-track{height:14px;background:repeating-linear-gradient(90deg,#14110d 0 1.5px,transparent 1.5px 10%),#EFE6CF;border:2px solid #14110d;border-radius:2px;box-shadow:2px 2px 0 #000}
+:is(html[data-look="chart"],html:not([data-look])) #slider::-moz-range-track{height:14px;background:repeating-linear-gradient(90deg,#14110d 0 1.5px,transparent 1.5px 10%),#EFE6CF;border:2px solid #14110d;border-radius:2px}
+:is(html[data-look="chart"],html:not([data-look])) #slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:30px;margin-top:-10px;background:#A8442E;border:2px solid #14110d;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:2px 2px 0 #000;cursor:grab}
+:is(html[data-look="chart"],html:not([data-look])) #slider::-moz-range-thumb{width:22px;height:28px;background:#A8442E;border:2px solid #14110d;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:2px 2px 0 #000}
+:is(html[data-look="chart"],html:not([data-look])) #endModal:not([hidden]) .score > b{display:inline-block;transform-origin:50% 60%;animation:mxStamp .55s cubic-bezier(.2,.9,.3,1.2) .2s both}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) #endModal:not([hidden]) .score > b{animation:none}}
+
+/* 12. (0.15.73, review notes on the home page) */
+/* (a) every card's text lines up: Mystery's City/Country line sits under its blurb, at the same inset */
+:is(html[data-look="chart"],html:not([data-look])) :is(.feat,.more) .mx-modes{padding:0 10px;margin-top:2px;font-family:var(--hand);font-size:14px!important;color:#7a2d1c!important}
+/* (b) the game drawings are brighter and crisper, so they read at small sizes */
+:is(html[data-look="chart"],html:not([data-look])) .ic.ink-ic img,:is(html[data-look="chart"],html:not([data-look])) .top .mark .ink-art{filter:brightness(1.35) contrast(1.12) saturate(1.15)}
+/* (c) the section headings are larger and clearer */
+:is(html[data-look="chart"],html:not([data-look])) h2.sec{font-family:var(--title);font-weight:400;font-size:24px!important;letter-spacing:.04em;color:#F3EAD3!important;text-shadow:2px 2px 0 #000;margin:18px 0 10px!important}
+/* (d) the hero's voyage path, reused: a dotted route with stops under each section heading */
+:is(html[data-look="chart"],html:not([data-look])) h2.sec::after{content:"";display:block;height:14px;margin-top:4px;max-width:260px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 14'%3E%3Cpath d='M6 9 C60 1 110 13 160 6 S230 3 254 8' fill='none' stroke='%23EFE6CF' stroke-width='2' stroke-dasharray='5 5'/%3E%3Ccircle cx='6' cy='9' r='4.5' fill='%23b4237d' stroke='%23EFE6CF' stroke-width='1.5'/%3E%3Ccircle cx='130' cy='9' r='4' fill='%23EFE6CF'/%3E%3Ccircle cx='254' cy='8' r='4' fill='%23EFE6CF'/%3E%3C/svg%3E") left center/contain no-repeat}
+:is(html[data-look="chart"],html:not([data-look])) .mx-card .mx-modes{white-space:nowrap;font-size:12.5px}
+
+/* 13. (0.15.73, review notes on Mystery) */
+/* (f) the clue ladder is the focus: the next rung to make is filled, a little larger, gently pulsing, tagged NEXT */
+@keyframes mxNext{0%,100%{transform:scale(1.12)}50%{transform:scale(1.2)}}
+:is(html[data-look="chart"],html:not([data-look])) .sw.upnext{position:relative;transform:scale(1.12);background:#A8442E!important;color:#F6EEDC!important;border:2.5px solid #14110d!important;box-shadow:3px 3px 0 #000;animation:mxNext 1.8s ease-in-out infinite}
+:is(html[data-look="chart"],html:not([data-look])) .sw.upnext::after{content:"NEXT";position:absolute;left:50%;top:-12px;transform:translateX(-50%);padding:0 4px;font:700 9px/13px var(--hand,inherit);letter-spacing:.08em;color:#14110d;background:#EFE6CF;border:1.5px solid #14110d;border-radius:2px;font-style:normal}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) .sw.upnext{animation:none}}
+/* (e) the first-open ghost: a translucent 2 slides onto the other 2 and a 4 appears; a caption says which way to swipe */
+.mx-ghost{position:absolute;z-index:3;pointer-events:none;display:grid;place-items:center;font:800 1.6em/1 var(--num,inherit);color:#14110d;background:rgba(239,230,207,.75);border:2px dashed #14110d;border-radius:6px;animation:mxGhost 2.4s ease-in-out infinite}
+@keyframes mxGhost{0%,12%{transform:translate(0,0);opacity:0}22%{opacity:.9}62%{transform:translate(var(--dx),var(--dy));opacity:.9}72%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.mx-ghost-cap{position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%) rotate(-1deg);white-space:nowrap;pointer-events:none;padding:3px 9px;font-family:var(--hand,inherit);font-size:15px;color:#14110d;background:#EFE6CF;border:2px solid #14110d;box-shadow:3px 3px 0 #000}
+@media (prefers-reduced-motion: reduce){.mx-ghost{animation:none;opacity:.8;transform:translate(var(--dx),var(--dy))}}
+
+/* 14. (0.15.74) Crossings' map key matches its ink-look heat ramp (set in crossings.html) */
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(1) i{background:#5b2a4a!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(2) i{background:#8a4a6e!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(3) i{background:#b98aa3!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(4) i{background:#dcc3cf!important}
+:is(html[data-look="chart"],html:not([data-look])) .keyline li:nth-child(5) i{background:#F6EEDC!important}
+
+/* 15. (0.15.75) Atlas's two tabs (Fathoms and Stamps), the same bar as Mystery's City and Country */
+.mx-find{display:grid;grid-template-columns:1fr 1fr;margin:0 0 8px;border-bottom:var(--bw,2px) solid var(--line,#000)}
+.mx-find a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 4px;margin-bottom:calc(-1 * var(--bw,2px));border-bottom:5px solid transparent;color:var(--ink-2);font-weight:800;font-size:16px;text-decoration:none}
+.mx-find a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.mx-find a:not([aria-current]):hover{color:var(--ink);border-bottom-color:var(--line)}
+.mx-find a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+/* Atlas keeps to one phone screen: a compact tab bar, and the opening instruction steps aside once an answer is shown */
+.app:has(> .mx-find) .mx-find a{min-height:36px;padding:3px 4px;font-size:15px}
+.app:has(> .mx-find) .mx-find{margin-bottom:4px}
+.app:has(#shown:not([hidden])) .lede{display:none!important}
+
+/* 16. (0.15.76) animated result reveals: the rows of a result (Dead Reckoning's five places, the Daily Voyage's four
+   stops and its route dots, Crossings' route) ink in one after another; nothing moves with reduced motion */
+@keyframes mxInk{from{opacity:0;transform:translateY(8px) rotate(-1deg)}to{opacity:1;transform:none}}
+@keyframes mxDot{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li{animation:mxInk .4s ease-out both}
+:has(#done:not([hidden])) #done svg circle{transform-box:fill-box;transform-origin:center;animation:mxDot .35s ease-out both}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(1),:has(#done:not([hidden])) #done svg circle:nth-of-type(1){animation-delay:0.33s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(2),:has(#done:not([hidden])) #done svg circle:nth-of-type(2){animation-delay:0.51s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(3),:has(#done:not([hidden])) #done svg circle:nth-of-type(3){animation-delay:0.69s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(4),:has(#done:not([hidden])) #done svg circle:nth-of-type(4){animation-delay:0.87s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(5),:has(#done:not([hidden])) #done svg circle:nth-of-type(5){animation-delay:1.05s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(6),:has(#done:not([hidden])) #done svg circle:nth-of-type(6){animation-delay:1.23s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(7),:has(#done:not([hidden])) #done svg circle:nth-of-type(7){animation-delay:1.41s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(8),:has(#done:not([hidden])) #done svg circle:nth-of-type(8){animation-delay:1.59s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(9),:has(#done:not([hidden])) #done svg circle:nth-of-type(9){animation-delay:1.77s}
+:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li:nth-child(10),:has(#done:not([hidden])) #done svg circle:nth-of-type(10){animation-delay:1.95s}
+@media (prefers-reduced-motion: reduce){:has(#done:not([hidden])) :is(#recap,#legs,#steps) > li,:has(#done:not([hidden])) #done svg circle{animation:none}}
+/* Atlas's shared result card */
+.mx-atlas{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 10px;padding:8px 12px;background:#EFE6CF;color:#14110d;border:2px solid #14110d;box-shadow:3px 3px 0 #000;font-family:var(--hand,inherit);font-size:15px}
+.mx-atlas b{font-family:var(--title,inherit);font-weight:400;letter-spacing:.04em;font-size:17px;width:100%}
+.mx-atlas a{color:#7a2d1c;font-weight:700}
+
+/* 17. (0.15.76) feel: Logbook's answer pin drops onto the timeline and each question's content inks in; Bigger?'s new
+   pair deals in; Ballast's cleared level lands as a stamped rust seal */
+@keyframes mxDrop{0%{transform:translate(-50%,-26px);opacity:0}70%{transform:translate(-50%,3px);opacity:1}100%{transform:translate(-50%,0)}}
+:is(html[data-look="chart"],html:not([data-look])) .tlpin.ans{animation:mxDrop .45s cubic-bezier(.3,1.4,.5,1) both}
+:is(html[data-look="chart"],html:not([data-look])) #qbody > *{animation:mxInk .3s ease-out both}
+:is(html[data-look="chart"],html:not([data-look])) .pick > :is(.nm,.sb){animation:mxInk .32s ease-out both}
+:is(html[data-look="chart"],html:not([data-look])) #pick1 > :is(.nm,.sb){animation-delay:.12s}
+:is(html[data-look="chart"],html:not([data-look])) #toast.mx-seal.show{background:#A8442E!important;color:#F6EEDC!important;border:3px double #F6EEDC;box-shadow:0 0 0 2px #14110d,4px 4px 0 #000;font-family:var(--title);letter-spacing:.04em;font-weight:400;animation:mxSeal .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes mxSeal{0%{transform:translate(0,0) scale(1.8) rotate(-10deg);opacity:0}60%{transform:translate(0,0) scale(.95) rotate(-1deg);opacity:1}100%{transform:translate(0,0) scale(1) rotate(-2deg)}}
+@media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) :is(.tlpin.ans,#qbody > *,.pick > .nm,.pick > .sb,#toast.mx-seal.show){animation:none}}
+/* (0.15.77) the home page's link to the other games */
+.more-link{margin:14px 0 6px;font-family:var(--hand,inherit);font-size:16px}
+.more-link a{color:#F0B070}
+.mx-four{display:inline-block;margin-left:4px;padding:1px 8px;background:#7d9a5a;color:#14110d;border:2px solid #14110d;box-shadow:2px 2px 0 #000;font-weight:800}

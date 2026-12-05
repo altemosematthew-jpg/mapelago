@@ -340,7 +340,7 @@ function spoilerFree(share, day) {
     // 9. other pages link to Logbook
     {
       const { ctx, p } = await open(b, U + "stamps.html");
-      check((await p.locator('nav[aria-label="Daily games"] a[href="history.html"]').count()) === 1 && (await p.locator('.mx-card a[href="history.html"]').count()) === 1, "history: listed on other games' pages");
+      check((await p.locator('nav[aria-label="Daily games"] a[href="history.html"]').count()) === 1 && (await p.locator('.mx-card a[href="history.html"]').count()) === 0, "history: in the menus on other games' pages, and off Today's games (a Daily Voyage stop from 0.15.77)");
       await ctx.close();
     }
   } finally { await b.close(); }

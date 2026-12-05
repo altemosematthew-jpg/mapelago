@@ -53,3 +53,6 @@ changes start on the day they arrive for rounds not yet started; finished rounds
 - **Ballast only:** the ship sits lower and lists toward the heavy side (drawing only, so scores and the bot numbers are unchanged); "today's cargo" picture on its home screen; a Captain's run on Sundays (the Daily's level 5 sea from the first load), saved apart from the Daily and the streak. First one: No. 16, Sunday 29 Nov.
 - **Start numbers added:** Ballast's compact first pieces begin at No. 15.
 - **Not done:** a physical (not just drawn) list on hard levels; a share text or friend link for the Captain's run; Stamps still marks a second-try stamp with a yellow square.
+
+## 0.15.69: iPhone check
+`node tests/iphone.js` loads every game in WebKit (Playwright's Safari engine) as an iPhone 13 and an iPhone SE at 3x, plays Crossings through and opens its Share image, and draws a share card in every game. It fails on a crash, a script error, a canvas over 4.2 million pixels (8 million in all), map path data over 450 KB, or a hatch texture on a 3x screen. It needs Playwright's WebKit: `npx playwright install webkit` and `npx playwright install-deps webkit`.

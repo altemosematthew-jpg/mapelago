@@ -102,13 +102,15 @@
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
     // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game: it saves where Bigger city? did, and Bigger
     // country?'s days count toward its streak and stats. The old pages still play Nos. 1 to 16.
-    { id: "bigger", name: "Bigger?", key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
+    { id: "bigger", name: "Bigger?", quiet: true, /* a Daily Voyage stop since 0.15.77: its page and streak stay, but it is off the home page and the lists */ key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
     { id: "bigcountry", parent: "bigger", name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
     // Voyage retired on No. 14: its best question is a Daily Voyage stop, and its days count toward the Daily Voyage streak
     { id: "voyage", parent: "daily", name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
-    { id: "fathoms", name: "Fathoms", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Name the least obvious right answer." },
-    { id: "stamps", name: "Stamps", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Spin, answer, and fill a page of stamps." },
-    { id: "crossings", name: "Crossings", key: "dailycity:crossings:v1", url: "crossings.html", icon: "\u{1F9ED}", about: "Name the countries between two others, border by border." }
+    // Atlas (0.15.77) is Fathoms and Stamps as one game with two modes, like Mystery: each keeps its own save and daily
+    // puzzle, and Stamps' days count toward Atlas's streak and stats
+    { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Two modes: Fathoms (name the least obvious answer) and Stamps (spin and fill six stamps)." },
+    { id: "stamps", parent: "fathoms", name: "Atlas (Stamps)", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
+    { id: "crossings", quiet: true, name: "Crossings", key: "dailycity:crossings:v1", url: "crossings.html", icon: "\u{1F9ED}", about: "Name the countries between two others, border by border." }
   ];
   var FREEZE_EVERY = 7, FREEZE_MAX = 2;
   function today() {
@@ -657,13 +659,14 @@
 
   // 16.5 Today's games: a card for every game with today's status, and what to play next
   // Mystery has two modes, each with its own daily puzzle: the card says which are done today
+  var MODES = { city: ["City", "country", "Country"], fathoms: ["Fathoms", "stamps", "Stamps"] };
   function modeLine(g) {
-    if (g.id !== "city") return "";
-    var t = today(), c = !!results(g)[t], k = !!results(GAMES.filter(function (x) { return x.id === "country"; })[0])[t];
-    return '<span class="mx-modes">City ' + (c ? "\u2713" : "\u25CB") + " \u00b7 Country " + (k ? "\u2713" : "\u25CB") + "</span>";
+    var m = MODES[g.id]; if (!m) return "";
+    var t = today(), c = !!results(g)[t], k = !!results(GAMES.filter(function (x) { return x.id === m[1]; })[0])[t];
+    return '<span class="mx-modes">' + m[0] + " " + (c ? "\u2713" : "\u25CB") + " \u00b7 " + m[2] + " " + (k ? "\u2713" : "\u25CB") + "</span>";
   }
   function today_games(app) {
-    var me = here(), all = info();
+    var me = here(), all = info().filter(function (s) { return !s.game.quiet || (me && topId(me) === s.game.id); });
     var sec = document.createElement("section");
     sec.className = "mx-today"; sec.setAttribute("aria-labelledby", "mxTodayH");
     var next = nextUp(all, me), meLeft = me && all.some(function (s) { return s.game.id === topId(me) && !s.doneToday; });
@@ -676,6 +679,10 @@
     // the shared streak, under the heading
     var sst = siteStreak(), sp = document.createElement("p"); sp.className = "mx-next mx-site";
     sp.textContent = siteText(sst);
+    // (0.15.77) a badge for playing all four of today's games: the Daily Voyage, Ballast, Atlas and Mystery
+    var four = ["daily", "ballast", "fathoms", "city"], got = info().filter(function (x) { return four.indexOf(x.game.id) >= 0 && x.doneToday; }).length;
+    if (got === 4) { var bd = document.createElement("span"); bd.className = "mx-four"; bd.textContent = "\u{1F3C5} All four played today"; sp.appendChild(document.createTextNode(" ")); sp.appendChild(bd); }
+    else if (got) sp.appendChild(document.createTextNode(" " + got + " of today's 4 played."));
     sec.insertBefore(sp, sec.querySelector(".mx-cards"));
     var tt = todayText();
     if (tt.n >= 2) {
@@ -689,7 +696,7 @@
       };
     }
     var foot = app.querySelector("footer");
-    sec.setAttribute("data-sig", all.map(function (x) { return x.doneToday ? 1 : 0; }).join(""));
+    sec.setAttribute("data-sig", info().map(function (x) { return x.doneToday ? 1 : 0; }).join("")); // the same signature the redraw check reads (all games), or it redraws on every change to the page
     if (foot && foot.parentNode === app) app.insertBefore(sec, foot); else app.appendChild(sec);
   }
 
@@ -712,7 +719,7 @@
   // ---------- Logbook (history game): start ----------
   // Logbook joins streaks, "Today's games", today's combined message, challenge links and the share image.
   // Its page is history.html; its own code is history.js. Merge notes: review/history-merge-notes.md
-  GAMES.push({ id: "history", name: "Logbook", key: "dailycity:history:v1", url: "history.html", icon: "\u{1F4DC}", about: "Eight questions on how the world map has changed since 1800." });
+  GAMES.push({ id: "history", quiet: true, name: "Logbook", key: "dailycity:history:v1", url: "history.html", icon: "\u{1F4DC}", about: "Eight questions on how the world map has changed since 1800." });
   UNIT.history = function (n) { return n + " points"; };
   var MXFILL = { "\u{1F3AF}": "#7a0177", "\u{1F525}": "#e06a00", "\u{1F321}": "#f3d98a", "\u2744": "#a9d3e8", "\u{1F9CA}": "#dcedf5" };
   // Until every page's footer lists Logbook, add it to the "Daily games" links on pages that don't.
@@ -728,7 +735,7 @@
   // ---------- Dead Reckoning: start ----------
   // Dead Reckoning joins streaks, "Today's games", today's combined message and challenge links. Its page is
   // dead-reckoning.html; its own code is dead-reckoning.js. Merge notes: review/dead-reckoning-merge-notes.md
-  GAMES.push({ id: "reckoning", name: "Dead Reckoning", key: "dailycity:reckoning:v1", url: "dead-reckoning.html", icon: "\u{1F4CD}", about: "Tap five places on a blank map. Closer scores more." });
+  GAMES.push({ id: "reckoning", quiet: true, name: "Dead Reckoning", key: "dailycity:reckoning:v1", url: "dead-reckoning.html", icon: "\u{1F4CD}", about: "Tap five places on a blank map. Closer scores more." });
   UNIT.reckoning = function (n) { return Number(n).toLocaleString("en-US") + " of 1,000"; };
   // ---------- Dead Reckoning: end ----------
   // ---------- Ballast ----------
@@ -738,7 +745,7 @@
   // ---------- Ballast: end ----------
 
   // The first game not yet played today, in menu order, leaving out the one you're on.
-  function nextUp(all, me) { return (all || info()).filter(function (s) { return !s.doneToday && (!me || s.game.id !== topId(me)); })[0]; }
+  function nextUp(all, me) { return (all || info()).filter(function (s) { return !s.doneToday && !s.game.quiet && (!me || s.game.id !== topId(me)); })[0]; }
   // Every result's "play next" button goes to the first unplayed game (or to All games once everything is done).
   function nextButtons() {
     var me = here(); if (!me) return;
@@ -978,7 +985,7 @@
     }
     function draw(cv, hi, dots) {
       dots = dots || [];
-      var w = cv.clientWidth || 300, h = cv.clientHeight || 72, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
+      var w = cv.clientWidth || 300, h = cv.clientHeight || 72, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); cv.width = w * dpr; cv.height = h * dpr;
       var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return (cs.getPropertyValue(v) || "").trim() || d; };
       var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
       hi.forEach(function (f) { f.polys.forEach(function (p) { p[0].forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); }); });
@@ -1016,7 +1023,7 @@
       if (!cv) return;
       load(function () {
         decode(); var f = feats.filter(function (x) { return x.id === +cid; })[0]; if (!f || !cv.isConnected) return;
-        var w = cv.clientWidth || 80, h = cv.clientHeight || 56, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = h * dpr;
+        var w = cv.clientWidth || 80, h = cv.clientHeight || 56, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); cv.width = w * dpr; cv.height = h * dpr;
         var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return (cs.getPropertyValue(v) || "").trim() || d; };
         // the largest part decides the frame, so a far-off island does not shrink the mainland to a speck
         var big = f.polys.map(function (p) { var b = [1e9, 1e9, -1e9, -1e9]; p[0].forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); return b; }).sort(function (a, b) { return (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]); })[0];
@@ -1049,6 +1056,43 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
+  // Mystery, first open (0.15.77): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
+  function mysteryGhost() {
+    var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
+    setTimeout(function () {
+      var bd = document.querySelector(".board"), sw = document.getElementById("swipes");
+      if (!bd || !sw || sw.textContent.trim() !== "0" || bd.querySelector(".mx-ghost")) return;
+      var ts = [].filter.call(bd.querySelectorAll(".tile"), function (t) { return t.textContent.trim() === "2"; });
+      if (ts.length !== 2) return;
+      var a = ts[0].getBoundingClientRect(), c = ts[1].getBoundingClientRect(), r = bd.getBoundingClientRect();
+      var same = Math.abs(a.top - c.top) < 4 || Math.abs(a.left - c.left) < 4; if (!same) return;
+      var dx = c.left - a.left, dy = c.top - a.top, dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right \u2192" : "left \u2190") : (dy > 0 ? "down \u2193" : "up \u2191");
+      var g = document.createElement("div"); g.className = "mx-ghost"; g.setAttribute("aria-hidden", "true"); g.textContent = "2";
+      g.style.cssText = "left:" + (a.left - r.left) + "px;top:" + (a.top - r.top) + "px;width:" + a.width + "px;height:" + a.height + "px;--dx:" + dx + "px;--dy:" + dy + "px";
+      var cap = document.createElement("div"); cap.className = "mx-ghost-cap"; cap.setAttribute("aria-hidden", "true"); cap.textContent = "Swipe " + dir + " to join the 2s";
+      bd.appendChild(g); bd.appendChild(cap);
+      var gone = function () { g.remove(); cap.remove(); mo.disconnect(); };
+      var mo = new MutationObserver(function () { if (sw.textContent.trim() !== "0") gone(); }); mo.observe(sw, { childList: true, characterData: true, subtree: true });
+      bd.addEventListener("pointerdown", gone, { once: true }); document.addEventListener("keydown", gone, { once: true });
+    }, 900);
+  }
+  // Atlas (0.15.77): one result card for both modes. When either mode's result shows, a card at its top says how today
+  // went in Fathoms and in Stamps, with a link to whichever is still to play.
+  function atlasCard() {
+    var me = here(); if (!me || (me.id !== "fathoms" && me.id !== "stamps")) return;
+    var done = document.getElementById("done"); if (!done) return;
+    var draw = function () {
+      if (done.hidden) return;
+      var t = today(), F = results(GAMES.filter(function (g) { return g.id === "fathoms"; })[0])[t], St = results(GAMES.filter(function (g) { return g.id === "stamps"; })[0])[t];
+      var f = F ? Number(F.total || 0).toLocaleString("en-US") + " fathoms" : '<a href="fathoms.html">play Fathoms</a>';
+      var s = St ? (St.got || 0) + " of 6 stamps" : '<a href="stamps.html">play Stamps</a>';
+      var html = '<b>Atlas today</b><span>Fathoms: ' + f + (F ? " \u2713" : "") + '</span><span>Stamps: ' + s + (St ? " \u2713" : "") + "</span>";
+      var el = done.querySelector(".mx-atlas"); if (!el) { el = document.createElement("p"); el.className = "mx-atlas"; done.insertBefore(el, done.firstChild); }
+      if (el.innerHTML !== html) el.innerHTML = html;
+    };
+    draw(); new MutationObserver(draw).observe(done, { attributes: true, attributeFilter: ["hidden"] });
+  }
   // Feel: a right answer gives a small pop, a wrong one a short shake, in every game and mode (not with reduced motion)
   function answerMotion() {
     var app = document.querySelector(".app"); if (!app || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
@@ -1125,12 +1169,16 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        var key = ps.length + ":" + ps.map(function (p) { return (p.getAttribute("d") || "").length; }).join(",").length;
+        // 0.15.77 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
+        // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
+        var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;
+        var key = (light ? "l" : "") + ps.length + ":" + ps.map(function (p) { return (p.getAttribute("d") || "").length; }).join(",").length;
         if (g.getAttribute("data-ink-n") === key) return;
         Array.prototype.slice.call(g.querySelectorAll(":scope > [data-ink-copy]")).forEach(function (c) { c.remove(); });
         var ctm = g.getScreenCTM && g.getScreenCTM(), k = ctm && ctm.a ? 1 / Math.abs(ctm.a) : 1;
         var NS = "http://www.w3.org/2000/svg", id = svg.getAttribute("data-ink-pat");
-        if (!id) {
+        if (!id && !light) {
           id = "inkHatch" + (++inkId); svg.setAttribute("data-ink-pat", id);
           var defs = document.createElementNS(NS, "defs"), pat = document.createElementNS(NS, "pattern"), img = document.createElementNS(NS, "image");
           pat.setAttribute("id", id); pat.setAttribute("patternUnits", "userSpaceOnUse"); pat.setAttribute("width", "900"); pat.setAttribute("height", "900");
@@ -1138,7 +1186,7 @@
           img.setAttribute("width", "900"); img.setAttribute("height", "900");
           pat.appendChild(img); defs.appendChild(pat); defs.setAttribute("data-ink-copy", "1"); svg.insertBefore(defs, svg.firstChild);
         }
-        svg.querySelector("#" + id).setAttribute("patternTransform", "scale(" + k.toFixed(4) + ")");
+        if (!light) svg.querySelector("#" + id).setAttribute("patternTransform", "scale(" + k.toFixed(4) + ")");
         var rim = document.createElementNS(NS, "g"), hat = document.createElementNS(NS, "g");
         rim.setAttribute("data-ink-copy", "1"); hat.setAttribute("data-ink-copy", "1");
         rim.setAttribute("transform", "translate(" + (-1.3 * k).toFixed(3) + " " + (1.3 * k).toFixed(3) + ")");
@@ -1147,10 +1195,10 @@
         ps.forEach(function (p) {
           var a = p.cloneNode(false), b = p.cloneNode(false);
           [a, b].forEach(function (c) { c.removeAttribute("id"); c.removeAttribute("class"); c.removeAttribute("style"); c.removeAttribute("fill"); c.removeAttribute("stroke"); c.setAttribute("aria-hidden", "true"); });
-          rim.appendChild(a); hat.appendChild(b);
+          rim.appendChild(a); if (!light) hat.appendChild(b);
         });
         g.insertBefore(rim, ps[0]);
-        g.appendChild(hat);
+        if (!light) g.appendChild(hat);
         g.setAttribute("data-ink-n", key);
       });
     });
@@ -1189,7 +1237,7 @@
     // the home page: "To be continued..." and how many games are left today
     var home = id === "home" && document.querySelector(".app, main");
     if (home && !document.getElementById("inkTbc")) {
-      var t = today(), left = info().filter(function (s) { return !s.res[t]; }).length;
+      var t = today(), left = info().filter(function (s) { return !s.res[t] && !s.game.quiet; }).length;
       var p = document.createElement("p"); p.id = "inkTbc"; p.className = "ink-tbc";
       p.textContent = left ? "To be continued... " + left + " more game" + (left === 1 ? "" : "s") + " today." : "To be continued... tomorrow.";
       var foot = home.querySelector("footer"); if (foot) foot.parentNode.insertBefore(p, foot); else home.appendChild(p);
@@ -1228,6 +1276,8 @@
     setTimeout(arcLabel, 300); setTimeout(arcLabel, 1500); setTimeout(soundButton, 900); // after any game has added its own
     // desktop (scorecard 4): the one-column games (a 440 px column) use the screen; ink.css widens them from 900 px
     (function () { var a = document.querySelector(".app"); if (a && innerWidth >= 900 && getComputedStyle(a).maxWidth === "440px") { a.classList.add("mx-desk"); window.dispatchEvent(new Event("resize")); } /* phones: nothing to do, no redraw */ })();
+    mysteryGhost();
+    atlasCard();
     addImageButton();
     watchDone();
     var nav = document.querySelector('nav[aria-label="Daily games"]');
