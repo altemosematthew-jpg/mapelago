@@ -37,3 +37,11 @@ feel, art and reasons to come back. They are a reviewer's judgement, not player 
 | Ballast | 8.2 | 8.4 | a cleared level lands as a stamped rust seal |
 
 Unchanged: Home 8.8, Mystery 8.5. Left for Matthew: Ballast's physical tilt and the Logbook schedule rebuild.
+
+## 0.15.78: item W1, five games (scorecard 5 baseline; no new scoring here)
+Daily Voyage, Crossings, Mystery, Ballast and Atlas (Fathoms only). Dead Reckoning, Logbook and Bigger? are Daily
+Voyage stops (their pages hand over from No. 24, their days count for its streak); Stamps retired into Atlas. Scores are
+left at scorecard 5's until the per-game fixes land: Crossings 7.9, Mystery 7.8-7.9, Daily Voyage 7.6, Atlas (Fathoms)
+7.5, Ballast 7.3; home about 6.5 (now one list of five, Crossings featured). Known: screen.js "Crossings after four
+guesses" fails on No. 22's long-named route on 0.15.77 too (fixed with W3); Ballast's slow-phone fps check is noisy here
+(835dbe3 measured 15 to 52 fps on repeat runs).

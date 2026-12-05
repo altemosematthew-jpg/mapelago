@@ -82,3 +82,7 @@ scorecard 5").
    pairs on hard days, larger reveal map, redraw Bahrain and Micronesia outlines, remove the stray "Your pick".
 Also: Mystery Quick default for new players; Ballast tower share card; Fathoms rarity as a fixed estimate (fine).
 Then report SCORECARD READY.
+
+## Item W progress
+- W1 0.15.78 (dbc569d): five games; stops and Stamps hand over from No. 24 (tests keep them via window.__mxStay, tests/stay.js).
+  Helpers: scratchpad bump.sh (sed version + builders) and full.sh (suite on a git archive copy).
