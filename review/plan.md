@@ -92,3 +92,7 @@ Then report SCORECARD READY.
 - Still to do in W3 (Crossings): short map names (DR Congo), keep every route label (more label spots), legend in portrait,
   320 px comma, share image size cap (JPEG) for iPhone; screen.js "Crossings after four guesses" one-screen fail on long names.
 - Then W4-W8 as listed above. Ballast's Saturday bite is in W7. Ballast fps check is noisy on this machine.
+- 0.15.79 = 22ccdf8 (merged). Hosting is Cloudflare Pages (reads _redirects), but tests/run.js 1k forbids files starting
+  with "_" (a Jekyll rule from GitHub Pages days): drop that rule before adding _redirects. Script + noscript redirects work now.
+- W3 (Crossings) in progress: short map names, more label spots, legend in portrait, JPEG share cap. Step 5 also: make the
+  Logbook stop fit the phone screen (Matthew, 6 Dec).
