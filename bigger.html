@@ -5,7 +5,8 @@
    Today's game, or a link to No. 24 or later, goes there; links to earlier numbers and past days (#day-N) still open here. */
 (function () { var d = new Date(), now = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 10, 14)) / 864e5) + 1,
   m = /^#(?:day-|past-|c-|b-[a-z]+-)(\d+)/.exec(location.hash), n = m ? +m[1] : now;
-  if (n >= 24 && !/^#day-/.test(location.hash) && !window.__mxStay /* the tests' hook to stay */) location.replace("daily.html"); })();</script>
+  if (n >= 23 && !/^#day-/.test(location.hash) && !window.__mxStay /* the tests' hook to stay */) location.replace("daily.html"); })();</script>
+<noscript><meta http-equiv="refresh" content="0; url=daily.html"></noscript>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bigger? Which city or country is bigger | Mapelago</title>
@@ -418,7 +419,7 @@ a.act{text-decoration:none}
 #done .score b{font-size:48px}#bqRecap{margin:10px 0;padding-left:20px}#bqRecap li{margin:3px 0}#bqRecap li.w{opacity:.75}#bqRecap span{color:var(--ink-2);font-size:13px}
 #before .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.78">
+<link rel="stylesheet" href="ink.css?v=0.15.79">
 </head>
 <body>
 <div class="app">
@@ -478,9 +479,9 @@ a.act{text-decoration:none}
   </footer>
 </div>
 <div id="toast" role="status"></div>
-<script src="site.js?v=0.15.78"></script>
-<script src="bigger-data.js?v=0.15.78"></script>
-<script src="bigger.js?v=0.15.78"></script>
-<script src="analytics.js?v=0.15.78" defer></script>
+<script src="site.js?v=0.15.79"></script>
+<script src="bigger-data.js?v=0.15.79"></script>
+<script src="bigger.js?v=0.15.79"></script>
+<script src="analytics.js?v=0.15.79" defer></script>
 </body>
 </html>

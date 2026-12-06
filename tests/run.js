@@ -97,7 +97,7 @@ async function page(b, url, opts = {}) {
       check(od.play && !od.done && !od.listed && od.streak === 1, "bigger?: No. 14 is Bigger?; a round finished on the old page today counts for the (Daily Voyage) streak, and a stop does not mark the Daily Voyage done", JSON.stringify(od));
       await oldDay.ctx.close();
       const red = await page(b, U + "bigger-country.html", { clock: new Date("2026-11-30T12:00:00"), wait: 900 });
-      check(/\/bigger\.html$/.test(red.p.url()) && (await red.p.isVisible("#pick0")), "bigger?: the old pages send you to Bigger?", red.p.url());
+      check(/\/daily\.html$/.test(red.p.url()), "bigger?: the old pages send you to the Daily Voyage (0.15.79)", red.p.url());
       await red.ctx.close();
     }
 
@@ -1231,8 +1231,9 @@ async function page(b, url, opts = {}) {
       check(/<nav class="feat"[^>]*><a href="crossings\.html"/.test(home) && !/more-link/.test(home.replace(/\.more-link[^}]*\}/g, "")), "W1: the home page features Crossings first and has no More games line");
       for (const [f, to] of [["dead-reckoning.html", "daily.html"], ["history.html", "daily.html"], ["bigger.html", "daily.html"], ["stamps.html", "fathoms.html"]]) {
         const go = async (u, when) => { const c = await b.rawContext(PHONE), q = await c.newPage(); await q.clock.install({ time: new Date(when) }); await q.goto(U + u); await q.waitForTimeout(300); const at = q.url(); await c.close(); return at; };
-        const on24 = await go(f, "2026-12-07T12:00:00"), on23 = await go(f, "2026-12-06T12:00:00"), past = await go(f + "#day-20", "2026-12-07T12:00:00");
-        check(on24.endsWith("/" + to) && on23.endsWith("/" + f) && past.endsWith(f + "#day-20"), `W1: ${f} hands over to ${to} from No. 24; earlier days and past days stay`, [on24, on23, past].join(" "));
+        const on23 = await go(f, "2026-12-06T12:00:00"), on22 = await go(f, "2026-12-05T12:00:00"), past = await go(f + "#day-20", "2026-12-07T12:00:00");
+        const html = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+        check(on23.endsWith("/" + to) && on22.endsWith("/" + f) && past.endsWith(f + "#day-20") && html.includes('<noscript><meta http-equiv="refresh" content="0; url=' + to + '"></noscript>'), `W2: ${f} hands over to ${to} from No. 23 (a meta refresh without script); earlier days and past days stay`, [on23, on22, past].join(" "));
       }
     }
 
