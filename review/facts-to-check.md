@@ -14,6 +14,7 @@ Nothing below has been changed in the data. "Sure" is how sure I am that our val
 | 8 | South Africa's highest point | Ntheledi, 3,450 m (the pack's wording) | Mafadi | High that both are right | Ntheledi is the Sotho name of Mafadi; Mafadi is the usual English name. | Show "Mafadi (Ntheledi)". |
 | 9 | Fathoms: Burundi ranked above Botswana for "no big city" | both shown as having no city on our list | Bujumbura is a big city | Medium | Depth comes from the largest city on our cities list; a missing city reads as "no big city". | Check the cities list for missing largest cities (Bujumbura, Gaborone and others) before these prompts are used. |
 | 10 | Ankara "about 15 million" | not found in the code | - | Unknown | Ankara's own figure is 3,517,182 in our list. The 15 million is probably Istanbul's, shown next to the capital's name somewhere. | Needs the grader's screen or prompt number to find. |
+| 11 | Suzuka, terrain clue (Mystery city No. 23) | Subtropical · Coastal | "subtropical" looks wrong for Japan | Low | Central Japan's Pacific coast is usually classed as humid subtropical (Köppen Cfa), which is what our "Subtropical" means. | No change. If the grader still objects, word the clue "Humid subtropical" for every Cfa city, after checking the class against a source. |
 
 ## What this means
 - Items 1, 2 and 9 are one problem: the cities list uses mixed or narrow population figures and has gaps.
