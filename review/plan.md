@@ -86,3 +86,9 @@ Then report SCORECARD READY.
 ## Item W progress
 - W1 0.15.78 (dbc569d): five games; stops and Stamps hand over from No. 24 (tests keep them via window.__mxStay, tests/stay.js).
   Helpers: scratchpad bump.sh (sed version + builders) and full.sh (suite on a git archive copy).
+- 0.15.78 live (PR #30). W2 = 95817fd + real redirects, bumped to 0.15.79 (in progress). W2 contents: stats panel and one
+  streak line (site.js dailyLine), played ticks (markPlayed), one list on home (today_games returns early when nav.feat),
+  Saturday rules from No. 29 (daily.js SAT, crossings satHard, city/country P.sat moves 10 / quick miss 250, fathoms MxLow 0).
+- Still to do in W3 (Crossings): short map names (DR Congo), keep every route label (more label spots), legend in portrait,
+  320 px comma, share image size cap (JPEG) for iPhone; screen.js "Crossings after four guesses" one-screen fail on long names.
+- Then W4-W8 as listed above. Ballast's Saturday bite is in W7. Ballast fps check is noisy on this machine.
