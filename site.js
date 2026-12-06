@@ -100,17 +100,18 @@
     { id: "city", name: "Mystery", key: "dailycity:v2", url: "city.html", icon: "\u{1F3D9}\uFE0F", about: "Slide tiles for clues, then pin today's city, or switch to today's country." },
     { id: "country", parent: "city", name: "Mystery (Country)", key: "dailycity:country:v1", url: "country.html", icon: "\u{1F30D}", about: "Mystery's Country mode: the same, with a country to find." },
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
-    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game: it saves where Bigger city? did, and Bigger
-    // country?'s days count toward its streak and stats. The old pages still play Nos. 1 to 16.
-    { id: "bigger", name: "Bigger?", quiet: true, /* a Daily Voyage stop since 0.15.77: its page and streak stay, but it is off the home page and the lists */ key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
-    { id: "bigcountry", parent: "bigger", name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
+    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.78 it is a Daily Voyage stop only
+    // (item W1): its page hands over to the Daily Voyage, and its days (and Bigger country?'s) count for the Daily Voyage
+    // streak. A "stop" counts for its parent's streak but never marks the parent done today.
+    { id: "bigger", parent: "daily", stop: true, name: "Bigger?", key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
+    { id: "bigcountry", parent: "daily", stop: true, name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
     // Voyage retired on No. 14: its best question is a Daily Voyage stop, and its days count toward the Daily Voyage streak
-    { id: "voyage", parent: "daily", name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
-    // Atlas (0.15.77) is Fathoms and Stamps as one game with two modes, like Mystery: each keeps its own save and daily
-    // puzzle, and Stamps' days count toward Atlas's streak and stats
-    { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Two modes: Fathoms (name the least obvious answer) and Stamps (spin and fill six stamps)." },
-    { id: "stamps", parent: "fathoms", name: "Atlas (Stamps)", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
-    { id: "crossings", quiet: true, name: "Crossings", key: "dailycity:crossings:v1", url: "crossings.html", icon: "\u{1F9ED}", about: "Name the countries between two others, border by border." }
+    { id: "voyage", parent: "daily", stop: true, name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
+    // Atlas is Fathoms. Stamps retired in 0.15.78 (item W1): its page hands over to Fathoms, and its days count toward
+    // Atlas's streak and stats.
+    { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Seven prompts, many right answers: name the one nobody else would." },
+    { id: "stamps", parent: "fathoms", stop: true, name: "Stamps", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
+    { id: "crossings", name: "Crossings", key: "dailycity:crossings:v1", url: "crossings.html", icon: "\u{1F9ED}", about: "Name the countries between two others, border by border." }
   ];
   var FREEZE_EVERY = 7, FREEZE_MAX = 2;
   function today() {
@@ -146,9 +147,10 @@
     var now = today();
     return GAMES.filter(function (g) { return !g.parent; }).map(function (g) {
       var res = results(g), kids = GAMES.filter(function (k) { return k.parent === g.id; });
+      var mine = res[now] || kids.some(function (k) { return !k.stop && results(k)[now]; });
       if (kids.length) { var all = {}; kids.forEach(function (k) { var r = results(k); Object.keys(r).forEach(function (d) { if (r[d]) all[d] = r[d]; }); }); Object.keys(res).forEach(function (d) { if (res[d]) all[d] = res[d]; }); res = all; }
       var s = streak(res, now);
-      s.game = g; s.doneToday = !!res[now] && (!g.doneIf || g.doneIf(results(g)[now])); s.res = res;
+      s.game = g; s.doneToday = !!mine && (!g.doneIf || g.doneIf(results(g)[now])); s.res = res;
       return s;
     });
   }
@@ -581,7 +583,7 @@
   function todayText() {
     var t = today(), parts = [];
     info().forEach(function (s) {
-      var r = s.res[t]; if (!r) return;
+      var r = s.res[t]; if (!r || !s.doneToday) return; // a stop played on its own page is not the Daily Voyage
       if (s.game.id === "history") { parts.push(s.game.icon + " " + (r.score != null ? r.score : "✓")); return; } // Logbook
       var id = s.game.id, v =
         id === "city" || id === "country" ? (r.q ? (r.won ? r.pins + "/5 quick" : "X/5 quick") : r.score != null ? r.score : "✓") :
@@ -659,7 +661,7 @@
 
   // 16.5 Today's games: a card for every game with today's status, and what to play next
   // Mystery has two modes, each with its own daily puzzle: the card says which are done today
-  var MODES = { city: ["City", "country", "Country"], fathoms: ["Fathoms", "stamps", "Stamps"] };
+  var MODES = { city: ["City", "country", "Country"] };
   function modeLine(g) {
     var m = MODES[g.id]; if (!m) return "";
     var t = today(), c = !!results(g)[t], k = !!results(GAMES.filter(function (x) { return x.id === m[1]; })[0])[t];
@@ -679,10 +681,10 @@
     // the shared streak, under the heading
     var sst = siteStreak(), sp = document.createElement("p"); sp.className = "mx-next mx-site";
     sp.textContent = siteText(sst);
-    // (0.15.77) a badge for playing all four of today's games: the Daily Voyage, Ballast, Atlas and Mystery
-    var four = ["daily", "ballast", "fathoms", "city"], got = info().filter(function (x) { return four.indexOf(x.game.id) >= 0 && x.doneToday; }).length;
-    if (got === 4) { var bd = document.createElement("span"); bd.className = "mx-four"; bd.textContent = "\u{1F3C5} All four played today"; sp.appendChild(document.createTextNode(" ")); sp.appendChild(bd); }
-    else if (got) sp.appendChild(document.createTextNode(" " + got + " of today's 4 played."));
+    // a badge for playing all five of today's games (0.15.78: the Daily Voyage, Crossings, Mystery, Ballast and Atlas)
+    var five = info().filter(function (x) { return !x.game.quiet; }), got = five.filter(function (x) { return x.doneToday; }).length;
+    if (got === five.length) { var bd = document.createElement("span"); bd.className = "mx-four"; bd.textContent = "\u{1F3C5} All " + five.length + " played today"; sp.appendChild(document.createTextNode(" ")); sp.appendChild(bd); }
+    else if (got) sp.appendChild(document.createTextNode(" " + got + " of today's " + five.length + " played."));
     sec.insertBefore(sp, sec.querySelector(".mx-cards"));
     var tt = todayText();
     if (tt.n >= 2) {
@@ -719,29 +721,23 @@
   // ---------- Logbook (history game): start ----------
   // Logbook joins streaks, "Today's games", today's combined message, challenge links and the share image.
   // Its page is history.html; its own code is history.js. Merge notes: review/history-merge-notes.md
-  GAMES.push({ id: "history", quiet: true, name: "Logbook", key: "dailycity:history:v1", url: "history.html", icon: "\u{1F4DC}", about: "Eight questions on how the world map has changed since 1800." });
+  GAMES.push({ id: "history", parent: "daily", stop: true, name: "Logbook", key: "dailycity:history:v1", url: "history.html", icon: "\u{1F4DC}", about: "Eight questions on how the world map has changed since 1800." });
   UNIT.history = function (n) { return n + " points"; };
   var MXFILL = { "\u{1F3AF}": "#7a0177", "\u{1F525}": "#e06a00", "\u{1F321}": "#f3d98a", "\u2744": "#a9d3e8", "\u{1F9CA}": "#dcedf5" };
-  // Until every page's footer lists Logbook, add it to the "Daily games" links on pages that don't.
-  function logbookLink() {
-    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Daily games"]'), function (nav) {
-      if (nav.querySelector('a[href$="history.html"]')) return;
-      var a = document.createElement("a"); a.href = "history.html"; a.textContent = "Logbook";
-      nav.appendChild(document.createTextNode(" ")); nav.appendChild(a);
-    });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", logbookLink); else logbookLink();
   // ---------- Logbook: end ----------
   // ---------- Dead Reckoning: start ----------
   // Dead Reckoning joins streaks, "Today's games", today's combined message and challenge links. Its page is
   // dead-reckoning.html; its own code is dead-reckoning.js. Merge notes: review/dead-reckoning-merge-notes.md
-  GAMES.push({ id: "reckoning", quiet: true, name: "Dead Reckoning", key: "dailycity:reckoning:v1", url: "dead-reckoning.html", icon: "\u{1F4CD}", about: "Tap five places on a blank map. Closer scores more." });
+  GAMES.push({ id: "reckoning", parent: "daily", stop: true, name: "Dead Reckoning", key: "dailycity:reckoning:v1", url: "dead-reckoning.html", icon: "\u{1F4CD}", about: "Tap five places on a blank map. Closer scores more." });
   UNIT.reckoning = function (n) { return Number(n).toLocaleString("en-US") + " of 1,000"; };
   // ---------- Dead Reckoning: end ----------
   // ---------- Ballast ----------
   // Only the Daily Ballast counts for streaks and "Today's games"; the voyages (levels) keep their stars in the same save.
   GAMES.push({ id: "ballast", name: "Ballast", key: "dailycity:ballast:v1", url: "ballast.html", icon: "\u{1F6A2}", about: "Load a ship with real countries. Name them for bonus points." });
   UNIT.ballast = function (n) { return Number(n).toLocaleString("en-US") + " points"; };
+  // the lineup from 0.15.78 (item W1): the Daily Voyage, Crossings, Mystery, Ballast, Atlas; stops and modes after them
+  (function () { var ORDER = ["daily", "crossings", "city", "ballast", "fathoms"], at = function (g) { var i = ORDER.indexOf(g.id); return i < 0 ? 99 : i; }, idx = GAMES.slice();
+    GAMES.sort(function (a, b) { return at(a) - at(b) || idx.indexOf(a) - idx.indexOf(b); }); })();
   // ---------- Ballast: end ----------
 
   // The first game not yet played today, in menu order, leaving out the one you're on.
@@ -1056,7 +1052,7 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
-  // Mystery, first open (0.15.77): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // Mystery, first open (0.15.78): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
   // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
   function mysteryGhost() {
     var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
@@ -1076,22 +1072,6 @@
       var mo = new MutationObserver(function () { if (sw.textContent.trim() !== "0") gone(); }); mo.observe(sw, { childList: true, characterData: true, subtree: true });
       bd.addEventListener("pointerdown", gone, { once: true }); document.addEventListener("keydown", gone, { once: true });
     }, 900);
-  }
-  // Atlas (0.15.77): one result card for both modes. When either mode's result shows, a card at its top says how today
-  // went in Fathoms and in Stamps, with a link to whichever is still to play.
-  function atlasCard() {
-    var me = here(); if (!me || (me.id !== "fathoms" && me.id !== "stamps")) return;
-    var done = document.getElementById("done"); if (!done) return;
-    var draw = function () {
-      if (done.hidden) return;
-      var t = today(), F = results(GAMES.filter(function (g) { return g.id === "fathoms"; })[0])[t], St = results(GAMES.filter(function (g) { return g.id === "stamps"; })[0])[t];
-      var f = F ? Number(F.total || 0).toLocaleString("en-US") + " fathoms" : '<a href="fathoms.html">play Fathoms</a>';
-      var s = St ? (St.got || 0) + " of 6 stamps" : '<a href="stamps.html">play Stamps</a>';
-      var html = '<b>Atlas today</b><span>Fathoms: ' + f + (F ? " \u2713" : "") + '</span><span>Stamps: ' + s + (St ? " \u2713" : "") + "</span>";
-      var el = done.querySelector(".mx-atlas"); if (!el) { el = document.createElement("p"); el.className = "mx-atlas"; done.insertBefore(el, done.firstChild); }
-      if (el.innerHTML !== html) el.innerHTML = html;
-    };
-    draw(); new MutationObserver(draw).observe(done, { attributes: true, attributeFilter: ["hidden"] });
   }
   // Feel: a right answer gives a small pop, a wrong one a short shake, in every game and mode (not with reduced motion)
   function answerMotion() {
@@ -1169,7 +1149,7 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        // 0.15.77 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // 0.15.78 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
         // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
         // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
         var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;
@@ -1237,7 +1217,7 @@
     // the home page: "To be continued..." and how many games are left today
     var home = id === "home" && document.querySelector(".app, main");
     if (home && !document.getElementById("inkTbc")) {
-      var t = today(), left = info().filter(function (s) { return !s.res[t] && !s.game.quiet; }).length;
+      var t = today(), left = info().filter(function (s) { return !s.doneToday && !s.game.quiet; }).length;
       var p = document.createElement("p"); p.id = "inkTbc"; p.className = "ink-tbc";
       p.textContent = left ? "To be continued... " + left + " more game" + (left === 1 ? "" : "s") + " today." : "To be continued... tomorrow.";
       var foot = home.querySelector("footer"); if (foot) foot.parentNode.insertBefore(p, foot); else home.appendChild(p);
@@ -1277,7 +1257,6 @@
     // desktop (scorecard 4): the one-column games (a 440 px column) use the screen; ink.css widens them from 900 px
     (function () { var a = document.querySelector(".app"); if (a && innerWidth >= 900 && getComputedStyle(a).maxWidth === "440px") { a.classList.add("mx-desk"); window.dispatchEvent(new Event("resize")); } /* phones: nothing to do, no redraw */ })();
     mysteryGhost();
-    atlasCard();
     addImageButton();
     watchDone();
     var nav = document.querySelector('nav[aria-label="Daily games"]');

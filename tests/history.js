@@ -167,7 +167,7 @@ function spoilerFree(share, day) {
 (async () => {
   dataChecks();
   const srv = await start(); const U = srv.url;
-  const b = await chromium.launch();
+  const b = require("./stay.js")(await chromium.launch());
   try {
     // 5. loads cleanly, phone (375 px) and desktop
     for (const desktop of [false, true]) {
@@ -216,11 +216,11 @@ function spoilerFree(share, day) {
       const { ctx, p } = await open(b, U + "history.html", { desktop: true });
       const keys = await playKeys(p);
       const r = await p.evaluate(() => ({ total: __hist.total(), share: document.querySelector("#shareText").textContent, card: (document.querySelector('.mx-card a[href="history.html"]') || {}).textContent || "",
-        info: MXS.info().filter((s) => s.game.id === "history").map((s) => s.doneToday)[0], focus: document.activeElement && document.activeElement.id }));
+        info: MXS.info().find((s) => s.game.id === "daily").cur, focus: document.activeElement && document.activeElement.id }));
       check(keys && r.total === 800 && r.focus === "doneTitle" && !p.errs.length, "history: a whole round by keyboard alone (Tab, Enter, arrows), 800 for all right", JSON.stringify({ keys, total: r.total, focus: r.focus, errs: p.errs }));
       await p.reload(); await p.waitForTimeout(500);
       const card = await p.evaluate(() => (document.querySelector('.mx-card a[href="history.html"]') || {}).textContent || "");
-      check(r.info === true && /Done today/.test(card), "history: counts for streaks and shows as done in Today's games", card);
+      check(r.info >= 1 && card === "", "history: counts for the Daily Voyage streak (a stop from 0.15.78), not listed in Today's games", r.info + " " + card);
       const day = await p.evaluate(() => __hist.day);
       check(spoilerFree(r.share, day) && /800 points/.test(r.share), "history: perfect-round share text", r.share);
       await ctx.close();
@@ -265,7 +265,7 @@ function spoilerFree(share, day) {
       const { ctx, p } = await open(b, `${U}history.html`, { desktop: false });
       await playTouch(p, [1]);
       const before = await p.evaluate(() => ({ save: localStorage.getItem("dailycity:history:v1"), share: document.querySelector("#shareText").textContent,
-        streak: JSON.stringify(MXS.info().filter((s) => s.game.id === "history")[0].cur), stats: JSON.stringify(__hist.stats()), keys: Object.keys(localStorage).sort().join() }));
+        streak: JSON.stringify(MXS.info().find((s) => s.game.id === "daily").cur), stats: JSON.stringify(__hist.stats()), keys: Object.keys(localStorage).sort().join() }));
       await p.tap("#moreBtn"); await p.waitForTimeout(150);
       const label = await p.evaluate(() => document.querySelector("#num").textContent + " | " + document.querySelector("#qkind").textContent + " | " + document.querySelector("#pts").textContent);
       for (let i = 0; i < 12; i++) {
@@ -275,7 +275,7 @@ function spoilerFree(share, day) {
         else await p.tap(`#qbody .opt[data-k="${q.r.p}"]`);
         await p.waitForTimeout(40); await p.tap("#qnext"); await p.waitForTimeout(40);
       }
-      const after = await p.evaluate(() => ({ save: localStorage.getItem("dailycity:history:v1"), streak: JSON.stringify(MXS.info().filter((s) => s.game.id === "history")[0].cur),
+      const after = await p.evaluate(() => ({ save: localStorage.getItem("dailycity:history:v1"), streak: JSON.stringify(MXS.info().find((s) => s.game.id === "daily").cur),
         stats: JSON.stringify(__hist.stats()), keys: Object.keys(localStorage).sort().join(), mode: __hist.mode(), n: __hist.QS.length, shareInside: document.querySelector("#shareText").textContent }));
       check(after.mode === "practice" && after.n === 13 && /Practice/.test(label) && /not saved/.test(label) && !p.errs.length, "history: Play more gives endless practice questions, clearly labelled", JSON.stringify({ label, n: after.n, errs: p.errs }));
       check(after.save === before.save && after.streak === before.streak && after.stats === before.stats && after.keys === before.keys && after.shareInside === before.share,
@@ -327,7 +327,7 @@ function spoilerFree(share, day) {
       await playTouch(p, [0]);
       const r = await p.evaluate(() => ({ done: !document.querySelector("#done").hidden, shareHidden: document.querySelector("#shareText").hidden, note: document.querySelector("#pastNote").textContent,
         daily: JSON.parse(localStorage.getItem("dailycity:history:v1") || "{}"), arch: JSON.parse(localStorage.getItem("dailycity:history:past:v1") || "{}"),
-        streak: MXS.info().filter((s) => s.game.id === "history")[0].played }));
+        streak: MXS.info().find((s) => s.game.id === "daily").played }));
       check(r0.mode === "past" && r0.day === 3 && /archive/.test(r0.num) && same, "history: an earlier day plays its own round, labelled as the archive", JSON.stringify(r0));
       check(r.done && r.shareHidden && /archive/i.test(r.note) && r.arch.results && r.arch.results[3] && !(r.daily.results && r.daily.results[3]) && r.streak === 0 && !p.errs.length,
         "history: a past logbook saves apart and never touches the daily result or streak", JSON.stringify({ ...r, daily: undefined, arch: r.arch.results }));
@@ -337,17 +337,17 @@ function spoilerFree(share, day) {
       check(/640|points/.test(await p.textContent('#pastList li:last-child')) || /points/.test(await p.evaluate(() => [...document.querySelectorAll("#pastList li")].find((li) => /No\. 3 /.test(li.textContent)).textContent)), "history: the archive list shows the score of a played day");
       await ctx.close();
     }
-    // 9. other pages link to Logbook
+    // 9. a Daily Voyage stop only (0.15.78): off the menus and Today's games on other pages
     {
-      const { ctx, p } = await open(b, U + "stamps.html");
-      check((await p.locator('nav[aria-label="Daily games"] a[href="history.html"]').count()) === 1 && (await p.locator('.mx-card a[href="history.html"]').count()) === 0, "history: in the menus on other games' pages, and off Today's games (a Daily Voyage stop from 0.15.77)");
+      const { ctx, p } = await open(b, U + "crossings.html");
+      check((await p.locator('nav a[href="history.html"]').count()) === 0 && (await p.locator('.mx-card a[href="history.html"]').count()) === 0, "history: off the menus and Today's games (a Daily Voyage stop from 0.15.78)");
       await ctx.close();
     }
   } finally { await b.close(); }
 
   // 10. offline after the first visit. The games skip the service worker on localhost; ?sw switches it on for this test.
   {
-    const ob = await chromium.launch();
+    const ob = require("./stay.js")(await chromium.launch());
     try {
       const ctx = await ob.newContext(PHONE); const p = await ctx.newPage(); const errs = [];
       p.on("pageerror", (e) => errs.push(e.message));

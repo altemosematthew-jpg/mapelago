@@ -38,7 +38,7 @@ async function page(b, url, opts = {}) {
 
 (async () => {
   const srv = await start(); const U = srv.url;
-  const b = await chromium.launch();
+  const b = require("./stay.js")(await chromium.launch());
   try {
     // 1. every page loads cleanly at phone and desktop size
     for (const f of ["city.html", "country.html", "bigger.html", "bigger-city.html", "bigger-country.html", "voyage.html", "fathoms.html", "stamps.html", "crossings.html", "history.html", "dead-reckoning.html", "ballast.html", "hints.html", "about/", "how-to-play/", "privacy/", "games/", "offline.html", "404.html"])
@@ -82,9 +82,9 @@ async function page(b, url, opts = {}) {
       check(d.n === 17 && d.kinds === "citycountrycitycountrycitycountrycitycountrycitycountry" && d.r.every((x) => x >= 1.15) && d.r[0] > d.r[9] && d.ask === "Which city has more people?", "bigger?: No. 17 deals ten pairs, cities and countries in turn, closing up", JSON.stringify(d));
       for (let i = 0; i < 10; i++) { await p.click("#pick0"); await p.waitForTimeout(60); await p.click("#next"); await p.waitForTimeout(300); }
       const r = await p.evaluate(() => ({ save: JSON.parse(localStorage.getItem("dailycity:bigger:v1")).results, share: document.querySelector("#shareText").textContent, info: MXS.info().map((s) => [s.game.id, s.cur, s.played]) }));
-      const big = r.info.find((x) => x[0] === "bigger");
+      const big = r.info.find((x) => x[0] === "daily"); // a Daily Voyage stop from 0.15.78: its days count for the Daily Voyage
       check(r.save[17] && r.save[17].picks.length === 10 && r.save[17].bq === 1 && r.save[12] && /^Mapelago Bigger\? No\. 17 \u{1F422} \d+\/10\n[\u{1F3D9}\u{1F5FA}️⬜]+\nCity or country, which is bigger\? mapelago\.com\/bigger\.html#/u.test(r.share), "bigger?: the result is saved beside Bigger city?'s history, with its share line", r.share);
-      check(big && big[1] === 6 && big[2] === 6 && !r.info.some((x) => x[0] === "bigcountry"), "bigger?: one streak and stats from both old games (Nos. 12 to 17 run on)", JSON.stringify(r.info));
+      check(big && big[1] === 6 && big[2] === 6 && !r.info.some((x) => x[0] === "bigcountry" || x[0] === "bigger"), "bigger?: both old games' days (Nos. 12 to 17 run on) count for the Daily Voyage streak (0.15.78)", JSON.stringify(r.info));
       const src = await p.evaluate(() => { const bad = []; for (let d = 17; d <= 60; d++) __big.deal(d).forEach((pr) => { const [x, y] = pr; if (x.t === "country" && ((MXAREA[x.cc] != null && MXAREA[x.cc] !== x.v) || (MXAREA[y.cc] != null && MXAREA[y.cc] !== y.v) || MXAclose({ area: x.v, szr: x.szr }, { area: y.v, szr: y.szr }))) bad.push(d + ":" + x.name + "/" + y.name); if (x.t === "city" && x.sub === y.sub) bad.push(d + ":" + x.name + "/" + y.name); }); return bad; });
       check(!src.length, "bigger?: Nos. 17 to 60 use the UN areas, never two cities of one country, never a pair too close to call", src.slice(0, 5).join(" "));
       check(!p.errs.length, "bigger?: no errors", p.errs.join("; "));
@@ -93,8 +93,8 @@ async function page(b, url, opts = {}) {
       check(await pre.p.isVisible("#before") && !(await pre.p.isVisible("#play")) && (await pre.p.$$eval("#before a", (a) => a.map((x) => x.getAttribute("href")).join())) === "bigger-city.html,bigger-country.html", "bigger?: an archive day before No. 14 points to the two old games");
       await pre.ctx.close();
       const oldDay = await page(b, U + "bigger.html", { storage: { "dailycity:bigger:v1": JSON.stringify({ results: { 14: { score: 7, picks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } } }) }, clock: new Date("2026-11-27T12:00:00"), wait: 800 });
-      const od = await oldDay.p.evaluate(() => ({ play: !document.querySelector("#play").hidden, done: !document.querySelector("#done").hidden, listed: MXS.info().find((x) => x[0] === "bigger" || x.game.id === "bigger").doneToday, streak: MXS.info().find((x) => x.game.id === "bigger").cur }));
-      check(od.play && !od.done && od.listed && od.streak === 1, "bigger?: No. 14 is Bigger?; a round finished on the old page today counts for the streak and marks Bigger? done", JSON.stringify(od));
+      const od = await oldDay.p.evaluate(() => ({ play: !document.querySelector("#play").hidden, done: !document.querySelector("#done").hidden, listed: MXS.info().find((x) => x.game.id === "daily").doneToday, streak: MXS.info().find((x) => x.game.id === "daily").cur }));
+      check(od.play && !od.done && !od.listed && od.streak === 1, "bigger?: No. 14 is Bigger?; a round finished on the old page today counts for the (Daily Voyage) streak, and a stop does not mark the Daily Voyage done", JSON.stringify(od));
       await oldDay.ctx.close();
       const red = await page(b, U + "bigger-country.html", { clock: new Date("2026-11-30T12:00:00"), wait: 900 });
       check(/\/bigger\.html$/.test(red.p.url()) && (await red.p.isVisible("#pick0")), "bigger?: the old pages send you to Bigger?", red.p.url());
@@ -381,10 +381,10 @@ async function page(b, url, opts = {}) {
       // easier to find: both mystery games side by side at the top of each, and first in the game list; the city's end card offers the country
       for (const [f, key, cur] of [["", "dailycity:v2", "City"], ["country.html", "dailycity:country:v1", "Country"]]) {
         const { ctx, p } = await page(b, U + f + "#day-12", { storage: { [key]: '{"games":{},"results":{},"seenHelp":true}' }, ctx: { viewport: { width: 375, height: 667 } } });
-        const r = await p.evaluate(() => { const n = document.querySelector(".mx-find"); return { links: [...n.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.lastChild.textContent, a.getAttribute("aria-current")]), first: document.querySelector("header.top").nextElementSibling === n, bottom: n.getBoundingClientRect().bottom, cards: [...document.querySelectorAll(".mx-cards li b")].slice(0, 2).map((x) => x.textContent) }; });
+        const r = await p.evaluate(() => { const n = document.querySelector(".mx-find"); return { links: [...n.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.lastChild.textContent, a.getAttribute("aria-current")]), first: document.querySelector("header.top").nextElementSibling === n, bottom: n.getBoundingClientRect().bottom, cards: [...document.querySelectorAll(".mx-cards li b")].slice(0, 3).map((x) => x.textContent) }; });
         check(JSON.stringify(r.links.map((l) => [l[0], l[1]])) === JSON.stringify([["city.html", "City"], ["country.html", "Country"]]) && r.links.filter((l) => l[2] === "page").map((l) => l[1]).join() === cur && r.first && r.bottom < 160,
           `find it: Mystery's City / Country switch at the top of /${f}`, JSON.stringify(r));
-        check(r.cards[0] === "Mystery", `find it: Mystery leads the game list on /${f}`, r.cards.join());
+        check(r.cards.join() === "Daily Voyage,Crossings,Mystery", `find it: Mystery is in the lineup's game list on /${f} (Daily Voyage, Crossings, Mystery from 0.15.78)`, r.cards.join());
         if (!f) {
           await p.focus(".mx-find a[href='country.html']"); await p.keyboard.press("Enter"); await p.waitForURL(/country\.html/);
           check(true, "find it: the country tab works by keyboard");
@@ -407,7 +407,7 @@ async function page(b, url, opts = {}) {
       check(/Each move costs 6 points/.test(t) && !/costs 8 points/.test(t), "hints page: city moves cost 6");
       await ctx.close();
       const ab = fs.readFileSync(path.join(__dirname, "../about/index.html"), "utf8");
-      check(!/One mystery city a day/.test(ab) && ["Daily Voyage", "Mystery", "Bigger?", "Fathoms", "Stamps", "Crossings", "Logbook", "Dead Reckoning", "Ballast"].every((g) => (/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1].includes(g)) && /eight games a day/.test(ab), "about page: names the Daily Voyage and all eight games");
+      check(!/One mystery city a day/.test(ab) && ["Daily Voyage", "Crossings", "Mystery", "Ballast", "Atlas"].every((g) => (/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1].includes(g)) && /four more games a day/.test(ab) && !/Stamps/.test((/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1]), "about page: names the Daily Voyage and the four other games (0.15.78)");
     }
     // ---- end mx-country-rules ----
 
@@ -616,7 +616,7 @@ async function page(b, url, opts = {}) {
         await ctx.close();
       }
       const t = fs.readFileSync(path.join(__dirname, "../teachers/index.html"), "utf8").replace(/<[^>]+>/g, " ");
-      check(["no accounts", "no ads", "no cookies", "Nothing to install", "same puzzles", "projector", "student devices", "offline", "Bigger?", "Daily Voyage", "Crossings", "Logbook", "Scale", "Borders", "Capitals", "History", "Place"].every((w) => t.includes(w)), "teachers page says what it promised");
+      check(["no accounts", "no ads", "no cookies", "Nothing to install", "same puzzles", "projector", "student devices", "offline", "Daily Voyage", "Crossings", "Ballast", "Atlas", "Scale", "Borders", "Capitals", "history", "Place"].every((w) => t.includes(w)), "teachers page says what it promised");
       const pages = ["index.html", "country.html", "bigger.html", "bigger-city.html", "bigger-country.html", "voyage.html", "fathoms.html", "stamps.html", "crossings.html", "history.html", "hints.html", "offline.html", "about/index.html", "privacy/index.html", "how-to-play/index.html", "games/index.html", "teachers/index.html"];
       const missing = pages.filter((f) => { const s = fs.readFileSync(path.join(__dirname, "..", f), "utf8"); return (s.match(/href="(?:\.\.?\/)?teachers\/"[^>]*>For teachers<\/a>/g) || []).length !== 1; });
       check(!missing.length, "every page's menu has For teachers, once", missing.join());
@@ -675,7 +675,7 @@ async function page(b, url, opts = {}) {
       for (const o of [40, 20]) { await p.evaluate((o) => __lf.confirmAt([__lf.P.lon + o, __lf.P.lat]), o); await p.waitForTimeout(1600); }
       check((await p.evaluate(() => document.querySelectorAll("#clues li").length)) === 3 && !(await p.isVisible("#mxMode")), "quick mode: each miss opens a clue; the choice is locked once you've pinned");
       await p.evaluate(() => __lf.confirmAt([__lf.P.lon, __lf.P.lat])); await p.waitForTimeout(2600);
-      const r = await p.evaluate(() => ({ res: JSON.parse(localStorage.getItem("dailycity:v2")).results[12], share: document.querySelector("#endBody .share").textContent, streak: MXS.info()[0].cur }));
+      const r = await p.evaluate(() => ({ res: JSON.parse(localStorage.getItem("dailycity:v2")).results[12], share: document.querySelector("#endBody .share").textContent, streak: MXS.info().find((x) => x.game.id === "city").cur }));
       check(r.res.q === 1 && r.res.score === 600 && r.res.pins === 3 && r.streak === 1, "quick mode: found on pin 3 scores 600, counts for the streak", JSON.stringify(r.res));
       check(/quick mode/.test(r.share) && /Found in 3\/5 pins/.test(r.share), "quick mode: the share says the mode and 3/5", r.share);
       await ctx.close();
@@ -730,7 +730,7 @@ async function page(b, url, opts = {}) {
         await p.waitForTimeout(400);
         const end = await p.evaluate((BC) => ({ done: !document.querySelector("#done").hidden, score: document.querySelector("#bigScore").textContent, save: JSON.parse(localStorage.getItem(BC)),
           tiles: [...document.querySelectorAll(".bctile")].map((t) => t.querySelectorAll("svg[data-i] .sh").length), share: document.querySelector("#shareText").textContent,
-          best: document.querySelector("#bcBest").textContent, streak: MXS.info().find((x) => x.game.id === "bigger").cur }), BC);
+          best: document.querySelector("#bcBest").textContent, streak: MXS.info().find((x) => x.game.id === "daily").cur /* a Daily Voyage stop from 0.15.78 */ }), BC);
         check(end.done && end.score === "9" && JSON.stringify(end.save) === JSON.stringify({ results: { 12: { score: 9, picks: plan } }, game: null }), `bigcountry ${size}: the day ends at 9/10 and saves exactly as before`, JSON.stringify([end.score, end.save]));
         check(end.tiles.length === 10 && end.tiles.every((n) => n === 2), `bigcountry ${size}: the end card strip shows all ten pairs`, JSON.stringify(end.tiles));
         const lines = end.share.split("\n");
@@ -779,7 +779,7 @@ async function page(b, url, opts = {}) {
         const live = JSON.parse(fs.readFileSync(path.join(__dirname, `fixtures/bigcountry-save-from-v${v}.json`), "utf8"));
         const { ctx, p } = await page(b, U + "bigger-country.html#day-12", { storage: live, clock: new Date("2026-11-25T12:00:00"), wait: 900 });
         const s = await p.evaluate(() => ({ round: document.querySelector("#bcRound").textContent, dots: [...document.querySelectorAll("#dots li.done")].length, picks: __big.S().picks.join(""),
-          run: document.querySelector("#bcRun b").textContent, ok: [0, 1, 2, 3].map((i) => { const x = __big.S().pairs[i]; return (x[0].pop >= x[1].pop ? 0 : 1) === __big.S().picks[i]; }), info: MXS.info().find((x) => x.game.id === "bigger") }));
+          run: document.querySelector("#bcRun b").textContent, ok: [0, 1, 2, 3].map((i) => { const x = __big.S().pairs[i]; return (x[0].pop >= x[1].pop ? 0 : 1) === __big.S().picks[i]; }), info: MXS.info().find((x) => x.game.id === "daily") /* a Daily Voyage stop from 0.15.78 */ }));
         let run = 0; s.ok.forEach((o) => { run = o ? run + 1 : 0; });
         check(s.round === "Round 5 of 10" && s.dots === 4 && s.picks === "0110" && s.run === String(run), `${v}.0 bigcountry save: today's round resumes at pair 5 with its run`, JSON.stringify(s));
         check(s.info.cur === 2 && s.info.played === 2, `${v}.0 bigcountry save: streak kept (2)`, JSON.stringify([s.info.cur, s.info.played]));
@@ -1151,7 +1151,7 @@ async function page(b, url, opts = {}) {
       const ok = (m.shortcuts || []).every((x) => fs.existsSync(path.join(__dirname, "..", x.url === "./" ? "index.html" : x.url.endsWith("/") ? x.url + "index.html" : x.url)));
       check(ok && m.shortcuts.length >= 3, "manifest: shortcuts point at real pages");
       const home = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
-      check(/Eight free daily geography games[^"]*Dead Reckoning[^"]*Daily Voyage/.test(home), "home page search data lists the eight games and the Daily Voyage");
+      check(/Five free daily geography games: the Daily Voyage[^"]*Crossings[^"]*Mystery[^"]*Ballast and Atlas/.test(home), "home page search data lists the five games (0.15.78)");
     }
 
     // 23. Crossings speaks in countries: par is the countries between, and the result shows one shortest route
@@ -1179,7 +1179,7 @@ async function page(b, url, opts = {}) {
       check(/^Mapelago release \d+\.\d+\.\d+$/.test(await p.textContent(".mx-ver")), "the footer names the release");
       await ctx.close();
       // with every other game done and this one not, it doesn't say everything is done
-      const all = {}; for (const k of ["dailycity:v2", "dailycity:country:v1", "dailycity:bigger:v1", "dailycity:bigcountry:v1", "dailycity:voyage:v1", "dailycity:fathoms:v1", "dailycity:stamps:v1", "dailycity:history:v1", "dailycity:reckoning:v1", "dailycity:ballast:v1"]) all[k] = done(); all["dailycity:bigger:v1"] = JSON.stringify({ results: { [T]: { score: 5, bq: 1 } }, games: {} }); // played on Bigger? itself
+      const all = {}; for (const k of ["dailycity:dailyvoyage:v1", "dailycity:v2", "dailycity:country:v1", "dailycity:bigger:v1", "dailycity:bigcountry:v1", "dailycity:voyage:v1", "dailycity:fathoms:v1", "dailycity:stamps:v1", "dailycity:history:v1", "dailycity:reckoning:v1", "dailycity:ballast:v1"]) all[k] = done(); all["dailycity:bigger:v1"] = JSON.stringify({ results: { [T]: { score: 5, bq: 1 } }, games: {} }); // played on Bigger? itself
       const q = await page(b, U + "crossings.html", { storage: all, wait: 600 });
       const line = await q.p.evaluate(() => [...document.querySelectorAll(".mx-next")].map((e) => e.textContent).join(" "));
       check(!/Every game done/.test(line) && /last game left/.test(line), "today's games: not 'every game done' while this one is unplayed", line);
@@ -1217,13 +1217,32 @@ async function page(b, url, opts = {}) {
       }
     }
 
+    // W1 (0.15.78): five games. Dead Reckoning, Logbook and Bigger? are Daily Voyage stops; Stamps retired into Atlas
+    {
+      const st = { "dailycity:reckoning:v1": JSON.stringify({ results: { 20: { score: 500 }, 21: { score: 600 }, 22: { score: 700 } } }), "dailycity:history:v1": JSON.stringify({ results: { 19: { score: 1 } } }),
+        "dailycity:bigger:v1": JSON.stringify({ results: { 18: { score: 5 } } }), "dailycity:stamps:v1": JSON.stringify({ results: { 21: { got: 6 }, 22: { got: 4 } } }) };
+      const { ctx, p } = await page(b, U + "crossings.html", { storage: st, clock: new Date("2026-12-05T12:00:00") /* No. 22 */, wait: 900 });
+      const r = await p.evaluate(() => { const i = MXS.info(); return { ids: i.map((s) => s.game.id).join(), daily: i.find((s) => s.game.id === "daily"), atlas: i.find((s) => s.game.id === "fathoms"), menus: [...document.querySelectorAll("nav a")].map((a) => a.textContent.trim()) }; });
+      check(r.ids === "daily,crossings,city,ballast,fathoms", "W1: five games, in order: Daily Voyage, Crossings, Mystery, Ballast, Atlas", r.ids);
+      check(r.daily.cur === 5 && !r.daily.doneToday && r.atlas.cur === 2 && !r.atlas.doneToday, "W1: Dead Reckoning, Logbook and Bigger? days count for the Daily Voyage streak, Stamps days for Atlas, and neither marks today done", JSON.stringify([r.daily.cur, r.daily.doneToday, r.atlas.cur, r.atlas.doneToday]));
+      check(!r.menus.some((t) => /^(Dead Reckoning|Logbook|Bigger\?|Stamps)$/.test(t)) && r.menus.includes("Crossings"), "W1: the menus list the five games only", r.menus.join("|"));
+      await ctx.close();
+      const home = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+      check(/<nav class="feat"[^>]*><a href="crossings\.html"/.test(home) && !/more-link/.test(home.replace(/\.more-link[^}]*\}/g, "")), "W1: the home page features Crossings first and has no More games line");
+      for (const [f, to] of [["dead-reckoning.html", "daily.html"], ["history.html", "daily.html"], ["bigger.html", "daily.html"], ["stamps.html", "fathoms.html"]]) {
+        const go = async (u, when) => { const c = await b.rawContext(PHONE), q = await c.newPage(); await q.clock.install({ time: new Date(when) }); await q.goto(U + u); await q.waitForTimeout(300); const at = q.url(); await c.close(); return at; };
+        const on24 = await go(f, "2026-12-07T12:00:00"), on23 = await go(f, "2026-12-06T12:00:00"), past = await go(f + "#day-20", "2026-12-07T12:00:00");
+        check(on24.endsWith("/" + to) && on23.endsWith("/" + f) && past.endsWith(f + "#day-20"), `W1: ${f} hands over to ${to} from No. 24; earlier days and past days stay`, [on24, on23, past].join(" "));
+      }
+    }
+
     // 26. site-wide: one rules text per game on How to play; 1,000 with a comma; common English city names
     {
       const C = JSON.parse(fs.readFileSync(path.join(__dirname, "../copy/copy.json"), "utf8")).games;
       const how = fs.readFileSync(path.join(__dirname, "../how-to-play/index.html"), "utf8"), strip = (t) => t.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim();
-      const bad = ["fathoms", "history", "stamps", "crossings", "ballast", "bigger"].filter((id) => { const m = new RegExp("<!-- rules:" + id + " -->([\\s\\S]*?)<!-- /rules:" + id + " -->").exec(how); return !m || strip(m[1]) !== C[id].explainer; });
+      const bad = ["fathoms", "crossings", "ballast"].filter((id) => { const m = new RegExp("<!-- rules:" + id + " -->([\\s\\S]*?)<!-- /rules:" + id + " -->").exec(how); return !m || strip(m[1]) !== C[id].explainer; });
       check(!bad.length, "how to play: each game's rules are the same text as its footer and All games (copy.json)", bad.join(" "));
-      check(/<h2 id="crossings">/.test(how) && /the Daily Voyage and all eight games/.test(how) && how.indexOf("From No. 14, on 27 November 2026") < how.indexOf("plays by the same rules as Mystery city"), "how to play: Crossings has its own heading; the title covers every game; Mystery country's date comes first");
+      check(/<h2 id="crossings">/.test(how) && /all five daily games/.test(how) && !/rules:(stamps|history|bigger)/.test(how) && how.indexOf("From No. 14, on 27 November 2026") < how.indexOf("plays by the same rules as Mystery city"), "how to play: Crossings has its own heading; the title covers every game; Mystery country's date comes first");
       const { ctx, p } = await page(b, U + "city.html#day-12", { storage: { "dailycity:v2": '{"games":{},"results":{},"seenHelp":true}', "dailycity:coach": "1" } });
       await p.waitForFunction(() => window.__WORLD);
       const s0 = await p.textContent("#score");
@@ -1459,7 +1478,7 @@ async function page(b, url, opts = {}) {
     {
       const t = await page(b, U, { wait: 600 });
       const r = await t.p.evaluate(() => ({ go: document.querySelector("#dvGo").getAttribute("href"), feat: [...document.querySelectorAll(".feat a")].map((a) => a.getAttribute("href")), more: document.querySelectorAll(".more a").length, big: !!document.querySelector('.feat a[href="bigger.html"], .more a[href="bigger.html"]'), top: document.querySelector("#dvGo").getBoundingClientRect().bottom }));
-      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "ballast.html,fathoms.html,city.html" && r.more === 0 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, then Ballast, Atlas and Mystery (the other games are Daily Voyage stops, linked from the games page)", JSON.stringify(r));
+      check(r.go === "daily.html" && r.top <= 667 && r.feat.join() === "crossings.html,ballast.html,fathoms.html,city.html" && r.more === 0 && !r.big && !t.p.errs.length, "home: Daily Voyage above the fold, then Crossings, Ballast, Atlas and Mystery (0.15.78)", JSON.stringify(r));
       await t.ctx.close();
       const o = await page(b, U + "#b-mc-20-0-700", { wait: 900 });
       check(/city\.html$/.test(new URL(o.p.url()).pathname) && (await o.p.evaluate(() => !!window.__lf)), "home: an old Mystery city link (mapelago.com/#...) opens the game", o.p.url());
@@ -1471,7 +1490,7 @@ async function page(b, url, opts = {}) {
       const { ctx, p } = await page(b, U + "fathoms.html", { clock: new Date("2026-11-25T12:00:00"), storage: { "dailycity:fathoms:v1": JSON.stringify(day([3, 4, 5, 6])), "dailycity:voyage:v1": JSON.stringify(day([7, 8, 9])), "dailycity:stamps:v1": JSON.stringify(day([11, 12])) } });
       const r = await p.evaluate(() => { const s = MXS.siteStreak(); return { cur: s.cur, best: s.best, today: s.today, done: s.doneToday, total: s.total, games: MXS.info().length, frozen: s.frozen, until: MXS.untilNext() }; });
       // days 3 to 9 in a row earn a freeze at seven; day 10 is missed and covered; days 11 and 12 follow; today is No. 12
-      check(r.cur === 9 && r.today && r.done === 1 && r.total === r.games && JSON.stringify(r.frozen) === "[10]" && r.until === "12h 0m", "site streak: any game counts for the day, a freeze covers a gap, and the next puzzles are 12h 0m away at noon", JSON.stringify(r));
+      check(r.cur === 9 && r.today && r.done === 0 /* Stamps retired in 0.15.78: it counts for the streak, not as Atlas played */ && r.total === r.games && JSON.stringify(r.frozen) === "[10]" && r.until === "12h 0m", "site streak: any game counts for the day, a freeze covers a gap, and the next puzzles are 12h 0m away at noon", JSON.stringify(r));
       await ctx.close();
     }
     // ---- vx review fixes (hands-on review of live 0.15.2). No. 12 and 13 keep their answers and scoring (golden.json). ----

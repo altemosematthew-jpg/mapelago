@@ -128,7 +128,7 @@ const MUST = ["ballast", "bigger", "bigcountry", "history", "city", "voyage", "c
 const SLOW = [];
 
 (async () => {
-  const srv = await start({ gzip: true }), b = await chromium.launch(), rows = [], only = process.argv[2];
+  const srv = await start({ gzip: true }), b = require("./stay.js")(await chromium.launch()), rows = [], only = process.argv[2];
   for (const g of GAMES) { if (only && g.id !== only) continue;
     const row = { g, A: [], B: [], D: ["no finish screen reached"], F: 0, errs: [] };
     let ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: "block" }), p = await ctx.newPage(); p.on("pageerror", (e) => row.errs.push(e.message));

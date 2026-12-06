@@ -1,7 +1,7 @@
 {
   "name": "Mapelago",
   "short_name": "Mapelago",
-  "description": "A Daily Voyage and eight free daily geography games: a mystery city or country, which is bigger, border routes, blank-map pins and more.",
+  "description": "Five free daily geography games: the Daily Voyage, border routes, a mystery city or country, stacking countries and naming.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

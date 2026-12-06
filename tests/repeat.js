@@ -20,7 +20,7 @@ const GAMES = [
 // games that must never repeat (within a year, or within their stated gap where the pool is smaller than a year)
 const MUST = (process.env.MUST || "city,country,bigger,fathoms,stamps,history,crossings,reckoning,ballast").split(",").filter(Boolean);
 (async () => {
-  const srv = await start(), b = await chromium.launch(), only = process.env.ONLY, rows = [];
+  const srv = await start(), b = require("./stay.js")(await chromium.launch()), only = process.env.ONLY, rows = [];
   for (const g of GAMES) { if (only && g.id !== only) continue;
     const days = [];
     if (g.inPage) { const p = await (await b.newContext()).newPage(); await p.route(/analytics|woff/, (r) => r.abort()); await p.goto(srv.url + g.page); await p.waitForFunction((h) => !!window[h], g.hook, { timeout: 20000 }); for (let d = 0; d < DAYS; d++) days.push(await p.evaluate(g.inPage, FIRST + d)); await p.context().close(); }

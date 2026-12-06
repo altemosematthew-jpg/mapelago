@@ -19,15 +19,15 @@ window.MXCOPY = {
   "bigger": "Cities by people, countries by land: tap the bigger one. Ten pairs.",
   "bigcountry": "Which covers more land? Ten pairs, closer as you go.",
   "voyage": "Ten islands of trivia. Keep your points or sail on.",
-  "fathoms": "Name a country that fits. Less obvious answers go deeper.",
+  "fathoms": "Seven prompts, many right answers: name the one nobody else would.",
   "stamps": "Spin the wheel, answer the question, stamp all six.",
   "crossings": "Name the countries between two others, border by border.",
   "history": "Eight questions on the world map since 1800. Get warmer.",
   "ballast": "Load a ship with real countries. Name them for bonus points.",
-  "daily": "Four stops from the best games, one score out of 100."
+  "daily": "Four stops in a few minutes, one score out of 100."
  },
  "home": {
   "headline": "A little geography, every day",
-  "line": "A Daily Voyage and eight free daily games about cities, countries and maps. Everyone gets the same puzzles, and there's nothing to sign up for."
+  "line": "A Daily Voyage and four more free daily games about cities, countries and maps. Everyone gets the same puzzles, and there's nothing to sign up for."
  }
 };

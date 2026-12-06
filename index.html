@@ -3,12 +3,12 @@
 <head>
 <script>/* links made for the Mystery city game when it lived here (shares, archive days, #day-N) go on to it */
 if (location.hash.length > 1 || /[?&](q|city)=/.test(location.search)) location.replace("city.html" + location.search + location.hash);</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Mapelago","url":"https://mapelago.com/","description":"Eight free daily geography games: Mystery (a city or a country), Bigger?, Crossings, Dead Reckoning, Ballast, Fathoms, Stamps and Logbook, and a Daily Voyage that strings four of them together."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Mapelago","url":"https://mapelago.com/","description":"Five free daily geography games: the Daily Voyage (four stops: a pin on a blank map, the bigger of two, a border crossing and a naming or history question), Crossings, Mystery (a city or a country), Ballast and Atlas."}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapelago: free daily geography games</title>
 
-<meta name="description" content="Today's Daily Voyage, four stops in a few minutes, and eight free daily geography games: find a city, cross borders, pin places on a blank map and more. The same puzzles for everyone, nothing to sign up for.">
+<meta name="description" content="Today's Daily Voyage, four stops in a few minutes, and four more free daily geography games: cross borders, find a city, stack countries, name the least obvious answer. The same puzzles for everyone, nothing to sign up for.">
 <link rel="canonical" href="https://mapelago.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -20,7 +20,7 @@ if (location.hash.length > 1 || /[?&](q|city)=/.test(location.search)) location.
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mapelago">
 <meta property="og:title" content="Mapelago: free daily geography games">
-<meta property="og:description" content="Today's Daily Voyage, four stops in a few minutes, and eight free daily geography games: find a city, cross borders, pin places on a blank map and more. The same puzzles for everyone, nothing to sign up for.">
+<meta property="og:description" content="Today's Daily Voyage, four stops in a few minutes, and four more free daily geography games: cross borders, find a city, stack countries, name the least obvious answer. The same puzzles for everyone, nothing to sign up for.">
 <meta property="og:url" content="https://mapelago.com/">
 <meta property="og:image" content="https://mapelago.com/og-voyage.png">
 <meta property="og:image:width" content="1200">
@@ -409,7 +409,7 @@ h2.sec{font-size:18px;margin:0 0 8px}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}.more a{grid-template-columns:auto 1fr;padding:10px}.more b{font-size:15px}.more span{font-size:12.5px}
 @media (min-width:900px){.app{max-width:760px}.feat{grid-template-columns:repeat(3,1fr)}.more{grid-template-columns:repeat(4,1fr)}}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.77">
+<link rel="stylesheet" href="ink.css?v=0.15.78">
 </head>
 <body>
 <div class="app">
@@ -437,8 +437,7 @@ h2.sec{font-size:18px;margin:0 0 8px}
     <a class="act" id="dvGo" href="daily.html">Play today's Daily Voyage</a>
   </section>
   <h2 class="sec">Today's games</h2>
-  <nav class="feat" aria-label="Featured games"><a href="ballast.html" data-game="ballast.html"><span class="ic" aria-hidden="true">🚢</span><b>Ballast</b><span>Stack real countries on a rocking ship.</span></a><a href="fathoms.html" data-game="fathoms.html"><span class="ic" aria-hidden="true">🐙</span><b>Atlas</b><span>Two ways to play: name what nobody else would, or spin for six stamps.</span></a><a href="city.html" data-game="city.html"><span class="ic" aria-hidden="true">🏙️</span><b>Mystery</b><span>Slide tiles for clues, then pin today's city or country.</span></a></nav>
-  <p class="more-link"><a href="games/#more-games">More games: Crossings, Dead Reckoning, Logbook and Bigger?</a></p>
+  <nav class="feat" aria-label="Featured games"><a href="crossings.html" data-game="crossings.html"><span class="ic" aria-hidden="true">🧭</span><b>Crossings</b><span>Name the countries between two others, border by border.</span></a><a href="ballast.html" data-game="ballast.html"><span class="ic" aria-hidden="true">🚢</span><b>Ballast</b><span>Stack real countries on a rocking ship.</span></a><a href="fathoms.html" data-game="fathoms.html"><span class="ic" aria-hidden="true">🐙</span><b>Atlas</b><span>Seven prompts, many right answers: name the one nobody else would.</span></a><a href="city.html" data-game="city.html"><span class="ic" aria-hidden="true">🏙️</span><b>Mystery</b><span>Slide tiles for clues, then pin today's city or country.</span></a></nav>
   <footer class="about">
     <nav aria-label="Site">
       <a href="games/">All games</a>
@@ -450,7 +449,7 @@ h2.sec{font-size:18px;margin:0 0 8px}
   </footer>
 </div>
 <div id="toast" role="status"></div>
-<script src="site.js?v=0.15.77"></script>
+<script src="site.js?v=0.15.78"></script>
 <script>
 // a tick on the games already played today, and the voyage button says when today's is done
 (function () { try {
@@ -459,6 +458,6 @@ h2.sec{font-size:18px;margin:0 0 8px}
   if (r) { document.getElementById("dvGo").textContent = "Today's voyage: " + r.score + " of 100. See it"; document.getElementById("dvLine").textContent = "Done for today. A new voyage in " + (MXS.untilNext ? MXS.untilNext() : "the morning") + "."; }
 } catch (e) {} })();
 </script>
-<script src="analytics.js?v=0.15.77" defer></script>
+<script src="analytics.js?v=0.15.78" defer></script>
 </body>
 </html>

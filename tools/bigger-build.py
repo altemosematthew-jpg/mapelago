@@ -13,6 +13,15 @@ head = re.sub(r"<title>[^<]*</title>", "<title>" + T + "</title>", head)
 head = re.sub(r'(og:title" content=")[^"]*', r"\g<1>" + T, head)
 head = re.sub(r'(name="description" content=")[^"]*', r"\g<1>" + DESC, head)
 head = re.sub(r'(og:description" content=")[^"]*', r"\g<1>" + DESC, head)
+# From No. 24 (0.15.78, item W1) Bigger? is a Daily Voyage stop only: today's game, or a link to No. 24 or later, goes to
+# the Daily Voyage; earlier numbers and past days (#day-N) still open here
+head = head.replace("<head>\n", """<head>
+<script>/* Bigger? is a Daily Voyage stop. From No. 24 (0.15.78, item W1) its days count toward the Daily Voyage streak.
+   Today's game, or a link to No. 24 or later, goes there; links to earlier numbers and past days (#day-N) still open here. */
+(function () { var d = new Date(), now = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 10, 14)) / 864e5) + 1,
+  m = /^#(?:day-|past-|c-|b-[a-z]+-)(\\d+)/.exec(location.hash), n = m ? +m[1] : now;
+  if (n >= 24 && !/^#day-/.test(location.hash) && !window.__mxStay /* the tests' hook to stay */) location.replace("daily.html"); })();</script>
+""", 1)
 head = re.sub(r'"name":"Fathoms"', '"name":"Bigger?"', head)
 head = re.sub(r'("description":")[^"]*(")', lambda m: m.group(1) + DESC + m.group(2), head, count=1)
 CSS = r"""
