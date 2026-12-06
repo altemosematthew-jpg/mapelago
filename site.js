@@ -100,14 +100,14 @@
     { id: "city", name: "Mystery", key: "dailycity:v2", url: "city.html", icon: "\u{1F3D9}\uFE0F", about: "Slide tiles for clues, then pin today's city, or switch to today's country." },
     { id: "country", parent: "city", name: "Mystery (Country)", key: "dailycity:country:v1", url: "country.html", icon: "\u{1F30D}", about: "Mystery's Country mode: the same, with a country to find." },
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
-    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.78 it is a Daily Voyage stop only
+    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.79 it is a Daily Voyage stop only
     // (item W1): its page hands over to the Daily Voyage, and its days (and Bigger country?'s) count for the Daily Voyage
     // streak. A "stop" counts for its parent's streak but never marks the parent done today.
     { id: "bigger", parent: "daily", stop: true, name: "Bigger?", key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
     { id: "bigcountry", parent: "daily", stop: true, name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
     // Voyage retired on No. 14: its best question is a Daily Voyage stop, and its days count toward the Daily Voyage streak
     { id: "voyage", parent: "daily", stop: true, name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
-    // Atlas is Fathoms. Stamps retired in 0.15.78 (item W1): its page hands over to Fathoms, and its days count toward
+    // Atlas is Fathoms. Stamps retired in 0.15.79 (item W1): its page hands over to Fathoms, and its days count toward
     // Atlas's streak and stats.
     { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Seven prompts, many right answers: name the one nobody else would." },
     { id: "stamps", parent: "fathoms", stop: true, name: "Stamps", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
@@ -142,7 +142,15 @@
   function plural(n, a, b) { return n + " " + (n === 1 ? a : b); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // a game that became part of another (it has a parent) is not listed on its own: its days count for the parent
-  function results(g) { var save = read(g.key); return (save && save.results) || {}; }
+  // a save is parsed again only when its text has changed: the result watchers ask for every game's results many times a
+  // second while a game is busy (Ballast's frame rate, scorecard 5), and the saves (Ballast's above all) are large
+  var RCACHE = {};
+  function results(g) {
+    var raw = null; try { raw = localStorage.getItem(g.key); } catch (e) {}
+    var c = RCACHE[g.key]; if (c && c.raw === raw) return c.res;
+    var save = null; try { save = JSON.parse(raw); } catch (e) {}
+    var res = (save && save.results) || {}; RCACHE[g.key] = { raw: raw, res: res }; return res;
+  }
   function info() {
     var now = today();
     return GAMES.filter(function (g) { return !g.parent; }).map(function (g) {
@@ -234,7 +242,8 @@
     // a game was just finished: the list of today's games is drawn again, so no card still says "You're here" or "last game left"
     var sec0 = document.querySelector(".mx-today"), app0 = document.querySelector(".app");
     if (sec0 && app0 && sec0.getAttribute("data-sig") !== info().map(function (x) { return x.doneToday ? 1 : 0; }).join("")) { sec0.parentNode.removeChild(sec0); today_games(app0); }
-    var top = document.querySelector(".mx-site"); if (top) { var tx = siteText(siteStreak()); if (top.textContent !== tx) top.textContent = tx; }
+    var top = document.querySelector(".mx-site"); if (top) { var tmp = document.createElement("p"); siteLineInto(tmp); if (top.textContent !== tmp.textContent) siteLineInto(top); }
+    markPlayed();
     var done = document.getElementById("done"), end = document.getElementById("endModal"), box = null, after = null;
     if (done && !done.hidden) { box = done.querySelector(".panel") || done; after = box.querySelector(".row2"); }
     else if (end && !end.hidden) { box = document.getElementById("endBody"); after = box && box.querySelector(".also"); }
@@ -242,6 +251,14 @@
     var bt = bestText(here(), document.getElementById("shareText") || document.querySelector("#endBody .share")), p = box.querySelector(".mx-daily"), t = dailyText() + (bt ? " " + bt : ""), tw = weekLevel(today() + 1); t += " Tomorrow: " + ({ Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" })[tw.day] + ", " + tw.word + ".";
     if (!p) { p = document.createElement("p"); p.className = "mx-daily"; if (after && after.parentNode === box) box.insertBefore(p, after.nextSibling); else box.appendChild(p); }
     if (p.textContent !== t) p.textContent = t;
+    // one stats panel for every game, under the streak line, in the same words (scorecard 5); each game's own streak
+    // line is hidden (CSS below), so a result screen has one streak line
+    var me = here(), s = me && info().filter(function (x) { return x.game.id === topId(me); })[0];
+    if (s) {
+      var sp = box.querySelector(".mx-stats"); if (!sp) { sp = document.createElement("p"); sp.className = "mx-stats"; sp.setAttribute("aria-label", "Your stats: " + s.game.name); p.parentNode.insertBefore(sp, p.nextSibling); }
+      var html = [[s.played, "Played"], [s.cur, "Streak"], [s.best, "Best streak"], [s.freezes, s.freezes === 1 ? "Freeze" : "Freezes"]].map(function (c) { return "<span><b>" + c[0] + "</b>" + c[1] + "</span>"; }).join("");
+      if (sp.innerHTML !== html) sp.innerHTML = html;
+    }
   }
   window.MXS = { streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
 
@@ -270,6 +287,9 @@
     + '.mx-passport{margin:18px 0 0}.mx-passport h3{margin:0 0 4px;font-size:17px}.mx-passport p{margin:0 0 8px;font-size:14px}.mx-passport ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mx-passport li{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:1.5px dashed var(--line,#000);border-radius:8px;font-size:12px}.mx-passport b{font-size:11px;letter-spacing:-1px;color:var(--accent-ink,#b4237d);word-break:break-all;text-align:center;line-height:1.1}'
     + '.mx-vs{margin:0 0 10px;padding:10px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000)}.mx-vs-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.mx-vs-cols span{display:block;font-size:13px;font-weight:600}.mx-vs-cols b{font-size:34px;font-weight:800;font-style:var(--num-style,normal)}.mx-vs p{margin:6px 0 0;font-weight:700;text-align:center}.mx-vs .mx-link{display:block;margin:0 auto}'
     + '.mx-ver{margin:14px 0 0;font-size:12px;color:var(--ink-2,#3d4a52)}'
+    + '.mx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0;padding:0;text-align:center}.mx-stats span{display:grid;gap:2px;padding:6px 2px;border:1.5px solid var(--rule,#c9e1ec);border-radius:8px;font-size:12px;font-weight:600;color:var(--ink-2,#3d4a52)}.mx-stats b{font-size:20px;line-height:1;color:var(--ink,#000)}'
+    + '#done #streakNote,#done #streak,#endBody #streakNote,#done .streak-note{display:none!important}'
+    + '.mx-modes{display:flex;flex-wrap:wrap;gap:0 4px}.mx-tick{color:var(--accent-ink,#b4237d);font-weight:800}'
     + '.mx-past{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.mx-past li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1.5px solid var(--rule,#c9e1ec);border-radius:8px}.mx-past a{font-weight:800;color:inherit}';
 
   // Addresses come with or without ".html" (mapelago.com/bigger and the previews' /bigger work too), and the home
@@ -423,11 +443,11 @@
         var ends = /^(.*) to (.*?) ·/.exec(lines[2] || "") || [];
         blob(pts[0][0], pts[0][1], 40, "#C9A257"); blob(pts[pts.length - 1][0], pts[pts.length - 1][1], 40, "#C9A257");
         if (ends[1]) label(ends[1], pts[0][0] - 30, pts[0][1] - 60, 34, "left"); if (ends[2]) label(ends[2], pts[pts.length - 1][0] + 30, pts[pts.length - 1][1] - 60, 34, "right");
-        var mids = window.MX_SHARE_NAMES || [];
+        // the route as dots only: no country names on the image (scorecard 5: the names gave the route away)
         // a guess on a shortest route sits on the path in sand; one off it steps off the path, orange (1 or 2 borders
         // off) or sea green (3 or more), so the route and the detours read apart at a glance
         var OFF = { "\u{1F9ED}": "#C9773A", "\u{1F30A}": "#7E9C93", "\u274C": "#3a3530" };
-        marks.forEach(function (m, i) { var p = pts[i + 1]; if (OFF[m]) { p = [p[0], p[1] + 40]; x.setLineDash([6, 6]); x.lineWidth = 3; x.strokeStyle = "#14110d"; x.beginPath(); x.moveTo(pts[i + 1][0], pts[i + 1][1]); x.lineTo(p[0], p[1]); x.stroke(); x.setLineDash([]); } blob(p[0], p[1], 26, OFF[m] || col(m)); if (mids[i]) label(mids[i].length > 14 ? mids[i].slice(0, 13) + "." : mids[i], p[0], p[1] + (i === marks.length - 1 && i ? -40 : 62), 24); });
+        marks.forEach(function (m, i) { var p = pts[i + 1]; if (OFF[m]) { p = [p[0], p[1] + 40]; x.setLineDash([6, 6]); x.lineWidth = 3; x.strokeStyle = "#14110d"; x.beginPath(); x.moveTo(pts[i + 1][0], pts[i + 1][1]); x.lineTo(p[0], p[1]); x.stroke(); x.setLineDash([]); } blob(p[0], p[1], 26, OFF[m] || col(m)); });
       } else {
         // each stop: its name (from the share line, from No. 16) and how it went: a tick for full marks, a half for some, a cross for none
         var named = / \u00b7 /.test(lines[2] || "") ? lines[2].split(" \u00b7 ").map(function (w) { return w.replace(/[^A-Za-z ]/g, "").trim(); }) : null, names = named || ["PIN", "BIGGER", "CROSSING", "STOP 4"], how = { "\u2693": "\u2713", "\u{1F9ED}": "\u00bd", "\u{1F30A}": "\u2717" };
@@ -665,10 +685,30 @@
   function modeLine(g) {
     var m = MODES[g.id]; if (!m) return "";
     var t = today(), c = !!results(g)[t], k = !!results(GAMES.filter(function (x) { return x.id === m[1]; })[0])[t];
-    return '<span class="mx-modes">' + m[0] + " " + (c ? "\u2713" : "\u25CB") + " \u00b7 " + m[2] + " " + (k ? "\u2713" : "\u25CB") + "</span>";
+    return '<span class="mx-modes"><span>' + m[0] + " " + (c ? "\u2713" : "\u25CB") + '</span><span class="sep"> \u00b7 </span><span>' + m[2] + " " + (k ? "\u2713" : "\u25CB") + "</span></span>"; // wraps as two lines in a narrow card (scorecard 5: it was clipped)
+  }
+  // the one shared streak line, with how many of today's games are played and a medal for all of them
+  function siteLineInto(sp) {
+    sp.textContent = siteText(siteStreak());
+    var five = info().filter(function (x) { return !x.game.quiet; }), got = five.filter(function (x) { return x.doneToday; }).length;
+    if (got === five.length) { var bd = document.createElement("span"); bd.className = "mx-four"; bd.textContent = "\u{1F3C5} All " + five.length + " played today"; sp.appendChild(document.createTextNode(" ")); sp.appendChild(bd); }
+    else if (got) sp.appendChild(document.createTextNode(" " + got + " of today's " + five.length + " played."));
+  }
+  // every list of games marks the ones played today: the menus, the home page's list and the All games page (scorecard 5)
+  function markPlayed() {
+    var done = {}; info().forEach(function (s) { if (s.doneToday) done[pageKey(s.game.url)] = s.game; });
+    Array.prototype.forEach.call(document.querySelectorAll("nav a[href], .feat a[href], section > h2 > a[href]"), function (a) {
+      var f = (a.getAttribute("href") || "").split("#")[0].split("/").pop(), g = f && done[pageKey(f)];
+      if (!g || a.classList.contains("mx-played") || a.closest(".feat")) return; // the home list marks its own
+      a.classList.add("mx-played"); var t = document.createElement("span"); t.className = "mx-tick"; t.textContent = " \u2713"; t.setAttribute("aria-label", ", played today"); a.appendChild(t);
+    });
   }
   function today_games(app) {
-    var me = here(), all = info().filter(function (s) { return !s.game.quiet || (me && topId(me) === s.game.id); });
+    var me = here();
+    // the home page: its featured list is Today's games (one list, scorecard 5); the shared streak line goes under it
+    var feat = document.querySelector("nav.feat");
+    if (feat && !me) { var hs = document.querySelector(".mx-site") || document.createElement("p"); hs.className = "mx-next mx-site"; siteLineInto(hs); if (!hs.parentNode) feat.parentNode.insertBefore(hs, feat.nextSibling); return; }
+    var all = info().filter(function (s) { return !s.game.quiet || (me && topId(me) === s.game.id); });
     var sec = document.createElement("section");
     sec.className = "mx-today"; sec.setAttribute("aria-labelledby", "mxTodayH");
     var next = nextUp(all, me), meLeft = me && all.some(function (s) { return s.game.id === topId(me) && !s.doneToday; });
@@ -679,12 +719,7 @@
       return '<li class="mx-card' + (s.doneToday ? " done" : "") + (isMe ? " here" : "") + '"><a href="' + g.url + '"' + (isMe ? ' aria-current="page"' : "") + '><span class="ic" aria-hidden="true">' + g.icon + "</span><b>" + esc(g.name) + '</b><span class="ab">' + esc((window.MXCOPY && MXCOPY.cards && MXCOPY.cards[g.id]) || g.about) + '</span>' + modeLine(g) + '<span class="st">' + st + "</span></a></li>";
     }).join("") + "</ul>" + (next ? '<p class="mx-next">Next up: <a href="' + next.game.url + '">' + esc(next.game.name) + "</a></p>" : '<p class="mx-next">' + (meLeft ? "This is the last game left today." : "Every game done today. See you tomorrow.") + '</p>');
     // the shared streak, under the heading
-    var sst = siteStreak(), sp = document.createElement("p"); sp.className = "mx-next mx-site";
-    sp.textContent = siteText(sst);
-    // a badge for playing all five of today's games (0.15.78: the Daily Voyage, Crossings, Mystery, Ballast and Atlas)
-    var five = info().filter(function (x) { return !x.game.quiet; }), got = five.filter(function (x) { return x.doneToday; }).length;
-    if (got === five.length) { var bd = document.createElement("span"); bd.className = "mx-four"; bd.textContent = "\u{1F3C5} All " + five.length + " played today"; sp.appendChild(document.createTextNode(" ")); sp.appendChild(bd); }
-    else if (got) sp.appendChild(document.createTextNode(" " + got + " of today's " + five.length + " played."));
+    var sp = document.createElement("p"); sp.className = "mx-next mx-site"; siteLineInto(sp);
     sec.insertBefore(sp, sec.querySelector(".mx-cards"));
     var tt = todayText();
     if (tt.n >= 2) {
@@ -735,7 +770,7 @@
   // Only the Daily Ballast counts for streaks and "Today's games"; the voyages (levels) keep their stars in the same save.
   GAMES.push({ id: "ballast", name: "Ballast", key: "dailycity:ballast:v1", url: "ballast.html", icon: "\u{1F6A2}", about: "Load a ship with real countries. Name them for bonus points." });
   UNIT.ballast = function (n) { return Number(n).toLocaleString("en-US") + " points"; };
-  // the lineup from 0.15.78 (item W1): the Daily Voyage, Crossings, Mystery, Ballast, Atlas; stops and modes after them
+  // the lineup from 0.15.79 (item W1): the Daily Voyage, Crossings, Mystery, Ballast, Atlas; stops and modes after them
   (function () { var ORDER = ["daily", "crossings", "city", "ballast", "fathoms"], at = function (g) { var i = ORDER.indexOf(g.id); return i < 0 ? 99 : i; }, idx = GAMES.slice();
     GAMES.sort(function (a, b) { return at(a) - at(b) || idx.indexOf(a) - idx.indexOf(b); }); })();
   // ---------- Ballast: end ----------
@@ -1052,7 +1087,7 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
-  // Mystery, first open (0.15.78): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // Mystery, first open (0.15.79): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
   // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
   function mysteryGhost() {
     var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
@@ -1149,7 +1184,7 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        // 0.15.78 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // 0.15.79 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
         // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
         // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
         var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;
@@ -1259,6 +1294,7 @@
     mysteryGhost();
     addImageButton();
     watchDone();
+    markPlayed();
     var nav = document.querySelector('nav[aria-label="Daily games"]');
     var me = here();
     if (nav && me) Array.prototype.forEach.call(nav.querySelectorAll("a"), function (a) { if (a.getAttribute("href") === me.url || (me.url === "./" && /^(\.\/|index\.html|\.)$/.test(a.getAttribute("href")))) a.setAttribute("aria-current", "page"); });

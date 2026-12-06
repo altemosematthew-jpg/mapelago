@@ -27,6 +27,10 @@
   // Sunday in the middle). Pin: better-known cities early in the week, less-known places later, scored more strictly.
   // Bigger: closer pairs. Crossing: less-known countries. Mark: nearer wrong cities. Logbook: closer dates.
   var TUNE = N >= 16, H = Math.max(0, Math.min(1, (1.3 - W.f) / 0.5));
+  // From No. 29 (scorecard 5: Saturday No. 22 scored 84-100%) Saturday is really the hardest: one try at every
+  // multiple-choice stop (no second try for 12), the pin is scored more strictly (650 km, was 900), the Bigger pair is
+  // closer (6% to 18% apart), the mark's wrong cities are nearer, and the Logbook dates are 5 to 15 years apart.
+  var SAT = N >= 29 && N < 1e5 && W.day === "Sat";
   // 1. a place: well known on Monday, less so later in the week
   var places = D.P.filter(function (p) { return W.f >= 1.1 ? p[4] === "city" : true; }), place;
   if (TUNE) { var pc = D.P.filter(function (p) { return p[4] === "city"; }), p0 = Math.floor(H * 0.6 * pc.length); places = pc.slice(p0, p0 + Math.ceil(0.4 * pc.length)); if (H >= 0.5) places = places.concat(D.P.filter(function (p) { return p[4] !== "city"; })); }
@@ -35,6 +39,7 @@
   // 2. a pair of countries: further apart on Monday, closer on Saturday
   var lo = 1 + 0.4 * W.f, hi = lo + 0.6, pair = null;
   if (TUNE) { lo = 1.06 + 0.5 * (1 - H); hi = lo + 0.25 + 0.3 * (1 - H); }
+  if (SAT) hi = lo + 0.12;
   for (var t = 0; t < 4000 && !pair; t++) { var a = pick(famous), b = pick(famous), q = Math.max(a.area, b.area) / Math.min(a.area, b.area); if (a !== b && q >= lo && q <= hi) pair = [a, b]; }
   if (N >= 17 && N % 2 && window.BQ_DATA) {
     // from No. 17 the Bigger stop follows Bigger?: on odd numbers a pair of cities, by the UN's urban-area figures
@@ -62,8 +67,8 @@
   var ROT = N >= 17 ? ["deep", "first", "mark"][N % 3] : N % 2 ? "deep" : "first";
   if (ROT === "mark") {
     var cities = D.P.filter(function (p) { return p[4] === "city"; }), at = pick(cities), near = [];
-    var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (TUNE ? 1500 - 900 * H : 1500) && d < (TUNE ? 7000 - 4000 * H : 7000) && p[1] !== at[1]; });
-    while (near.length < 3 && far.length) { var c3 = far.splice(Math.floor(r() * far.length), 1)[0]; if (near.every(function (x) { return km([x[2], x[3]], [c3[2], c3[3]]) > (TUNE ? 800 - 500 * H : 800); })) near.push(c3); }
+    var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (SAT ? 300 : TUNE ? 1500 - 900 * H : 1500) && d < (SAT ? 1500 : TUNE ? 7000 - 4000 * H : 7000) && p[1] !== at[1]; });
+    while (near.length < 3 && far.length) { var c3 = far.splice(Math.floor(r() * far.length), 1)[0]; if (near.every(function (x) { return km([x[2], x[3]], [c3[2], c3[3]]) > (SAT ? 150 : TUNE ? 800 - 500 * H : 800); })) near.push(c3); }
     var mopts = [at].concat(near); for (var mi = 3; mi > 0; mi--) { var mj = Math.floor(r() * (mi + 1)), mt = mopts[mi]; mopts[mi] = mopts[mj]; mopts[mj] = mt; }
     LEGS.push({ kind: "mark", name: "Voyage", ask: "Which city is at the mark?", at: at, opts: mopts });
   } else if (ROT === "deep") {
@@ -73,7 +78,7 @@
     LEGS.push({ kind: "deep", name: "Fathoms", ask: fam[0], answers: ans });
   } else {
     var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(Boolean), e1, e2;
-    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
+    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? gap >= 5 && gap <= 15 : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
     LEGS.push({ kind: "first", name: "Logbook", ask: "Which came first?", ev: r() < 0.5 ? [e1, e2] : [e2, e1] });
   }
 
@@ -144,7 +149,7 @@
       $("#zin").onclick = function () { zoom(0.5); }; $("#zout").onclick = function () { zoom(2); };
       if (window.__WORLD) go(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = go; document.head.appendChild(sc); go(); }
       cv.onclick = function (e) { if (busy) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
-      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
+      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
         var dir = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing(pin, ans) / 45) % 8], co = byName[L.place[1]];
         finishLeg(p, Math.round(d).toLocaleString("en-US") + " km off" + (d > 50 ? ": " + L.place[0] + " is to the " + dir + " of your pin." : ". Spot on.") + " It's in " + the(L.place[1] || L.place[0]) + (co ? ", " + co.cont : "") + ".");
         $("#say").insertAdjacentHTML("beforeend", ' <a href="https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(L.place[0] + (L.place[1] ? ", " + L.place[1] : "")) + '" target="_blank" rel="noopener">Read about ' + L.place[0] + "</a>"); };
@@ -157,7 +162,7 @@
       box.innerHTML = L.cross.opts.map(function (cc) { return '<button class="opt" data-cc="' + cc + '">' + byCC[cc].name + "</button>"; }).join("");
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy || bt.disabled) return; var ok = L.cross.links.indexOf(bt.dataset.cc) >= 0; bt.disabled = true;
         if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? 12 : 25, "Right: " + the(byCC[bt.dataset.cc].name) + " borders both.", [L.cross.a.name, byCC[bt.dataset.cc].name, L.cross.b.name]); box.onclick = null; }
-        else if (!G.tries) { bt.classList.add("wrong"); G.tries = 1; say(the(byCC[bt.dataset.cc].name) + " doesn't border both. One more try."); }
+        else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; say(the(byCC[bt.dataset.cc].name) + " doesn't border both. One more try."); }
         else { bt.classList.add("wrong"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (L.cross.links.indexOf(o.dataset.cc) >= 0) o.classList.add("right"); }); finishLeg(0, "It was " + the(byCC[L.cross.links[0]].name) + ".", [L.cross.a.name, byCC[L.cross.links[0]].name, L.cross.b.name]); box.onclick = null; } };
     } else if (L.kind === "mark") {
       box.innerHTML = '<canvas id="pinmap" role="img" aria-label="A world map with one city marked"></canvas>' + L.opts.map(function (p, i) { return '<button class="opt" data-i="' + i + '">' + p[0] + ", " + p[1] + "</button>"; }).join("");
@@ -165,7 +170,7 @@
       if (window.__WORLD) mgo(); else { var ms = document.createElement("script"); ms.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); ms.onload = mgo; document.head.appendChild(ms); mgo(); }
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy || bt.disabled) return; var p = L.opts[+bt.dataset.i], ok = p === L.at; bt.disabled = true;
         if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? 12 : 25, "Right: that's " + L.at[0] + "."); box.onclick = null; }
-        else if (!G.tries) { bt.classList.add("wrong"); G.tries = 1; say("Not " + p[0] + ". One more try."); }
+        else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; say("Not " + p[0] + ". One more try."); }
         else { bt.classList.add("wrong"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (L.opts[+o.dataset.i] === L.at) o.classList.add("right"); }); finishLeg(0, "It was " + L.at[0] + ", " + L.at[1] + "."); box.onclick = null; } };
     } else if (L.kind === "deep") {
       box.innerHTML = '<input id="din" list="dlist" autocomplete="off" placeholder="Type a country"><datalist id="dlist">' + D.C.map(function (c) { return "<option value=\"" + c[1] + "\">"; }).join("") + '</datalist><button class="act" id="dgo">Answer</button>';
@@ -202,6 +207,7 @@
   function ping(what) { if (location.hostname !== "mapelago.com" && location.hostname !== "www.mapelago.com") return; var f = document.createElement("iframe"); f.hidden = true; f.src = "daily-" + what + ".html"; document.body.appendChild(f); }
   if (!save.results[N] && !G.pts.length) { var started = false; document.addEventListener("click", function () { if (!started) { started = true; ping("start"); } }, { once: true, capture: true }); }
   $("#num").textContent = "No. " + N + (W.word ? " · " + W.day + " · " + W.word : "");
+  if (SAT) { var ld = document.querySelector(".lede"); if (ld) ld.textContent = "Saturday's voyage is the hardest: one try at each choice, a stricter pin."; }
   show();
   if (LOCAL) window.__dv = { N: N, LEGS: LEGS, G: function () { return G; }, total: total, save: function () { return save; } };
 })();

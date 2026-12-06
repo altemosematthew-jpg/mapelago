@@ -84,11 +84,11 @@
    "title": "Fathoms: a daily name-a-country game | Mapelago",
    "description": "Seven prompts a day, each with many right answers. The less obvious your country, the deeper it scores. A free daily geography naming game from Mapelago.",
    "heading": "Name a country. Skip the obvious.",
-   "explainer": "Fathoms is Mapelago's daily naming game. You get seven prompts, such as a country that borders Germany or a capital city in Africa. Each prompt has many right answers, and you give one. Every right answer scores between 250 and 1,000 fathoms, by its place in that prompt's own list of right answers: the deepest answer scores 1,000, the shallowest 250, and the rest in between. The list runs from the country with the biggest largest city to the one with the smallest; from No. 16 the ten smallest countries by area sit halfway down. A wrong answer or a pass scores nothing. Seven prompts make up to 7,000 a day. After each prompt you see every right answer, deepest first. Everyone gets the same seven prompts, and new ones arrive at midnight, your time.",
+   "explainer": "Fathoms is Mapelago's daily naming game. You get seven prompts, such as a country that borders Germany or a capital city in Africa. Each prompt has many right answers, and you give one. Every right answer scores between 250 and 1,000 fathoms, by its place in that prompt's own list of right answers: the deepest answer scores 1,000, the shallowest 250 (0 on Saturdays, from No. 29), and the rest in between. The list runs from the country with the biggest largest city to the one with the smallest; from No. 16 the ten smallest countries by area sit halfway down. A wrong answer or a pass scores nothing. Seven prompts make up to 7,000 a day. After each prompt you see every right answer, deepest first. Everyone gets the same seven prompts, and new ones arrive at midnight, your time.",
    "howto": [
     "Read the prompt, such as a country that borders Germany.",
     "Type one country that fits. Skip the first one that comes to mind if you can.",
-    "Score 250 to 1,000 fathoms for a right answer, by its place in the list of right answers: the smaller the country's largest city, the deeper (from No. 16 the ten smallest countries sit halfway). A wrong answer or a pass scores 0.",
+    "Score 250 to 1,000 fathoms for a right answer (0 to 1,000 on Saturdays, from No. 29), by its place in the list of right answers: the smaller the country's largest city, the deeper (from No. 16 the ten smallest countries sit halfway). A wrong answer or a pass scores 0.",
     "A wrong answer scores nothing. Pass if you're stuck.",
     "Play all seven prompts, for up to 7,000 fathoms."
    ],
@@ -116,13 +116,13 @@
    "title": "Crossings: a daily border-route geography game | Mapelago",
    "description": "Walk from one country to another overland, naming the countries in between. Shortest route is par. A free daily geography game from Mapelago.",
    "heading": "Cross the map, one border at a time.",
-   "explainer": "Crossings is Mapelago's daily route game. You get two countries joined by land, such as France and Poland, and you name the countries in between until your chain links them border to border. Par is the shortest route. Each country you name is coloured by how far it is from a shortest route, so the map warms up as you close in. Every guess beyond par costs 100 points (250 on No. 16 only), and a hint, which reveals a country on a shortest route, costs 150. Four guesses beyond par and the border stays shut. Monday is a short hop between well-known countries; through the week the routes get longer and pass through less familiar ones, and Saturday is the hardest. Only land borders count, so island countries can't be on a route. Borders that exist only through an exclave or overseas territory, such as Kaliningrad or French Guiana, aren't used in daily crossings. Monday's crossing is short and Sunday's is a long haul. Everyone gets the same crossing, and a new one arrives at midnight, your time.",
+   "explainer": "Crossings is Mapelago's daily route game. You get two countries joined by land, such as France and Poland, and you name the countries in between until your chain links them border to border. Par is the shortest route. Each country you name is coloured by how far it is from a shortest route, so the map warms up as you close in. Every guess beyond par costs 100 points, and a hint, which reveals a country on a shortest route, costs 150. Four guesses beyond par and the border stays shut. Monday is a short hop between well-known countries; through the week the routes get longer and pass through less familiar ones, and Saturday is the hardest: from No. 29 it takes only the longest or least-known routes. Only land borders count, so island countries can't be on a route. Borders that exist only through an exclave or overseas territory, such as Kaliningrad or French Guiana, aren't used in daily crossings. Everyone gets the same crossing, and a new one arrives at midnight, your time.",
    "howto": [
     "Read today's two countries and par, the fewest borders between them.",
     "Type a country you'd pass through on the way.",
     "Its colour shows how far it is from a shortest route. The darkest colour is on one.",
     "Keep naming countries until your chain joins the two, border to border.",
-    "Score 1,000 at par. Each extra guess costs 100 and each hint 150."
+    "Score 1,000 at par. Each guess beyond par costs 100 and each hint 150. Four guesses beyond par and the border stays shut."
    ],
    "invite": "Can you cross it in par?",
    "image": "One border at a time."

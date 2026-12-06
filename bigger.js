@@ -76,7 +76,7 @@
   function times(a, b) { var q = Math.max(a, b) / Math.min(a, b); return q >= 1.995 ? q.toFixed(1).replace(/\.0$/, "") + " times" : Math.round((q - 1) * 100) + "%"; }
   // Macau (scorecard 4): the UN urban centre matched to it is the wrong one, so its figure is withdrawn. It was dealt only
   // on No. 14, whose answer stands; from No. 17 it is never dealt.
-  // the reveal counts both figures up together (0.15.78), so the gap is felt; instant with reduced motion
+  // the reveal counts both figures up together (0.15.79), so the gap is felt; instant with reduced motion
   function countUp(el, x) {
     if (!el) return;
     var red = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
