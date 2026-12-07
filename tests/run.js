@@ -1531,6 +1531,19 @@ async function page(b, url, opts = {}) {
       check(/Your run waits at level 3: cargo from /.test(note), "ballast: the menu's cargo line names the level the run waits at, not where the day began", note);
       await d.ctx.close();
     }
+    // ---- W8: Logbook and Bigger? as stops: closer pairs and dates from No. 27, a larger reveal map, accents, no stray "Your pick"
+    {
+      const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+      const dd = fs.readFileSync(path.join(root, "daily-data.js"), "utf8"), bg = fs.readFileSync(path.join(root, "bigger.html"), "utf8");
+      check(/Dunaújváros/.test(dd) && /Sztálinváros/.test(dd) && /Eisenhüttenstadt/.test(dd) && !/Dunaujvaros|Eisenhuttenstadt/.test(dd) && !/Your pick/.test(bg), "logbook stop: Hungarian and German names keep their accents; Bigger? has no stray 'Your pick' label");
+      const q = []; for (const d of [28, 34, 35]) { const t = await page(b, U + "daily.html?w=" + d + "#day-" + d, { wait: 300 }); q.push(await t.p.evaluate(() => { const p = __dv.LEGS[1].pair; return Math.max(p[0].area, p[1].area) / Math.min(p[0].area, p[1].area); })); await t.ctx.close(); }
+      check(q.every((x) => x < 1.5), "bigger stop: from No. 27 a hard day's pair is under 1.5 times apart", JSON.stringify(q));
+      const t = await page(b, U + "daily.html#day-28", { storage: { "dailycity:dailyvoyage:v1": JSON.stringify({ results: {}, game: { n: 28, at: 1, pts: [10], tries: 0 } }) }, ctx: { viewport: { width: 375, height: 667 } }, wait: 800 });
+      await t.p.click("#leg .opt"); await t.p.waitForTimeout(500);
+      const r = await t.p.evaluate(() => { const m = document.querySelector("#play canvas.mx-mini"); return [m ? m.getBoundingClientRect().height : 0, document.querySelector("#next").getBoundingClientRect().bottom]; });
+      check(r[0] >= 140 && r[1] <= 667, "bigger stop: the reveal map is larger and Sail on still fits a 375 x 667 phone", JSON.stringify(r));
+      await t.ctx.close();
+    }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });

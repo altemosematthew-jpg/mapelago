@@ -113,3 +113,10 @@ Then report SCORECARD READY.
   a half-typed name keeps its question open when the next country lands (it used to lapse); "Leave this load?" is an
   in-page dialog that holds the ship still (was window.confirm); the menu's cargo line names the level a run waits at.
   "One fail system": left as is (lives in the Daily, stars in Voyages); needs Matthew's view of what to merge.
+- W8 = 0.15.85 (Logbook and Bigger? as stops): from No. 27 the Bigger stop's pair is closer through the week and the
+  Logbook stop's dates nearer (Saturday's rules unchanged); the stop's reveal map is 150 px tall (was 72); accents on
+  Dunaújváros, Sztálinváros, Eisenhüttenstadt (stop and the Logbook archive); Bigger?'s stray "Your pick" label gone.
+  Not done, archive-only pages or needing sourced data: the Logbook slider start (history.html is a stop now, no
+  slider), Tarnovo on the map, Bahrain and Micronesia outlines (need a better outline source than world.js).
+- Leftovers still open: Mystery Quick as the default for new players (many tests assume Tiles first); Ballast tower
+  share card. Kosovo for Fathoms needs sourced capital, languages, area and largest city.

@@ -259,7 +259,7 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 :is(html[data-look="chart"],html:not([data-look])) #toast.mx-seal.show{background:#A8442E!important;color:#F6EEDC!important;border:3px double #F6EEDC;box-shadow:0 0 0 2px #14110d,4px 4px 0 #000;font-family:var(--title);letter-spacing:.04em;font-weight:400;animation:mxSeal .5s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes mxSeal{0%{transform:translate(0,0) scale(1.8) rotate(-10deg);opacity:0}60%{transform:translate(0,0) scale(.95) rotate(-1deg);opacity:1}100%{transform:translate(0,0) scale(1) rotate(-2deg)}}
 @media (prefers-reduced-motion: reduce){:is(html[data-look="chart"],html:not([data-look])) :is(.tlpin.ans,#qbody > *,.pick > .nm,.pick > .sb,#toast.mx-seal.show){animation:none}}
-/* (0.15.84) the home page's link to the other games */
+/* (0.15.85) the home page's link to the other games */
 .more-link{margin:14px 0 6px;font-family:var(--hand,inherit);font-size:16px}
 .more-link a{color:#F0B070}
 .mx-four{display:inline-block;margin-left:4px;padding:1px 8px;background:#7d9a5a;color:#14110d;border:2px solid #14110d;box-shadow:2px 2px 0 #000;font-weight:800}
