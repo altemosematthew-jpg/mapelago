@@ -1475,6 +1475,25 @@ async function page(b, url, opts = {}) {
       check(a[0] === c[0] && JSON.parse(a[0]).length === 4, "daily voyage: the same four legs on every load", a[0].slice(0, 200));
       check(a[1].done && a[1].saved && a[1].saved.score === a[1].total && a[1].total >= 0 && a[1].total <= 100 && /^Mapelago Daily Voyage No\. 23 \u{1F422} \d+ of 100\n[\u2693\u{1F9ED}\u{1F30A}]{4}\nPin [\u2693\u{1F9ED}\u{1F30A}] · Bigger [\u2693\u{1F9ED}\u{1F30A}] · Crossing [\u2693\u{1F9ED}\u{1F30A}] · (Fathoms|Logbook|Voyage) [\u2693\u{1F9ED}\u{1F30A}]\nFour stops, one voyage\. mapelago\.com\/daily\.html$/u.test(a[1].share) && !a[2].length, "daily voyage: four legs to one score out of 100, saved, and a spoiler-free share", JSON.stringify(a[1]) + a[2].join(";"));
     }
+    // ---- W5: Daily Voyage stops on a phone: full-width pin map that zooms and drags, a Logbook reason, a key to the marks
+    {
+      const t = await page(b, U + "daily.html#day-24", { storage: { "dailycity:dailyvoyage:v1": "{}" }, ctx: { viewport: { width: 375, height: 667 } }, wait: 900 });
+      const bx = await t.p.locator("#pinmap").boundingBox();
+      await t.p.click("#zin"); await t.p.click("#zin");
+      const v0 = await t.p.evaluate(() => JSON.stringify(document.querySelector("#pinmap").mxV));
+      await t.p.mouse.move(bx.x + 200, bx.y + 120); await t.p.mouse.down(); await t.p.mouse.move(bx.x + 120, bx.y + 100, { steps: 5 }); await t.p.mouse.up(); await t.p.waitForTimeout(100);
+      const v1 = await t.p.evaluate(() => JSON.stringify(document.querySelector("#pinmap").mxV)), dropped = !(await t.p.evaluate(() => document.querySelector("#lock").disabled));
+      check(Math.round(bx.width) === 375 && bx.x === 0 && bx.height >= 240 && v0 !== v1 && !dropped, "daily voyage: the pin map is full width at 375, zooms, and drags without dropping a pin", JSON.stringify([bx, v0, v1, dropped]));
+      await t.ctx.close();
+      const l = await page(b, U + "daily.html#day-25", { storage: { "dailycity:dailyvoyage:v1": JSON.stringify({ results: {}, game: { n: 25, at: 3, pts: [25, 25, 25], tries: 0 } }) }, ctx: { viewport: { width: 320, height: 568 } }, wait: 900 });
+      const k = await l.p.evaluate(() => __dv.LEGS[3].kind), w = await l.p.evaluate(() => { const e = __dv.LEGS[3].ev; return e[0][0] < e[1][0] ? 1 : 0; });
+      await l.p.click(`#leg .opt[data-i="${w}"]`); await l.p.waitForTimeout(300);
+      const r = await l.p.evaluate(() => ({ say: document.querySelector("#say").textContent, next: document.querySelector("#next").getBoundingClientRect().bottom, wide: document.documentElement.scrollWidth }));
+      check(k === "first" && /^No: .+ came first, in \d{4}, \d+ years? earlier\./.test(r.say) && r.next <= 568 && r.wide === 320, "daily voyage: a wrong Logbook answer says which came first and when, and the stop fits a 320 x 568 phone", JSON.stringify([k, r]));
+      await l.p.click("#next"); await l.p.waitForTimeout(300);
+      check(/20 to 25 points .+ 8 to 19 .+ under 8/.test(await l.p.evaluate(() => (document.querySelector("#gridKey") || {}).textContent || "")) && !l.p.errs.length, "daily voyage: the finish explains the share marks in one line", l.p.errs.join("|"));
+      await l.ctx.close();
+    }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });

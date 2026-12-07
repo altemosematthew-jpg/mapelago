@@ -96,3 +96,10 @@ Then report SCORECARD READY.
   with "_" (a Jekyll rule from GitHub Pages days): drop that rule before adding _redirects. Script + noscript redirects work now.
 - W3 (Crossings) in progress: short map names, more label spots, legend in portrait, JPEG share cap. Step 5 also: make the
   Logbook stop fit the phone screen (Matthew, 6 Dec).
+- W3 = 0.15.80 (eb09b15), W4 = 0.15.81 (59ced05, merged PR #32): Mystery clue chips (MxSlot: tile value, 📍 for a
+  miss, dash for clues shown only at the end), "Clues used, N of 6" after a find, map fits short desktop windows,
+  Great Lakes (MxLakes, Natural Earth 1:50m), city shares link to city.html; Suzuka logged in facts-to-check (no change).
+- W5 = 0.15.82: pin map full width on phones (3:2) with drag-to-pan once zoomed; Logbook stop's reason line (which came
+  first, the year, how many years earlier); key to the share marks on the finish; stop names Pin / Bigger / Crossing /
+  Fathoms, Logbook or Voyage in every page's text; Soweto and Ecatepec out of the pin pool from No. 27; Dead Reckoning's
+  total is the sum of its rounded rows. The Logbook stop already fit 320x568 and 375x667; a test now holds it.
