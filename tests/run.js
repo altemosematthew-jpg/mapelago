@@ -1494,6 +1494,22 @@ async function page(b, url, opts = {}) {
       check(/20 to 25 points .+ 8 to 19 .+ under 8/.test(await l.p.evaluate(() => (document.querySelector("#gridKey") || {}).textContent || "")) && !l.p.errs.length, "daily voyage: the finish explains the share marks in one line", l.p.errs.join("|"));
       await l.ctx.close();
     }
+    // ---- W6: Fathoms: the ten smallest countries score one fixed depth from No. 27; Pass is a full button; tiers in the share
+    {
+      const depths = async (day) => { const t = await page(b, U + "fathoms.html#day-" + day, { storage: { "dailycity:fathoms:v1": '{"results":{},"game":null}' }, wait: 600 });
+        const r = await t.p.evaluate(() => { const T = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"], o = []; __fath.S().prompts.forEach((q, i) => q.answers.forEach((cc) => { if (T.includes(cc)) o.push(__fath.depth(i, cc)); })); return o; });
+        const pass = await t.p.evaluate(() => { const r = document.querySelector("#fpass").getBoundingClientRect(); return [r.width, r.height]; });
+        await t.ctx.close(); return [r, pass]; };
+      const [d26] = await depths(24), [d27, pass] = await depths(27);
+      check(d27.length && d27.every((x) => x === 625), "fathoms: from No. 27 every one of the ten smallest countries scores 625", JSON.stringify([d26, d27]));
+      check(pass[0] > 300 && pass[1] >= 44, "fathoms: Pass is a full-size button", JSON.stringify(pass));
+      const s = await page(b, U + "fathoms.html#day-27", { storage: { "dailycity:fathoms:v1": '{"results":{},"game":null}' }, ctx: { viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false }, wait: 600 });
+      const hand = await s.p.evaluate(() => !!document.querySelector(".mx-hand"));
+      for (let i = 0; i < 7; i++) { await s.p.click("#fpass"); await s.p.waitForTimeout(150); await s.p.evaluate(() => { const n = document.querySelector("#fnext"); if (n) n.click(); }); await s.p.waitForTimeout(150); }
+      const share = await s.p.evaluate(() => document.querySelector("#shareText").textContent);
+      check(!hand && /\nHatchling \u00B7 \u{1F419} 750\+ \u{1F41F} 400\+ \u{1F30A} 1\+ \u274C 0\nmapelago\.com\/fathoms\.html/u.test(share), "fathoms: no pointing finger at desktop; the share names the rank and the tiers", JSON.stringify([hand, share]));
+      await s.ctx.close();
+    }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });

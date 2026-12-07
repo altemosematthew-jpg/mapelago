@@ -103,3 +103,8 @@ Then report SCORECARD READY.
   first, the year, how many years earlier); key to the share marks on the finish; stop names Pin / Bigger / Crossing /
   Fathoms, Logbook or Voyage in every page's text; Soweto and Ecatepec out of the pin pool from No. 27; Dead Reckoning's
   total is the sum of its rounded rows. The Logbook stop already fit 320x568 and 375x667; a test now holds it.
+- W6 = 0.15.83 (Fathoms): the ten smallest countries score a fixed 625 (500 on Saturdays) from No. 27, and the answer
+  list sorts by score; How to play and the help match; Pass is a full outline button (.act.plain); the share's last line
+  names the rank and the tiers; the first-visit pointing finger shows on touch screens only. NOT DONE: Kosovo. The pack
+  (data/countries.txt) has its borders and coast only; Fathoms also needs capital, languages, area and largest city
+  from a source, and en.wikipedia.org is blocked from this session. world.js draws Kosovo with no id (cid).

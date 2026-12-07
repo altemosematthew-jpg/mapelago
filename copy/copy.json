@@ -84,12 +84,12 @@
    "title": "Fathoms: a daily name-a-country game | Mapelago",
    "description": "Seven prompts a day, each with many right answers. The less obvious your country, the deeper it scores. A free daily geography naming game from Mapelago.",
    "heading": "Name a country. Skip the obvious.",
-   "explainer": "Fathoms is Mapelago's daily naming game. You get seven prompts, such as a country that borders Germany or a capital city in Africa. Each prompt has many right answers, and you give one. Every right answer scores between 250 and 1,000 fathoms, by its place in that prompt's own list of right answers: the deepest answer scores 1,000, the shallowest 250 (0 on Saturdays, from No. 29), and the rest in between. The list runs from the country with the biggest largest city to the one with the smallest; from No. 16 the ten smallest countries by area sit halfway down. A wrong answer or a pass scores nothing. Seven prompts make up to 7,000 a day. After each prompt you see every right answer, deepest first. Everyone gets the same seven prompts, and new ones arrive at midnight, your time.",
+   "explainer": "Fathoms is Mapelago's daily naming game. You get seven prompts, such as a country that borders Germany or a capital city in Africa. Each prompt has many right answers, and you give one. Every right answer scores between 250 and 1,000 fathoms, by its place in that prompt's own list of right answers: the deepest answer scores 1,000, the shallowest 250 (0 on Saturdays, from No. 29), and the rest in between. The list runs from the country with the biggest largest city to the one with the smallest; from No. 27 the ten smallest countries by area always score 625, halfway (500 on Saturdays). A wrong answer or a pass scores nothing. Seven prompts make up to 7,000 a day. After each prompt you see every right answer, deepest first. Everyone gets the same seven prompts, and new ones arrive at midnight, your time.",
    "howto": [
     "Read the prompt, such as a country that borders Germany.",
     "Type one country that fits. Skip the first one that comes to mind if you can.",
-    "Score 250 to 1,000 fathoms for a right answer (0 to 1,000 on Saturdays, from No. 29), by its place in the list of right answers: the smaller the country's largest city, the deeper (from No. 16 the ten smallest countries sit halfway). A wrong answer or a pass scores 0.",
-    "A wrong answer scores nothing. Pass if you're stuck.",
+    "Score 250 to 1,000 fathoms for a right answer (0 to 1,000 on Saturdays, from No. 29), by its place in the list of right answers: the smaller the country's largest city, the deeper. The ten smallest countries by area score halfway, 625 (500 on Saturdays).",
+    "A wrong answer or a pass scores 0. Pass if you're stuck.",
     "Play all seven prompts, for up to 7,000 fathoms."
    ],
    "invite": "How deep can you go? I skipped the obvious answers.",
