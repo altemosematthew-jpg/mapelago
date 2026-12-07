@@ -147,10 +147,21 @@
       for (var q = 0; q < c.length; q++) { lv.list[p] = c[q].cc; if (!setUsed[setKey(lv.list)]) break; }
       if (setUsed[setKey(lv.list)]) lv.list[p] = was;
     }
-    if (raised) { lv.lineKm = Math.max(raised, Math.round(tallest(lv) * 1.05)); return lv; }
+    if (raised) { lv.lineKm = Math.max(raised, Math.round(tallest(lv) * 1.05)); return bite(lv, day, a); }
     // the line never asks more than 60% of the cargo's total size
     var est = 0; lv.list.forEach(function (cc) { est += Math.sqrt(byCC[cc].a); });
     lv.lineKm = Math.min(target, Math.round(est * 0.6 * af));
+    return bite(lv, day, a);
+  }
+  // From No. 27 (scorecard 5: level 1 never mattered, so a hard day only bit after several minutes) the deck is a little
+  // narrower from the first level, Thursday and Friday rock from level 1, and Saturday adds a side wind from level 1 too.
+  var BITE_FROM = 27;
+  function bite(lv, day, a) {
+    if (day < BITE_FROM || day >= 1e5) return lv;
+    lv.deck = Math.max(160, lv.deck - 16);
+    var f = a ? a.f : 1;
+    if (f <= 0.8) { lv.swell = Math.max(lv.swell, 2); lv.wind = Math.max(lv.wind, 1); }
+    else if (f <= 1) lv.swell = Math.max(lv.swell, 1);
     return lv;
   }
   // the five tutorial levels, shown once: each teaches one thing on one screen
@@ -165,7 +176,9 @@
   var pendT = 0; // the next level of a run, waiting to start
   function newRun(mode, seed) { return { mode: mode, seed: seed, lvl: 1, lives: 3, cleared: 0, named: 0, lost: 0, marks: [], attempt: 0 }; }
   function runPoints(r) { return r.cleared * 100 + r.named * 10; }
-  function cargoPreview(seed) { var l = dailyLevel(seed, 1); return "Today's cargo starts in " + (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region) + "."; }
+  function cargoPreview(seed) { var rn = save.run && save.run.day === seed && save.run.lvl > 1 ? save.run : null, l = dailyLevel(seed, rn ? rn.lvl : 1), wh = (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region);
+    if (rn) return "Your run waits at level " + rn.lvl + ": cargo from " + wh + "."; // not where the day began (scorecard 5: "Americas" shown on an Africa level)
+    return "Today's cargo starts in " + (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region) + "."; }
 
   // ---------- save ----------
   var save = (function () { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === "object") return s; } catch (e) {} return {}; })();
@@ -340,7 +353,8 @@
     pieces.push(b); M.Composite.add(world, b); lastBody = b; b.mxStow = stowFor(S.i);
     b.mxShow = L.name === "earn" || L.name === "none";      // its name shows once it's named (or straight away where there's no question to spoil)
     S.kept.push(hover.s.cc);
-    if (asked && asked.answer === null && L.name !== "none") markName(false, true); // the earlier question lapses
+    // the earlier question lapses, unless a name is half typed: then it stays open and this landing waits its turn (scorecard 5)
+    if (asked && asked.answer === null && L.name !== "none" && !(L.name === "type" && $("#nin") && $("#nin").value.trim())) markName(false, true);
     dropping = hover.s; hover = null;
     state = "fall"; fallT = 0;
     $("#dropBtn").disabled = true;
@@ -399,10 +413,20 @@
     if ((time / (1000 / 60) | 0) % 6 === 0) renderHud();
   }
   var fpsNow = 60;
+  // Leaving mid-load asks first, in the page's own style (it was the browser's confirm box, scorecard 5)
+  var leaveDlg = null;
+  function askLeave(msg, go) {
+    if (!leaveDlg) { leaveDlg = document.createElement("dialog"); leaveDlg.className = "mx-help"; leaveDlg.id = "leaveDlg"; leaveDlg.setAttribute("aria-labelledby", "leaveT");
+      leaveDlg.innerHTML = '<h2 id="leaveT">Leave this load?</h2><p id="leaveMsg"></p><button type="button" class="act" id="leaveStay">Keep loading</button><button type="button" class="act plain" id="leaveGo" style="margin-top:10px">Go to the menu</button>'; document.body.appendChild(leaveDlg); }
+    if (!leaveDlg.showModal) { if (window.confirm("Leave this load? " + msg)) go(); return; }
+    $("#leaveMsg").textContent = msg; $("#leaveStay").onclick = function () { leaveDlg.close(); }; $("#leaveGo").onclick = function () { leaveDlg.close(); go(); };
+    leaveDlg.showModal(); $("#leaveStay").focus();
+  }
   function loop(now) {
     raf = requestAnimationFrame(loop);
     var dt = Math.min(64, now - last); last = now;
     if (dt > 0) fpsNow += (1000 / dt - fpsNow) * 0.05;
+    if (leaveDlg && leaveDlg.open) return; // the "leave this load?" question holds the ship still
     if (engine && !S.over) { acc += dt; while (acc >= 1000 / 60) { step(1000 / 60); acc -= 1000 / 60; if (S.over) break; } }
     draw();
   }
@@ -955,7 +979,7 @@
     $("#nextLvl").onclick = nextVoyage;
     $("#skipTut").hidden = true;
     $("#chartBtn2").onclick = home;
-    $("#chartBtn").onclick = function () { if (RUN && RUN.mode !== "tut" && L && !S.over && (S.i > 0 || RUN.lvl > 1) && !window.confirm(RUN.mode === "daily" ? "Leave this load? Your Daily run waits for you at level " + RUN.lvl + ", but this load starts again." : "Leave this run? It won't be saved.")) return; home(); };
+    $("#chartBtn").onclick = function () { if (RUN && RUN.mode !== "tut" && L && !S.over && (S.i > 0 || RUN.lvl > 1)) return askLeave(RUN.mode === "daily" ? "Your Daily run waits for you at level " + RUN.lvl + ", but this load starts again." : "This practice run won't be saved.", home); home(); };
     $("#dailyBtn").onclick = startDaily;
     var lookBtns = function () { $("#flagBtn").textContent = "Flags: " + (save.look.flags ? "on" : "off"); $("#flagBtn").setAttribute("aria-pressed", save.look.flags ? "true" : "false"); $("#stowBtn").textContent = "Stowaways: " + (save.look.stow ? "on" : "off"); $("#stowBtn").setAttribute("aria-pressed", save.look.stow ? "true" : "false"); };
     if ($("#flagBtn")) { lookBtns(); $("#flagBtn").onclick = function () { save.look.flags = !save.look.flags; store(); lookBtns(); }; $("#stowBtn").onclick = function () { save.look.stow = !save.look.stow; store(); lookBtns(); }; }

@@ -1510,6 +1510,27 @@ async function page(b, url, opts = {}) {
       check(!hand && /\nHatchling \u00B7 \u{1F419} 750\+ \u{1F41F} 400\+ \u{1F30A} 1\+ \u274C 0\nmapelago\.com\/fathoms\.html/u.test(share), "fathoms: no pointing finger at desktop; the share names the rank and the tiers", JSON.stringify([hand, share]));
       await s.ctx.close();
     }
+    // ---- W7: Ballast: level 1 bites from No. 27, a half-typed name survives the next drop, an in-page "leave?" box, the menu's cargo line follows the run
+    {
+      const BS = { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) };
+      const t = await page(b, U + "ballast.html#day-29", { storage: BS, wait: 800 });
+      const lv = await t.p.evaluate(() => [26, 27, 28, 29].map((d) => { const l = __ballast.dailyLevel(d, 1); return [l.deck, l.swell, l.wind]; }));
+      check(lv[0][0] - lv[1][0] === 16 && lv[2][1] >= 1 && lv[3][1] >= 2 && lv[3][2] >= 1, "ballast: from No. 27 level 1 has a narrower deck, swell on hard days and wind on Saturday", JSON.stringify(lv));
+      await t.p.evaluate(() => { const B = __ballast, l = B.gen(5, 6, 0); l.lineKm = 99999; B.start(l); }); await t.p.waitForTimeout(300);
+      await t.p.evaluate(() => { const B = __ballast; B.flat(); B.drop(); B.settle(); }); await t.p.waitForTimeout(200);
+      await t.p.fill("#nin", "Fr"); await t.p.evaluate(() => { const B = __ballast; B.flat(); B.drop(); B.settle(); }); await t.p.waitForTimeout(300);
+      check(await t.p.evaluate(() => document.querySelector("#nin").value === "Fr" && !!__ballast.asked()), "ballast: a half-typed name survives the next country landing");
+      let native = false; await t.ctx.close();
+      const d = await page(b, U + "ballast.html#day-29", { storage: Object.assign({}, BS, { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {}, run: { day: 29, lvl: 3, lives: 3, cleared: 2, named: 0, lost: 0, marks: [], attempt: 0 } }) }), wait: 800 });
+      d.p.on("dialog", (x) => { native = true; x.dismiss().catch(() => {}); });
+      await d.p.evaluate(() => document.querySelector("#chartBtn").click()); await d.p.waitForTimeout(200);
+      const dlg = await d.p.evaluate(() => { const g = document.querySelector("#leaveDlg"); return g ? g.open : null; });
+      await d.p.evaluate(() => { const g = document.querySelector("#leaveGo"); if (g) g.click(); }); await d.p.waitForTimeout(200);
+      const note = await d.p.evaluate(() => (document.querySelector("#dailyNote") || {}).textContent || "");
+      check(!native && dlg === true, "ballast: leaving mid-run asks in the page, not with the browser's confirm box", JSON.stringify([native, dlg]));
+      check(/Your run waits at level 3: cargo from /.test(note), "ballast: the menu's cargo line names the level the run waits at, not where the day began", note);
+      await d.ctx.close();
+    }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });

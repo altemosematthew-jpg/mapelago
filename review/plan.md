@@ -108,3 +108,8 @@ Then report SCORECARD READY.
   names the rank and the tiers; the first-visit pointing finger shows on touch screens only. NOT DONE: Kosovo. The pack
   (data/countries.txt) has its borders and coast only; Fathoms also needs capital, languages, area and largest city
   from a source, and en.wikipedia.org is blocked from this session. world.js draws Kosovo with no id (cid).
+- W7 = 0.15.84 (Ballast): from No. 27 level 1 has a deck 16 narrower, swell from level 1 on Thursday and Friday,
+  swell and wind on Saturday (bite() in buildLevel; practice untouched; a bot still clears level 1 on Nos. 24-33);
+  a half-typed name keeps its question open when the next country lands (it used to lapse); "Leave this load?" is an
+  in-page dialog that holds the ship still (was window.confirm); the menu's cargo line names the level a run waits at.
+  "One fail system": left as is (lives in the Daily, stars in Voyages); needs Matthew's view of what to merge.
