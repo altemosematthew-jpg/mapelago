@@ -1544,6 +1544,23 @@ async function page(b, url, opts = {}) {
       check(r[0] >= 140 && r[1] <= 667, "bigger stop: the reveal map is larger and Sail on still fits a 375 x 667 phone", JSON.stringify(r));
       await t.ctx.close();
     }
+    // ---- W9: Mystery starts new players in Quick mode (players with a game keep Tiles); Ballast's card keeps the tallest stack
+    {
+      const q = [];
+      for (const [u, key] of [["city.html", "dailycity:v2"], ["country.html", "dailycity:country:v1"]]) {
+        for (const played of [0, 1]) {
+          const ctx = await b.newContext(PHONE);
+          await ctx.addInitScript(([k, pl]) => { window.__mxTiles = 0; if (pl && !sessionStorage.__t) { localStorage.setItem(k, JSON.stringify({ games: { 3: { moves: "", pins: [], done: true, won: true, score: 900, r: 3 } }, results: {}, seenHelp: true })); sessionStorage.__t = 1; } }, [key, played]);
+          const p = await ctx.newPage(); await p.goto(U + u + "#day-24", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(700);
+          q.push(await p.evaluate(() => document.documentElement.classList.contains("mx-quick")));
+          await ctx.close();
+        }
+      }
+      check(q.join() === "true,false,true,false", "mystery: a new player starts in Quick mode; a player with a saved game keeps Tiles", JSON.stringify(q));
+      const t = await page(b, U + "ballast.html", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, wait: 600 });
+      check(await t.p.evaluate(() => __ballast.shotH({ d: 300, p: [[0, -10, 5, -40], [3, -25]] }) === 40 && __ballast.shotH(null) === 0), "ballast: the share picture measures a stack's height, so the card keeps the tallest one");
+      await t.ctx.close();
+    }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });

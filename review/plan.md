@@ -120,3 +120,9 @@ Then report SCORECARD READY.
   slider), Tarnovo on the map, Bahrain and Micronesia outlines (need a better outline source than world.js).
 - Leftovers still open: Mystery Quick as the default for new players (many tests assume Tiles first); Ballast tower
   share card. Kosovo for Fathoms needs sourced capital, languages, area and largest city.
+- 0.15.85 fix (0dbf5d5): the Bigger? "Your pick" label really goes (a 3px border instead); block-c.txt and
+  history-questions.md carry the same accents as history-data.js, so the trace test passes.
+- 0.15.86 (leftovers): Mystery City and Country start new players in Quick mode (no saved mode and no saved game;
+  anyone who has played keeps Tiles; tests set window.__mxTiles in tests/stay.js to keep Tiles first). Ballast's
+  share picture is now the tallest stack of the run, not the last one. Help text says new players start in Quick.
+  Still open, for Matthew: Kosovo in Fathoms (needs sourced data), Ballast "one fail system".
