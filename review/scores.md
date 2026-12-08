@@ -45,3 +45,5 @@ left at scorecard 5's until the per-game fixes land: Crossings 7.9, Mystery 7.8-
 7.5, Ballast 7.3; home about 6.5 (now one list of five, Crossings featured). Known: screen.js "Crossings after four
 guesses" fails on No. 22's long-named route on 0.15.77 too (fixed with W3); Ballast's slow-phone fps check is noisy here
 (835dbe3 measured 15 to 52 fps on repeat runs).
+- 0.15.80-0.15.82 (W3-W5): Crossings, Mystery and Daily Voyage fixes from scorecard 5 landed; scores left for the
+  next grading.

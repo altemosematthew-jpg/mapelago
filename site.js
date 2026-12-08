@@ -100,14 +100,14 @@
     { id: "city", name: "Mystery", key: "dailycity:v2", url: "city.html", icon: "\u{1F3D9}\uFE0F", about: "Slide tiles for clues, then pin today's city, or switch to today's country." },
     { id: "country", parent: "city", name: "Mystery (Country)", key: "dailycity:country:v1", url: "country.html", icon: "\u{1F30D}", about: "Mystery's Country mode: the same, with a country to find." },
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
-    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.81 it is a Daily Voyage stop only
+    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.86 it is a Daily Voyage stop only
     // (item W1): its page hands over to the Daily Voyage, and its days (and Bigger country?'s) count for the Daily Voyage
     // streak. A "stop" counts for its parent's streak but never marks the parent done today.
     { id: "bigger", parent: "daily", stop: true, name: "Bigger?", key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
     { id: "bigcountry", parent: "daily", stop: true, name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
     // Voyage retired on No. 14: its best question is a Daily Voyage stop, and its days count toward the Daily Voyage streak
     { id: "voyage", parent: "daily", stop: true, name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
-    // Atlas is Fathoms. Stamps retired in 0.15.81 (item W1): its page hands over to Fathoms, and its days count toward
+    // Atlas is Fathoms. Stamps retired in 0.15.86 (item W1): its page hands over to Fathoms, and its days count toward
     // Atlas's streak and stats.
     { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Seven prompts, many right answers: name the one nobody else would." },
     { id: "stamps", parent: "fathoms", stop: true, name: "Stamps", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
@@ -770,7 +770,7 @@
   // Only the Daily Ballast counts for streaks and "Today's games"; the voyages (levels) keep their stars in the same save.
   GAMES.push({ id: "ballast", name: "Ballast", key: "dailycity:ballast:v1", url: "ballast.html", icon: "\u{1F6A2}", about: "Load a ship with real countries. Name them for bonus points." });
   UNIT.ballast = function (n) { return Number(n).toLocaleString("en-US") + " points"; };
-  // the lineup from 0.15.81 (item W1): the Daily Voyage, Crossings, Mystery, Ballast, Atlas; stops and modes after them
+  // the lineup from 0.15.86 (item W1): the Daily Voyage, Crossings, Mystery, Ballast, Atlas; stops and modes after them
   (function () { var ORDER = ["daily", "crossings", "city", "ballast", "fathoms"], at = function (g) { var i = ORDER.indexOf(g.id); return i < 0 ? 99 : i; }, idx = GAMES.slice();
     GAMES.sort(function (a, b) { return at(a) - at(b) || idx.indexOf(a) - idx.indexOf(b); }); })();
   // ---------- Ballast: end ----------
@@ -935,7 +935,9 @@
     // a ten-second demo on a first visit: a pointing hand taps the first thing to do (still, with reduced motion)
     var hand = document.createElement("span"); hand.className = "mx-hand"; hand.setAttribute("aria-hidden", "true"); hand.textContent = "\u{1F446}";
     var place = function () { var r = el.getBoundingClientRect(); if (!r.width) return; hand.style.left = (r.left + window.scrollX + Math.min(r.width * 0.5, 120)) + "px"; hand.style.top = (r.top + window.scrollY + r.height * 0.55) + "px"; };
-    if (!/^(city|country|ballast|reckoning)$/.test((here() || {}).id || "")) { document.body.appendChild(hand); place(); window.addEventListener("resize", place); setTimeout(function () { hand.remove(); }, 10000); }
+    // touch screens only: a mouse needs no pointing finger (scorecard 5 saw it on Fathoms at desktop)
+    var touch = window.matchMedia ? window.matchMedia("(pointer: coarse)").matches : "ontouchstart" in window;
+    if (touch && !/^(city|country|ballast|reckoning)$/.test((here() || {}).id || "")) { document.body.appendChild(hand); place(); window.addEventListener("resize", place); setTimeout(function () { hand.remove(); }, 10000); }
     var done = function () { hand.remove(); document.documentElement.classList.remove("mx-fresh"); try { localStorage.setItem(key, "1"); } catch (e) {} el.removeEventListener("pointerdown", done, true); el.removeEventListener("keydown", done, true); };
     el.addEventListener("pointerdown", done, true); el.addEventListener("keydown", done, true);
   }
@@ -1087,7 +1089,7 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
-  // Mystery, first open (0.15.81): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // Mystery, first open (0.15.86): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
   // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
   function mysteryGhost() {
     var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
@@ -1184,7 +1186,7 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        // 0.15.81 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // 0.15.86 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
         // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
         // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
         var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;

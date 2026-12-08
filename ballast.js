@@ -147,10 +147,21 @@
       for (var q = 0; q < c.length; q++) { lv.list[p] = c[q].cc; if (!setUsed[setKey(lv.list)]) break; }
       if (setUsed[setKey(lv.list)]) lv.list[p] = was;
     }
-    if (raised) { lv.lineKm = Math.max(raised, Math.round(tallest(lv) * 1.05)); return lv; }
+    if (raised) { lv.lineKm = Math.max(raised, Math.round(tallest(lv) * 1.05)); return bite(lv, day, a); }
     // the line never asks more than 60% of the cargo's total size
     var est = 0; lv.list.forEach(function (cc) { est += Math.sqrt(byCC[cc].a); });
     lv.lineKm = Math.min(target, Math.round(est * 0.6 * af));
+    return bite(lv, day, a);
+  }
+  // From No. 27 (scorecard 5: level 1 never mattered, so a hard day only bit after several minutes) the deck is a little
+  // narrower from the first level, Thursday and Friday rock from level 1, and Saturday adds a side wind from level 1 too.
+  var BITE_FROM = 27;
+  function bite(lv, day, a) {
+    if (day < BITE_FROM || day >= 1e5) return lv;
+    lv.deck = Math.max(160, lv.deck - 16);
+    var f = a ? a.f : 1;
+    if (f <= 0.8) { lv.swell = Math.max(lv.swell, 2); lv.wind = Math.max(lv.wind, 1); }
+    else if (f <= 1) lv.swell = Math.max(lv.swell, 1);
     return lv;
   }
   // the five tutorial levels, shown once: each teaches one thing on one screen
@@ -165,7 +176,9 @@
   var pendT = 0; // the next level of a run, waiting to start
   function newRun(mode, seed) { return { mode: mode, seed: seed, lvl: 1, lives: 3, cleared: 0, named: 0, lost: 0, marks: [], attempt: 0 }; }
   function runPoints(r) { return r.cleared * 100 + r.named * 10; }
-  function cargoPreview(seed) { var l = dailyLevel(seed, 1); return "Today's cargo starts in " + (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region) + "."; }
+  function cargoPreview(seed) { var rn = save.run && save.run.day === seed && save.run.lvl > 1 ? save.run : null, l = dailyLevel(seed, rn ? rn.lvl : 1), wh = (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region);
+    if (rn) return "Your run waits at level " + rn.lvl + ": cargo from " + wh + "."; // not where the day began (scorecard 5: "Americas" shown on an Africa level)
+    return "Today's cargo starts in " + (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region) + "."; }
 
   // ---------- save ----------
   var save = (function () { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === "object") return s; } catch (e) {} return {}; })();
@@ -340,7 +353,8 @@
     pieces.push(b); M.Composite.add(world, b); lastBody = b; b.mxStow = stowFor(S.i);
     b.mxShow = L.name === "earn" || L.name === "none";      // its name shows once it's named (or straight away where there's no question to spoil)
     S.kept.push(hover.s.cc);
-    if (asked && asked.answer === null && L.name !== "none") markName(false, true); // the earlier question lapses
+    // the earlier question lapses, unless a name is half typed: then it stays open and this landing waits its turn (scorecard 5)
+    if (asked && asked.answer === null && L.name !== "none" && !(L.name === "type" && $("#nin") && $("#nin").value.trim())) markName(false, true);
     dropping = hover.s; hover = null;
     state = "fall"; fallT = 0;
     $("#dropBtn").disabled = true;
@@ -399,10 +413,20 @@
     if ((time / (1000 / 60) | 0) % 6 === 0) renderHud();
   }
   var fpsNow = 60;
+  // Leaving mid-load asks first, in the page's own style (it was the browser's confirm box, scorecard 5)
+  var leaveDlg = null;
+  function askLeave(msg, go) {
+    if (!leaveDlg) { leaveDlg = document.createElement("dialog"); leaveDlg.className = "mx-help"; leaveDlg.id = "leaveDlg"; leaveDlg.setAttribute("aria-labelledby", "leaveT");
+      leaveDlg.innerHTML = '<h2 id="leaveT">Leave this load?</h2><p id="leaveMsg"></p><button type="button" class="act" id="leaveStay">Keep loading</button><button type="button" class="act plain" id="leaveGo" style="margin-top:10px">Go to the menu</button>'; document.body.appendChild(leaveDlg); }
+    if (!leaveDlg.showModal) { if (window.confirm("Leave this load? " + msg)) go(); return; }
+    $("#leaveMsg").textContent = msg; $("#leaveStay").onclick = function () { leaveDlg.close(); }; $("#leaveGo").onclick = function () { leaveDlg.close(); go(); };
+    leaveDlg.showModal(); $("#leaveStay").focus();
+  }
   function loop(now) {
     raf = requestAnimationFrame(loop);
     var dt = Math.min(64, now - last); last = now;
     if (dt > 0) fpsNow += (1000 / dt - fpsNow) * 0.05;
+    if (leaveDlg && leaveDlg.open) return; // the "leave this load?" question holds the ship still
     if (engine && !S.over) { acc += dt; while (acc >= 1000 / 60) { step(1000 / 60); acc -= 1000 / 60; if (S.over) break; } }
     draw();
   }
@@ -751,7 +775,8 @@
   // one level of a run (daily, practice or tutorial) has ended
   function runStep() {
     var ok = S.cleared, r = RUN;
-    if (r.mode !== "tut" && (ok || !r.pic)) r.pic = stackShot(); // the picture of the day: the last stack that stood
+    // the picture of the day: the tallest stack that stood (a later, shorter level does not replace it)
+    if (r.mode !== "tut") { var shot = stackShot(); if (!r.pic || (ok && shotH(shot) >= shotH(r.pic))) r.pic = shot; }
     r.named += named(); r.lost += S.lost.length;
     if (r.mode === "tut") {
       if (ok) { SFX.line(); r.lvl++; } else { SFX.fail(); toast("Not quite: try that one again."); }
@@ -811,6 +836,8 @@
     });
     return { d: Math.round(deckW()), p: out };
   }
+  // how tall a saved stack picture stands, in deck pixels (its y runs up from the deck as negative numbers)
+  function shotH(pic) { var m = 0; ((pic && pic.p) || []).forEach(function (row) { for (var i = 1; i < row.length; i += 2) m = Math.max(m, -row[i]); }); return m; }
   function drawShot(c2, pic, x, y, w, h) {
     if (!pic || !pic.p) return false;
     var x0 = -pic.d / 2 - 14, x1 = pic.d / 2 + 14, y0 = -20, y1 = 26;
@@ -955,7 +982,7 @@
     $("#nextLvl").onclick = nextVoyage;
     $("#skipTut").hidden = true;
     $("#chartBtn2").onclick = home;
-    $("#chartBtn").onclick = function () { if (RUN && RUN.mode !== "tut" && L && !S.over && (S.i > 0 || RUN.lvl > 1) && !window.confirm(RUN.mode === "daily" ? "Leave this load? Your Daily run waits for you at level " + RUN.lvl + ", but this load starts again." : "Leave this run? It won't be saved.")) return; home(); };
+    $("#chartBtn").onclick = function () { if (RUN && RUN.mode !== "tut" && L && !S.over && (S.i > 0 || RUN.lvl > 1)) return askLeave(RUN.mode === "daily" ? "Your Daily run waits for you at level " + RUN.lvl + ", but this load starts again." : "This practice run won't be saved.", home); home(); };
     $("#dailyBtn").onclick = startDaily;
     var lookBtns = function () { $("#flagBtn").textContent = "Flags: " + (save.look.flags ? "on" : "off"); $("#flagBtn").setAttribute("aria-pressed", save.look.flags ? "true" : "false"); $("#stowBtn").textContent = "Stowaways: " + (save.look.stow ? "on" : "off"); $("#stowBtn").setAttribute("aria-pressed", save.look.stow ? "true" : "false"); };
     if ($("#flagBtn")) { lookBtns(); $("#flagBtn").onclick = function () { save.look.flags = !save.look.flags; store(); lookBtns(); }; $("#stowBtn").onclick = function () { save.look.stow = !save.look.stow; store(); lookBtns(); }; }
@@ -977,7 +1004,7 @@
       // run the physics (no frames needed) until the dropped piece has landed and any hold countdown or final judging is over
       settle: function () { for (var n = 0; n < 1500 && !S.over && (state === "fall" || state === "wait" || state === "cheer" || holdT > 0); n++) step(1000 / 60); return state; },
       earn: function (right) { if (state === "earn") earn(right === false ? earnQ.all.findIndex(function (o) { return o !== earnQ.right; }) : earnQ.all.indexOf(earnQ.right)); }, earnQ: function () { return earnQ; }, hold: function () { return holdT; }, zoom: function () { return zoom; },
-      L: function () { return L; }, S: function () { return S; }, LEVELS: LEVELS, start: start, gen: genLevel, dailyLevel: dailyLevel, tallest: function (lv) { return tallest(lv); }, run: function () { return RUN; }, voyage: function (i) { RUN = null; start(LEVELS[i]); }, hover: function () { return hover ? [hover.x, hover.ang, hoverPos().y, !!hover.crate] : null; }, cont: cont, asked: function () { return asked && asked.answer === null ? asked.s.cc : null; }, ghost: function () { return hover ? landY() : null; }, until: untilMidnight, tick: function (n) { for (var i = 0; i < n; i++) step(1000 / 60); }, shipAngle: function () { return ship.angle; }, fps: function () { return fpsNow; }, startDaily: startDaily, hint: function () { return state === "aim" && L.tut === 1 && S.i === 0 && !touched; }, startPractice: startPractice, startTutorial: startTutorial, home: home, TUTORIAL: TUTORIAL, drop: drop, answer: answer, move: move, turn: turn, state: function () { return state; }, height: heightKm, pieces: function () { return pieces; }, finish: finish, look: function () { return save.look; }, crew: function () { return [crew.s, deckStow.length, ripples.length, wobbling]; }, stowFor: stowFor, daily: dailyLevel, needs: need, list: function () { return [listA, sinkV]; }, draw: draw, captain: function () { return [isSunday(dayNo), save.captain || {}]; }, startCaptain: startCaptain, sunday: isSunday, shot: stackShot, drawShot: drawShot, save: function () { return save; } };
+      L: function () { return L; }, S: function () { return S; }, LEVELS: LEVELS, start: start, gen: genLevel, dailyLevel: dailyLevel, tallest: function (lv) { return tallest(lv); }, shotH: shotH, run: function () { return RUN; }, voyage: function (i) { RUN = null; start(LEVELS[i]); }, hover: function () { return hover ? [hover.x, hover.ang, hoverPos().y, !!hover.crate] : null; }, cont: cont, asked: function () { return asked && asked.answer === null ? asked.s.cc : null; }, ghost: function () { return hover ? landY() : null; }, until: untilMidnight, tick: function (n) { for (var i = 0; i < n; i++) step(1000 / 60); }, shipAngle: function () { return ship.angle; }, fps: function () { return fpsNow; }, startDaily: startDaily, hint: function () { return state === "aim" && L.tut === 1 && S.i === 0 && !touched; }, startPractice: startPractice, startTutorial: startTutorial, home: home, TUTORIAL: TUTORIAL, drop: drop, answer: answer, move: move, turn: turn, state: function () { return state; }, height: heightKm, pieces: function () { return pieces; }, finish: finish, look: function () { return save.look; }, crew: function () { return [crew.s, deckStow.length, ripples.length, wobbling]; }, stowFor: stowFor, daily: dailyLevel, needs: need, list: function () { return [listA, sinkV]; }, draw: draw, captain: function () { return [isSunday(dayNo), save.captain || {}]; }, startCaptain: startCaptain, sunday: isSunday, shot: stackShot, drawShot: drawShot, save: function () { return save; } };
   }
   var dayNo = today();
   var dm = /^#day-(\d+)$/.exec(location.hash);

@@ -71,8 +71,8 @@ Manzini | Eswatini | Bremersdorp | 1960 | original Swazi name restored
 Adama | Ethiopia | Nazret | 2000 | Oromo name officially restored
 Noumea | France | Port-de-France | 1866 | New Caledonia capital renamed Noumea
 Chemnitz | Germany | Karl-Marx-Stadt | 1990 | historical name restored
-Eisenhuttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
-Dunaujvaros | Hungary | Sztalinvaros | 1961 | Stalin name dropped, new name given
+Eisenhüttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
+Dunaújváros | Hungary | Sztálinváros | 1961 | Stalin name dropped, new name given
 Bengaluru | India | Bangalore | 2014 | officially renamed with 12 other Karnataka cities
 Chennai | India | Madras | 1996 | official name changed to the Tamil name
 Gurugram | India | Gurgaon | 2016 | Haryana renamed it with central approval

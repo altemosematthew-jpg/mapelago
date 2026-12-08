@@ -1917,10 +1917,10 @@ These Block A years and Block C renames were joined to the Block B or Block D ev
    - Block C line 67: Noumea | France | Port-de-France | 1866 | New Caledonia capital renamed Noumea
 720. **1990** Karl-Marx-Stadt, Germany, is renamed Chemnitz  [first, slider]
    - Block C line 68: Chemnitz | Germany | Karl-Marx-Stadt | 1990 | historical name restored
-721. **1961** Stalinstadt, Germany, is renamed Eisenhuttenstadt  [first, slider]
-   - Block C line 69: Eisenhuttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
-722. **1961** Sztalinvaros, Hungary, is renamed Dunaujvaros  [first, slider]
-   - Block C line 70: Dunaujvaros | Hungary | Sztalinvaros | 1961 | Stalin name dropped, new name given
+721. **1961** Stalinstadt, Germany, is renamed Eisenhüttenstadt  [first, slider]
+   - Block C line 69: Eisenhüttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
+722. **1961** Sztálinváros, Hungary, is renamed Dunaújváros  [first, slider]
+   - Block C line 70: Dunaújváros | Hungary | Sztálinváros | 1961 | Stalin name dropped, new name given
 723. **2014** Bangalore, India, is renamed Bengaluru  [first, slider]
    - Block C line 71: Bengaluru | India | Bangalore | 2014 | officially renamed with 12 other Karnataka cities
 724. **1996** Madras, India, is renamed Chennai  [first, slider]
@@ -2439,14 +2439,14 @@ Wrong answers are drawn from the other questions' right answers of the same kind
   - Block C line 68: Chemnitz | Germany | Karl-Marx-Stadt | 1990 | historical name restored
 - Karl-Marx-Stadt is a former name of which city? **Chemnitz (Germany)**
   - Block C line 68: Chemnitz | Germany | Karl-Marx-Stadt | 1990 | historical name restored
-- What was Eisenhuttenstadt (Germany) called before 1961? **Stalinstadt**
-  - Block C line 69: Eisenhuttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
-- Stalinstadt is a former name of which city? **Eisenhuttenstadt (Germany)**
-  - Block C line 69: Eisenhuttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
-- What was Dunaujvaros (Hungary) called before 1961? **Sztalinvaros**
-  - Block C line 70: Dunaujvaros | Hungary | Sztalinvaros | 1961 | Stalin name dropped, new name given
-- Sztalinvaros is a former name of which city? **Dunaujvaros (Hungary)**
-  - Block C line 70: Dunaujvaros | Hungary | Sztalinvaros | 1961 | Stalin name dropped, new name given
+- What was Eisenhüttenstadt (Germany) called before 1961? **Stalinstadt**
+  - Block C line 69: Eisenhüttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
+- Stalinstadt is a former name of which city? **Eisenhüttenstadt (Germany)**
+  - Block C line 69: Eisenhüttenstadt | Germany | Stalinstadt | 1961 | renamed during de-Stalinization
+- What was Dunaújváros (Hungary) called before 1961? **Sztálinváros**
+  - Block C line 70: Dunaújváros | Hungary | Sztálinváros | 1961 | Stalin name dropped, new name given
+- Sztálinváros is a former name of which city? **Dunaújváros (Hungary)**
+  - Block C line 70: Dunaújváros | Hungary | Sztálinváros | 1961 | Stalin name dropped, new name given
 - What was Bengaluru (India) called before 2014? **Bangalore**
   - Block C line 71: Bengaluru | India | Bangalore | 2014 | officially renamed with 12 other Karnataka cities
 - Bangalore is a former name of which city? **Bengaluru (India)**

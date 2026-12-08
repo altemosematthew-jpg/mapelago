@@ -4,6 +4,6 @@
 module.exports = (b) => {
   const nc = b.newContext.bind(b);
   b.rawContext = nc;
-  b.newContext = async (o) => { const c = await nc(o); await c.addInitScript(() => { window.__mxStay = 1; }); return c; };
+  b.newContext = async (o) => { const c = await nc(o); await c.addInitScript(() => { window.__mxStay = 1; window.__mxTiles = 1; }); return c; };
   return b;
 };

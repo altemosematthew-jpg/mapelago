@@ -34,11 +34,15 @@
   // 1. a place: well known on Monday, less so later in the week
   var places = D.P.filter(function (p) { return W.f >= 1.1 ? p[4] === "city" : true; }), place;
   if (TUNE) { var pc = D.P.filter(function (p) { return p[4] === "city"; }), p0 = Math.floor(H * 0.6 * pc.length); places = pc.slice(p0, p0 + Math.ceil(0.4 * pc.length)); if (H >= 0.5) places = places.concat(D.P.filter(function (p) { return p[4] !== "city"; })); }
+  // from No. 27 no districts of a bigger city in the pin pool (Soweto is part of Johannesburg; Ecatepec sits against Mexico City)
+  if (N >= 27) places = places.filter(function (p) { return p[0] !== "Soweto" && p[0] !== "Ecatepec de Morelos"; });
   place = pick(places);
   LEGS.push({ kind: "pin", name: "Pin", place: place, ask: "Where is " + place[0] + (place[1] ? ", " + place[1] : "") + "?" });
   // 2. a pair of countries: further apart on Monday, closer on Saturday
   var lo = 1 + 0.4 * W.f, hi = lo + 0.6, pair = null;
   if (TUNE) { lo = 1.06 + 0.5 * (1 - H); hi = lo + 0.25 + 0.3 * (1 - H); }
+  // from No. 27 (scorecard 5) the Bigger pair is closer through the week: about 4% to 19% apart on a hard Friday
+  if (TUNE && N >= 27) { lo = 1.04 + 0.45 * (1 - H); hi = lo + 0.15 + 0.3 * (1 - H); }
   if (SAT) hi = lo + 0.12;
   for (var t = 0; t < 4000 && !pair; t++) { var a = pick(famous), b = pick(famous), q = Math.max(a.area, b.area) / Math.min(a.area, b.area); if (a !== b && q >= lo && q <= hi) pair = [a, b]; }
   if (N >= 17 && N % 2 && window.BQ_DATA) {
@@ -78,7 +82,7 @@
     LEGS.push({ kind: "deep", name: "Fathoms", ask: fam[0], answers: ans });
   } else {
     var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(Boolean), e1, e2;
-    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? gap >= 5 && gap <= 15 : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
+    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? gap >= 5 && gap <= 15 : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
     LEGS.push({ kind: "first", name: "Logbook", ask: "Which came first?", ev: r() < 0.5 ? [e1, e2] : [e2, e1] });
   }
 
@@ -139,16 +143,22 @@
     if (save.results[N] || G.at >= 4) return done();
     var L = LEGS[G.at], box = $("#leg"); $("#ask").textContent = L.ask; $("#kind").textContent = "Stop " + (G.at + 1) + " of 4 · " + L.name;
     if (L.kind === "pin") {
-      box.innerHTML = '<div class="dvmap"><canvas id="pinmap" role="application" aria-label="Blank world map. Tap where you think the place is, then lock it in. The plus and minus buttons zoom."></canvas><div class="dvzoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">\u2212</button></div></div><button class="act" id="lock" disabled>Lock in my pin</button>';
+      box.innerHTML = '<div class="dvmap"><canvas id="pinmap" role="application" aria-label="Blank world map. Tap where you think the place is, then lock it in. The plus and minus buttons zoom; drag to move the map once zoomed in."></canvas><div class="dvzoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">\u2212</button></div></div><button class="act" id="lock" disabled>Lock in my pin</button>';
       var cv = $("#pinmap"), pin = null, go = function () { drawMap(cv, pin); };
       // zoom: halves or doubles the view around your pin (or the middle), from the whole world down to an eighth of it
       var zoom = function (f) { var V = cv.mxV || (cv.mxV = { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }), cl = pin ? pin[1] : (V.lon0 + V.lon1) / 2, ca = pin ? pin[0] : (V.lat0 + V.lat1) / 2;
         var lw = Math.max(45, Math.min(360, (V.lon1 - V.lon0) * f)), lh = lw * 140 / 360;
         var l0 = Math.max(-180, Math.min(180 - lw, cl - lw / 2)), a0 = Math.min(82, Math.max(-58 + lh, ca + lh / 2));
-        cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; drawMap(cv, pin, cv.mxAns); };
+        cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; cv.style.touchAction = lw < 360 ? "none" : ""; drawMap(cv, pin, cv.mxAns); };
+      // once zoomed in, drag the map to move it (a drag never drops the pin)
+      var drag = null;
+      cv.onpointerdown = function (e) { drag = { x: e.clientX, y: e.clientY, V: cv.mxV || { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }, moved: false }; };
+      cv.onpointermove = function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, V = drag.V, lw = V.lon1 - V.lon0, lh = V.lat0 - V.lat1; if (lw >= 360 || (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8)) return; drag.moved = true;
+        var l0 = Math.max(-180, Math.min(180 - lw, V.lon0 - dx / cv.clientWidth * lw)), a0 = Math.min(82, Math.max(-58 + lh, V.lat0 + dy / cv.clientHeight * lh)); cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; drawMap(cv, pin, cv.mxAns); };
+      cv.onpointerup = cv.onpointercancel = function () { setTimeout(function () { drag = null; }, 0); };
       $("#zin").onclick = function () { zoom(0.5); }; $("#zout").onclick = function () { zoom(2); };
       if (window.__WORLD) go(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = go; document.head.appendChild(sc); go(); }
-      cv.onclick = function (e) { if (busy) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
+      cv.onclick = function (e) { if (busy || (drag && drag.moved)) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
       $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
         var dir = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing(pin, ans) / 45) % 8], co = byName[L.place[1]];
         finishLeg(p, Math.round(d).toLocaleString("en-US") + " km off" + (d > 50 ? ": " + L.place[0] + " is to the " + dir + " of your pin." : ". Spot on.") + " It's in " + the(L.place[1] || L.place[0]) + (co ? ", " + co.cont : "") + ".");
@@ -183,7 +193,8 @@
       box.innerHTML = L.ev.map(function (ev, i) { return '<button class="opt" data-i="' + i + '">' + ev[1] + "</button>"; }).join("");
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy) return; var i = +bt.dataset.i, w = L.ev[0][0] < L.ev[1][0] ? 0 : 1, ok = i === w;
         box.querySelectorAll(".opt").forEach(function (o, k) { o.disabled = true; o.classList.add(k === w ? "right" : k === i ? "wrong" : "other"); o.insertAdjacentHTML("beforeend", " <b>" + L.ev[k][0] + "</b>"); });
-        finishLeg(ok ? 25 : 0, ok ? "Right." : "No: the other came first."); box.onclick = null; };
+        var yrs = Math.abs(L.ev[0][0] - L.ev[1][0]), when = yrs === 0 ? " the same year" : " " + yrs + (yrs === 1 ? " year" : " years") + " earlier";
+        finishLeg(ok ? 25 : 0, (ok ? "Right: " : "No: ") + L.ev[w][1] + " came first, in " + L.ev[w][0] + "," + when + "."); box.onclick = null; };
     }
   }
   $("#next").onclick = function () { G.at = G.pts.length; keep(); show(); };
@@ -195,7 +206,7 @@
     // one streak with the retired Voyage's days in it (site.js counts them for the Daily Voyage)
     var res = save.results[N], mine = window.MXS && MXS.info ? MXS.info().filter(function (x) { return x.game.id === "daily"; })[0] : null, st = mine || (window.MXS ? MXS.streak(save.results, N) : { cur: 1, best: 1 });
     $("#play").hidden = true; $("#done").hidden = false; chart();
-    $("#big").textContent = res.score; $("#grid").textContent = res.pts.map(mark).join(" ");
+    $("#big").textContent = res.score; $("#grid").textContent = res.pts.map(mark).join(" "); var gk = $("#gridKey"); if (!gk) { gk = document.createElement("p"); gk.id = "gridKey"; gk.className = "note"; $("#grid").insertAdjacentElement("afterend", gk); } gk.textContent = "\u2693 20 to 25 points \u00B7 \u{1F9ED} 8 to 19 \u00B7 \u{1F30A} under 8";
     $("#legs").innerHTML = res.pts.map(function (p, i) { return "<li>" + LEGS[i].name + ": " + p + " of 25</li>"; }).join("");
     $("#shareText").textContent = shareText();
     var best = Math.max.apply(null, Object.keys(save.results).map(function (k) { return save.results[k].score; })), y = save.results[N - 1];

@@ -1475,6 +1475,92 @@ async function page(b, url, opts = {}) {
       check(a[0] === c[0] && JSON.parse(a[0]).length === 4, "daily voyage: the same four legs on every load", a[0].slice(0, 200));
       check(a[1].done && a[1].saved && a[1].saved.score === a[1].total && a[1].total >= 0 && a[1].total <= 100 && /^Mapelago Daily Voyage No\. 23 \u{1F422} \d+ of 100\n[\u2693\u{1F9ED}\u{1F30A}]{4}\nPin [\u2693\u{1F9ED}\u{1F30A}] · Bigger [\u2693\u{1F9ED}\u{1F30A}] · Crossing [\u2693\u{1F9ED}\u{1F30A}] · (Fathoms|Logbook|Voyage) [\u2693\u{1F9ED}\u{1F30A}]\nFour stops, one voyage\. mapelago\.com\/daily\.html$/u.test(a[1].share) && !a[2].length, "daily voyage: four legs to one score out of 100, saved, and a spoiler-free share", JSON.stringify(a[1]) + a[2].join(";"));
     }
+    // ---- W5: Daily Voyage stops on a phone: full-width pin map that zooms and drags, a Logbook reason, a key to the marks
+    {
+      const t = await page(b, U + "daily.html#day-24", { storage: { "dailycity:dailyvoyage:v1": "{}" }, ctx: { viewport: { width: 375, height: 667 } }, wait: 900 });
+      const bx = await t.p.locator("#pinmap").boundingBox();
+      await t.p.click("#zin"); await t.p.click("#zin");
+      const v0 = await t.p.evaluate(() => JSON.stringify(document.querySelector("#pinmap").mxV));
+      await t.p.mouse.move(bx.x + 200, bx.y + 120); await t.p.mouse.down(); await t.p.mouse.move(bx.x + 120, bx.y + 100, { steps: 5 }); await t.p.mouse.up(); await t.p.waitForTimeout(100);
+      const v1 = await t.p.evaluate(() => JSON.stringify(document.querySelector("#pinmap").mxV)), dropped = !(await t.p.evaluate(() => document.querySelector("#lock").disabled));
+      check(Math.round(bx.width) === 375 && bx.x === 0 && bx.height >= 240 && v0 !== v1 && !dropped, "daily voyage: the pin map is full width at 375, zooms, and drags without dropping a pin", JSON.stringify([bx, v0, v1, dropped]));
+      await t.ctx.close();
+      const l = await page(b, U + "daily.html#day-25", { storage: { "dailycity:dailyvoyage:v1": JSON.stringify({ results: {}, game: { n: 25, at: 3, pts: [25, 25, 25], tries: 0 } }) }, ctx: { viewport: { width: 320, height: 568 } }, wait: 900 });
+      const k = await l.p.evaluate(() => __dv.LEGS[3].kind), w = await l.p.evaluate(() => { const e = __dv.LEGS[3].ev; return e[0][0] < e[1][0] ? 1 : 0; });
+      await l.p.click(`#leg .opt[data-i="${w}"]`); await l.p.waitForTimeout(300);
+      const r = await l.p.evaluate(() => ({ say: document.querySelector("#say").textContent, next: document.querySelector("#next").getBoundingClientRect().bottom, wide: document.documentElement.scrollWidth }));
+      check(k === "first" && /^No: .+ came first, in \d{4}, \d+ years? earlier\./.test(r.say) && r.next <= 568 && r.wide === 320, "daily voyage: a wrong Logbook answer says which came first and when, and the stop fits a 320 x 568 phone", JSON.stringify([k, r]));
+      await l.p.click("#next"); await l.p.waitForTimeout(300);
+      check(/20 to 25 points .+ 8 to 19 .+ under 8/.test(await l.p.evaluate(() => (document.querySelector("#gridKey") || {}).textContent || "")) && !l.p.errs.length, "daily voyage: the finish explains the share marks in one line", l.p.errs.join("|"));
+      await l.ctx.close();
+    }
+    // ---- W6: Fathoms: the ten smallest countries score one fixed depth from No. 27; Pass is a full button; tiers in the share
+    {
+      const depths = async (day) => { const t = await page(b, U + "fathoms.html#day-" + day, { storage: { "dailycity:fathoms:v1": '{"results":{},"game":null}' }, wait: 600 });
+        const r = await t.p.evaluate(() => { const T = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"], o = []; __fath.S().prompts.forEach((q, i) => q.answers.forEach((cc) => { if (T.includes(cc)) o.push(__fath.depth(i, cc)); })); return o; });
+        const pass = await t.p.evaluate(() => { const r = document.querySelector("#fpass").getBoundingClientRect(); return [r.width, r.height]; });
+        await t.ctx.close(); return [r, pass]; };
+      const [d26] = await depths(24), [d27, pass] = await depths(27);
+      check(d27.length && d27.every((x) => x === 625), "fathoms: from No. 27 every one of the ten smallest countries scores 625", JSON.stringify([d26, d27]));
+      check(pass[0] > 300 && pass[1] >= 44, "fathoms: Pass is a full-size button", JSON.stringify(pass));
+      const s = await page(b, U + "fathoms.html#day-27", { storage: { "dailycity:fathoms:v1": '{"results":{},"game":null}' }, ctx: { viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false }, wait: 600 });
+      const hand = await s.p.evaluate(() => !!document.querySelector(".mx-hand"));
+      for (let i = 0; i < 7; i++) { await s.p.click("#fpass"); await s.p.waitForTimeout(150); await s.p.evaluate(() => { const n = document.querySelector("#fnext"); if (n) n.click(); }); await s.p.waitForTimeout(150); }
+      const share = await s.p.evaluate(() => document.querySelector("#shareText").textContent);
+      check(!hand && /\nHatchling \u00B7 \u{1F419} 750\+ \u{1F41F} 400\+ \u{1F30A} 1\+ \u274C 0\nmapelago\.com\/fathoms\.html/u.test(share), "fathoms: no pointing finger at desktop; the share names the rank and the tiers", JSON.stringify([hand, share]));
+      await s.ctx.close();
+    }
+    // ---- W7: Ballast: level 1 bites from No. 27, a half-typed name survives the next drop, an in-page "leave?" box, the menu's cargo line follows the run
+    {
+      const BS = { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) };
+      const t = await page(b, U + "ballast.html#day-29", { storage: BS, wait: 800 });
+      const lv = await t.p.evaluate(() => [26, 27, 28, 29].map((d) => { const l = __ballast.dailyLevel(d, 1); return [l.deck, l.swell, l.wind]; }));
+      check(lv[0][0] - lv[1][0] === 16 && lv[2][1] >= 1 && lv[3][1] >= 2 && lv[3][2] >= 1, "ballast: from No. 27 level 1 has a narrower deck, swell on hard days and wind on Saturday", JSON.stringify(lv));
+      await t.p.evaluate(() => { const B = __ballast, l = B.gen(5, 6, 0); l.lineKm = 99999; B.start(l); }); await t.p.waitForTimeout(300);
+      await t.p.evaluate(() => { const B = __ballast; B.flat(); B.drop(); B.settle(); }); await t.p.waitForTimeout(200);
+      await t.p.fill("#nin", "Fr"); await t.p.evaluate(() => { const B = __ballast; B.flat(); B.drop(); B.settle(); }); await t.p.waitForTimeout(300);
+      check(await t.p.evaluate(() => document.querySelector("#nin").value === "Fr" && !!__ballast.asked()), "ballast: a half-typed name survives the next country landing");
+      let native = false; await t.ctx.close();
+      const d = await page(b, U + "ballast.html#day-29", { storage: Object.assign({}, BS, { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {}, run: { day: 29, lvl: 3, lives: 3, cleared: 2, named: 0, lost: 0, marks: [], attempt: 0 } }) }), wait: 800 });
+      d.p.on("dialog", (x) => { native = true; x.dismiss().catch(() => {}); });
+      await d.p.evaluate(() => document.querySelector("#chartBtn").click()); await d.p.waitForTimeout(200);
+      const dlg = await d.p.evaluate(() => { const g = document.querySelector("#leaveDlg"); return g ? g.open : null; });
+      await d.p.evaluate(() => { const g = document.querySelector("#leaveGo"); if (g) g.click(); }); await d.p.waitForTimeout(200);
+      const note = await d.p.evaluate(() => (document.querySelector("#dailyNote") || {}).textContent || "");
+      check(!native && dlg === true, "ballast: leaving mid-run asks in the page, not with the browser's confirm box", JSON.stringify([native, dlg]));
+      check(/Your run waits at level 3: cargo from /.test(note), "ballast: the menu's cargo line names the level the run waits at, not where the day began", note);
+      await d.ctx.close();
+    }
+    // ---- W8: Logbook and Bigger? as stops: closer pairs and dates from No. 27, a larger reveal map, accents, no stray "Your pick"
+    {
+      const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+      const dd = fs.readFileSync(path.join(root, "daily-data.js"), "utf8"), bg = fs.readFileSync(path.join(root, "bigger.html"), "utf8");
+      check(/Dunaújváros/.test(dd) && /Sztálinváros/.test(dd) && /Eisenhüttenstadt/.test(dd) && !/Dunaujvaros|Eisenhuttenstadt/.test(dd) && !/Your pick/.test(bg), "logbook stop: Hungarian and German names keep their accents; Bigger? has no stray 'Your pick' label");
+      const q = []; for (const d of [28, 34, 35]) { const t = await page(b, U + "daily.html?w=" + d + "#day-" + d, { wait: 300 }); q.push(await t.p.evaluate(() => { const p = __dv.LEGS[1].pair; return Math.max(p[0].area, p[1].area) / Math.min(p[0].area, p[1].area); })); await t.ctx.close(); }
+      check(q.every((x) => x < 1.5), "bigger stop: from No. 27 a hard day's pair is under 1.5 times apart", JSON.stringify(q));
+      const t = await page(b, U + "daily.html#day-28", { storage: { "dailycity:dailyvoyage:v1": JSON.stringify({ results: {}, game: { n: 28, at: 1, pts: [10], tries: 0 } }) }, ctx: { viewport: { width: 375, height: 667 } }, wait: 800 });
+      await t.p.click("#leg .opt"); await t.p.waitForTimeout(500);
+      const r = await t.p.evaluate(() => { const m = document.querySelector("#play canvas.mx-mini"); return [m ? m.getBoundingClientRect().height : 0, document.querySelector("#next").getBoundingClientRect().bottom]; });
+      check(r[0] >= 140 && r[1] <= 667, "bigger stop: the reveal map is larger and Sail on still fits a 375 x 667 phone", JSON.stringify(r));
+      await t.ctx.close();
+    }
+    // ---- W9: Mystery starts new players in Quick mode (players with a game keep Tiles); Ballast's card keeps the tallest stack
+    {
+      const q = [];
+      for (const [u, key] of [["city.html", "dailycity:v2"], ["country.html", "dailycity:country:v1"]]) {
+        for (const played of [0, 1]) {
+          const ctx = await b.newContext(PHONE);
+          await ctx.addInitScript(([k, pl]) => { window.__mxTiles = 0; if (pl && !sessionStorage.__t) { localStorage.setItem(k, JSON.stringify({ games: { 3: { moves: "", pins: [], done: true, won: true, score: 900, r: 3 } }, results: {}, seenHelp: true })); sessionStorage.__t = 1; } }, [key, played]);
+          const p = await ctx.newPage(); await p.goto(U + u + "#day-24", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(700);
+          q.push(await p.evaluate(() => document.documentElement.classList.contains("mx-quick")));
+          await ctx.close();
+        }
+      }
+      check(q.join() === "true,false,true,false", "mystery: a new player starts in Quick mode; a player with a saved game keeps Tiles", JSON.stringify(q));
+      const t = await page(b, U + "ballast.html", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, wait: 600 });
+      check(await t.p.evaluate(() => __ballast.shotH({ d: 300, p: [[0, -10, 5, -40], [3, -25]] }) === 40 && __ballast.shotH(null) === 0), "ballast: the share picture measures a stack's height, so the card keeps the tallest one");
+      await t.ctx.close();
+    }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });

@@ -32,7 +32,7 @@
   // the weekly arc (from No. 19): the same places, scored more generously on Monday and more strictly on Saturday
   function arcF() { return N >= 19 && window.MXS && MXS.weekLevel ? MXS.weekLevel(N).f : 1; }
   function points(d) { return Math.round(100 * Math.exp(-d / (K * arcF()))); }
-  function total(rounds) { return Math.round(rounds.reduce(function (s, r, i) { return s + WEIGHTS[i] * r; }, 0)); }
+  function total(rounds) { return rounds.reduce(function (s, r, i) { return s + Math.round(WEIGHTS[i] * r); }, 0); } // the sum of the rows as shown (it was rounded once at the end: 314 against rows adding to 313)
   function bearing(a, b) {
     var y = Math.sin((b.lon - a.lon) * RAD) * Math.cos(b.lat * RAD);
     var x = Math.cos(a.lat * RAD) * Math.sin(b.lat * RAD) - Math.sin(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.cos((b.lon - a.lon) * RAD);
@@ -158,7 +158,7 @@
       var pts = [];
       r.forEach(function (ai, k) { var a = ai < 0 ? arcs[~ai].slice().reverse() : arcs[ai]; (k ? a.slice(1) : a).forEach(function (p) { pts.push(p); }); });
       // break the ring where it jumps across the date line, so no stripe crosses the map
-      // 0.15.81 (iPhone memory): points closer than the map can show are dropped (0.25 degrees on the world map, under a
+      // 0.15.86 (iPhone memory): points closer than the map can show are dropped (0.25 degrees on the world map, under a
       // pixel at its closest zoom; 0.02 on the detailed map), which more than halves the path
       var d = "", prev = null, kept = null, tol = detailAsked ? 0.02 : 0.25, dp = detailAsked ? 2 : 1;
       if (!detailAsked) { var x0 = 999, x1 = -999, y0 = 999, y1 = -999; pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); if (x1 - x0 < 0.2 && y1 - y0 < 0.2) return ""; } // an islet too small to see

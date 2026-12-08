@@ -96,3 +96,33 @@ Then report SCORECARD READY.
   with "_" (a Jekyll rule from GitHub Pages days): drop that rule before adding _redirects. Script + noscript redirects work now.
 - W3 (Crossings) in progress: short map names, more label spots, legend in portrait, JPEG share cap. Step 5 also: make the
   Logbook stop fit the phone screen (Matthew, 6 Dec).
+- W3 = 0.15.80 (eb09b15), W4 = 0.15.81 (59ced05, merged PR #32): Mystery clue chips (MxSlot: tile value, 📍 for a
+  miss, dash for clues shown only at the end), "Clues used, N of 6" after a find, map fits short desktop windows,
+  Great Lakes (MxLakes, Natural Earth 1:50m), city shares link to city.html; Suzuka logged in facts-to-check (no change).
+- W5 = 0.15.82: pin map full width on phones (3:2) with drag-to-pan once zoomed; Logbook stop's reason line (which came
+  first, the year, how many years earlier); key to the share marks on the finish; stop names Pin / Bigger / Crossing /
+  Fathoms, Logbook or Voyage in every page's text; Soweto and Ecatepec out of the pin pool from No. 27; Dead Reckoning's
+  total is the sum of its rounded rows. The Logbook stop already fit 320x568 and 375x667; a test now holds it.
+- W6 = 0.15.83 (Fathoms): the ten smallest countries score a fixed 625 (500 on Saturdays) from No. 27, and the answer
+  list sorts by score; How to play and the help match; Pass is a full outline button (.act.plain); the share's last line
+  names the rank and the tiers; the first-visit pointing finger shows on touch screens only. NOT DONE: Kosovo. The pack
+  (data/countries.txt) has its borders and coast only; Fathoms also needs capital, languages, area and largest city
+  from a source, and en.wikipedia.org is blocked from this session. world.js draws Kosovo with no id (cid).
+- W7 = 0.15.84 (Ballast): from No. 27 level 1 has a deck 16 narrower, swell from level 1 on Thursday and Friday,
+  swell and wind on Saturday (bite() in buildLevel; practice untouched; a bot still clears level 1 on Nos. 24-33);
+  a half-typed name keeps its question open when the next country lands (it used to lapse); "Leave this load?" is an
+  in-page dialog that holds the ship still (was window.confirm); the menu's cargo line names the level a run waits at.
+  "One fail system": left as is (lives in the Daily, stars in Voyages); needs Matthew's view of what to merge.
+- W8 = 0.15.85 (Logbook and Bigger? as stops): from No. 27 the Bigger stop's pair is closer through the week and the
+  Logbook stop's dates nearer (Saturday's rules unchanged); the stop's reveal map is 150 px tall (was 72); accents on
+  Dunaújváros, Sztálinváros, Eisenhüttenstadt (stop and the Logbook archive); Bigger?'s stray "Your pick" label gone.
+  Not done, archive-only pages or needing sourced data: the Logbook slider start (history.html is a stop now, no
+  slider), Tarnovo on the map, Bahrain and Micronesia outlines (need a better outline source than world.js).
+- Leftovers still open: Mystery Quick as the default for new players (many tests assume Tiles first); Ballast tower
+  share card. Kosovo for Fathoms needs sourced capital, languages, area and largest city.
+- 0.15.85 fix (0dbf5d5): the Bigger? "Your pick" label really goes (a 3px border instead); block-c.txt and
+  history-questions.md carry the same accents as history-data.js, so the trace test passes.
+- 0.15.86 (leftovers): Mystery City and Country start new players in Quick mode (no saved mode and no saved game;
+  anyone who has played keeps Tiles; tests set window.__mxTiles in tests/stay.js to keep Tiles first). Ballast's
+  share picture is now the tallest stack of the run, not the last one. Help text says new players start in Quick.
+  Still open, for Matthew: Kosovo in Fathoms (needs sourced data), Ballast "one fail system".
