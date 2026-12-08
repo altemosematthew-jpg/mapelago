@@ -126,3 +126,17 @@ Then report SCORECARD READY.
   anyone who has played keeps Tiles; tests set window.__mxTiles in tests/stay.js to keep Tiles first). Ballast's
   share picture is now the tallest stack of the run, not the last one. Help text says new players start in Quick.
   Still open, for Matthew: Kosovo in Fathoms (needs sourced data), Ballast "one fail system".
+
+## Open for Matthew (8 Dec 2026; scorecard 6 running, no site changes until it returns)
+Ballast "one fail system". Today a load fails two ways (3 overboard, or the stack below the line when cargo runs out),
+and the Daily spends hearts (3 lives) while Voyages give stars. Options:
+- A (recommended): hearts everywhere. Voyages also give 3 tries per level, stars unchanged; one meaning of failure
+  ("a heart lost"), one HUD, and no save change (stars stay in `levels`).
+- B: stars everywhere. The Daily drops lives; each level scores 0-3 stars and the run ends at the first 0-star level.
+  Simpler to explain, but a rule change for the Daily (start from a day two or more ahead) and the share marks change.
+- C: keep both and only unify the words: "Too much went overboard" and "Below the line" become one "Load failed"
+  screen with the reason underneath. Smallest change; leaves two systems.
+Kosovo for Fathoms: blocked. Depth is ranked by the largest city's population (`fame`), which the Britannica
+facts given (capital, languages, area) do not include; britannica.com is also not reachable from this session.
+Needs a sourced population figure for Pristina (and to start from a day two or more ahead, since a new country
+changes prompt answer lists).
