@@ -162,6 +162,13 @@
     var f = a ? a.f : 1;
     if (f <= 0.8) { lv.swell = Math.max(lv.swell, 2); lv.wind = Math.max(lv.wind, 1); }
     else if (f <= 1) lv.swell = Math.max(lv.swell, 1);
+    // From No. 28 (scorecard 6): level 1 needs real aiming (a deck 16 px narrower again), each load carries one country
+    // fewer from four up (a slightly shorter run; the line drops in step), and Saturday allows only one overboard.
+    if (day >= 28) {
+      lv.deck = Math.max(150, lv.deck - 16);
+      if (lv.list.length > 4) { var e0 = 0, e1 = 0; lv.list.forEach(function (cc) { e0 += Math.sqrt(byCC[cc].a); }); lv.list = lv.list.slice(0, -1); lv.list.forEach(function (cc) { e1 += Math.sqrt(byCC[cc].a); }); lv.lineKm = Math.round(lv.lineKm * e1 / e0); }
+      if (day >= 29 && f <= 0.8) lv.spare = Math.min(lv.spare == null ? 2 : lv.spare, 1);
+    }
     return lv;
   }
   // the five tutorial levels, shown once: each teaches one thing on one screen
@@ -175,7 +182,8 @@
   var RUN = null; // { mode: "daily" | "practice" | "tut", seed, lvl, lives, cleared, named, lost, marks: [], attempt }
   var pendT = 0; // the next level of a run, waiting to start
   function newRun(mode, seed) { return { mode: mode, seed: seed, lvl: 1, lives: 3, cleared: 0, named: 0, lost: 0, marks: [], attempt: 0 }; }
-  function runPoints(r) { return r.cleared * 100 + r.named * 10; }
+  // from No. 28 a wrong name in the Daily costs 5 points (a skipped one costs nothing)
+  function runPoints(r) { return Math.max(0, r.cleared * 100 + r.named * 10 - (r.mode === "daily" && r.seed >= 28 && r.seed < 1e5 ? 5 * (r.wrong || 0) : 0)); }
   function cargoPreview(seed) { var rn = save.run && save.run.day === seed && save.run.lvl > 1 ? save.run : null, l = dailyLevel(seed, rn ? rn.lvl : 1), wh = (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region);
     if (rn) return "Your run waits at level " + rn.lvl + ": cargo from " + wh + "."; // not where the day began (scorecard 5: "Americas" shown on an Africa level)
     return "Today's cargo starts in " + (l.region === "World" ? "every corner of the world" : l.region === "Americas" ? "the Americas" : l.region) + "."; }
@@ -264,9 +272,13 @@
   function halfHeight(h) { var o = localOutline(h.s, S.k, h.crate), c = Math.cos(h.ang), sn = Math.sin(h.ang), m = 0; o.forEach(function (v) { m = Math.max(m, Math.abs(v.x * sn + v.y * c)); }); return m; }
   function halfWidth(h) { var o = localOutline(h.s, S.k, h.crate), c = Math.cos(h.ang), sn = Math.sin(h.ang), m = 0; o.forEach(function (v) { m = Math.max(m, Math.abs(v.x * c - v.y * sn)); }); return m; }
 
+  // Hearts everywhere (Matthew's decision, scorecard 6): a voyage level also gives three tries; a failed load costs a heart
+  // and the same cargo comes again; stars are as before
+  var VH = 3, VHid = null;
   function start(level) {
     stop();
     L = level;
+    if (!RUN && !level.tut && VHid !== level.id) { VH = 3; VHid = level.id; }
     S = { i: 0, k: 1, named: [], lost: [], kept: [], over: false, judged: false, cleared: false, height: 0, wrong: 0 };
     // a Daily load left for the menu starts again with what had already gone overboard (scorecard 6: Menu, then Carry on, reset it)
     if (RUN && RUN.carryLost) { for (var q = 0; q < RUN.carryLost; q++) S.lost.push(null); RUN.carryLost = 0; }
@@ -282,8 +294,9 @@
     if (L.spare == null) L.spare = L.tut ? 99 : 2; // how many countries may be lost to the sea before the load fails
     zoom = 1; holdT = 0; time = 0; stillT = 0; cheerT = 0; lastBody = null; listA = 0; sinkV = 0; ripples = []; deckStow = []; crew.s = "watch";
     $("#lvlTitle").textContent = RUN && RUN.mode === "daily" ? "Daily Ballast · Level " + RUN.lvl : RUN && RUN.mode === "practice" ? "Practice · Level " + RUN.lvl : RUN && RUN.mode === "captain" ? "Captain's run · Level " + RUN.lvl : L.title;
-    $("#lvlMeta").textContent = (RUN && RUN.mode !== "tut" ? "♥".repeat(RUN.lives) + "♡".repeat(3 - RUN.lives) + " · " : "") + L.region + " · " + L.list.length + " countries" + (L.arc ? " · " + L.arc.day + ", " + L.arc.word : "") + (L.swell ? " · swell" : "") + (L.wind ? " · wind" : "");
-    $("#lvlMeta").setAttribute("aria-label", (RUN && RUN.mode !== "tut" ? RUN.lives + " of 3 lives. " : "") + L.region + ", " + L.list.length + " countries, load line " + L.lineKm + " kilometres");
+    var hv = RUN ? (RUN.mode !== "tut" ? RUN.lives : -1) : L.tut ? -1 : VH;
+    $("#lvlMeta").textContent = (hv >= 0 ? "♥".repeat(hv) + "♡".repeat(3 - hv) + " · " : "") + L.region + " · " + L.list.length + " countries" + (L.arc ? " · " + L.arc.day + ", " + L.arc.word : "") + (L.swell ? " · swell" : "") + (L.wind ? " · wind" : "");
+    $("#lvlMeta").setAttribute("aria-label", (hv >= 0 ? hv + " of 3 hearts. " : "") + L.region + ", " + L.list.length + " countries, load line " + L.lineKm + " kilometres");
     $("#tip").hidden = !L.tip; $("#tip").textContent = L.tip || ""; $("#skipTut").hidden = !(RUN && RUN.mode === "tut");
     $("#nameBox").hidden = L.name === "none"; $("#nameBox").dataset.mode = L.name === "type" ? "type" : "pick";
     // an unanswered naming question survives a restart of the same level (scorecard 4): it stays open until it is answered
@@ -313,7 +326,14 @@
     }
     finish();
   }
-  function cont() { if (state !== "last") return; if (asked && asked.answer === null) markName(false, true); $("#contBtn").hidden = true; $("#dropBtn").hidden = false; finish(); }
+  // Continue after the last country: an open question is closed as unnamed, and the naming window stays open long
+  // enough to read the answer before the load is judged (scorecard 6: it vanished at once)
+  function cont() {
+    if (state !== "last" || cont.wait) return;
+    $("#contBtn").hidden = true;
+    var go = function () { cont.wait = false; if (state !== "last") return; $("#dropBtn").hidden = false; finish(); };
+    if (asked && asked.answer === null) { markName(false, true); cont.wait = true; setTimeout(go, 1500); } else go();
+  }
   function next() {
     if (S.i >= L.list.length) { hover = null; state = "wait"; renderHud(); return; } // all aboard: the stack must hold, or settle below the line
     hover = { s: byCC[L.list[S.i]], x: 0, y: null, ang: 0, crate: false };
@@ -419,7 +439,7 @@
   var leaveDlg = null;
   // leaving a Daily load for the menu saves the run as it stands, the overboard count of this load included
   function leaveRun() {
-    if (RUN && RUN.mode === "daily" && L && S && !S.over) { save.run = { day: dayNo, lvl: RUN.lvl, lives: RUN.lives, cleared: RUN.cleared, named: RUN.named, lost: RUN.lost, marks: RUN.marks, attempt: RUN.attempt, pic: RUN.pic, loadLost: S.lost.length }; store(); }
+    if (RUN && RUN.mode === "daily" && L && S && !S.over) { save.run = { day: dayNo, lvl: RUN.lvl, lives: RUN.lives, cleared: RUN.cleared, named: RUN.named, lost: RUN.lost, wrong: RUN.wrong || 0, marks: RUN.marks, attempt: RUN.attempt, pic: RUN.pic, loadLost: S.lost.length }; store(); }
     home();
   }
   function askLeave(msg, go) {
@@ -676,7 +696,9 @@
       var r = rng(((RUN && RUN.seed) || 7) * 131 + S.i * 17 + s.cc.charCodeAt(0) + (L.climb || 0) * 7);
       var same = SHAPES.filter(function (x) { return x.cc !== s.cc && (x.r === s.r) && x.a > 2000; });
       if (same.length < 3) same = SHAPES.filter(function (x) { return x.cc !== s.cc && x.a > 2000; });
-      var opts = shuffle([s].concat(shuffle(same, r).slice(0, 3)), r);
+      var six = RUN && RUN.mode === "daily" && RUN.seed >= 28 && RUN.seed < 1e5 && RUN.lvl >= 3; // from No. 28: six choices from level 3
+      if (six && same.length < 5) same = SHAPES.filter(function (x) { return x.cc !== s.cc && x.a > 2000; });
+      var opts = shuffle([s].concat(shuffle(same, r).slice(0, six ? 5 : 3)), r);
       $("#nameOpts").innerHTML = opts.map(function (o) { return '<button type="button" class="opt" data-cc="' + o.cc + '">' + o.n + "</button>"; }).join("");
     } else {
       $("#nameOpts").hidden = true; $("#nameOpts").innerHTML = ""; $("#nameType").hidden = false;
@@ -686,7 +708,7 @@
   }
   function markName(ok, skipped) {
     if (!asked || asked.answer !== null) return;
-    asked.answer = ok; S.named.push(ok ? 1 : 0); $("#skipName").hidden = true; if (asked.body) asked.body.mxShow = true;
+    asked.answer = ok; S.named.push(ok ? 1 : 0); if (!ok && !skipped) S.wrong++; $("#skipName").hidden = true; if (asked.body) asked.body.mxShow = true;
     var s = asked.s, box = $("#nameBox");
     box.classList.add(ok ? "right" : "wrong");
     var tn = (/^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African|Dominican|Czech|Solomon|Marshall|Democratic Republic|Republic of)/.test(s.n) ? "the " : "") + s.n;
@@ -756,6 +778,8 @@
     if (RUN) { runStep(); return; }
     // a voyage
     var st = stars(), pts = S.height + 100 * named();
+    if (!st && !L.tut && VH > 1) { VH--; SFX.fail(); turtle("peek"); toast((S.lost.length > L.spare ? "Too much overboard. " : "Below the line. ") + VH + (VH === 1 ? " heart" : " hearts") + " left: the same cargo again."); var lv0 = L; pendT = setTimeout(function () { if (L === lv0) start(lv0); }, 900); return; }
+    VHid = null;
     if (st) SFX.line(); else SFX.fail();
     turtle(st ? "swim" : "peek");
     var prev = save.levels[L.id] || { stars: 0, best: 0 };
@@ -784,7 +808,7 @@
     var ok = S.cleared, r = RUN;
     // the picture of the day: the tallest stack that stood (a later, shorter level does not replace it)
     if (r.mode !== "tut") { var shot = stackShot(); if (!r.pic || (ok && shotH(shot) >= shotH(r.pic))) r.pic = shot; }
-    r.named += named(); r.lost += S.lost.length;
+    r.named += named(); r.lost += S.lost.length; r.wrong = (r.wrong || 0) + (S.wrong || 0);
     if (r.mode === "tut") {
       if (ok) { SFX.line(); r.lvl++; } else { SFX.fail(); toast("Not quite: try that one again."); }
       if (r.lvl > TUTORIAL.length) {
@@ -799,7 +823,7 @@
     }
     if (ok) { r.cleared++; r.marks.push(S.lost.length ? "\u{1F7E8}" : "\u{1F7E9}"); r.lvl++; r.attempt = 0; SFX.line(); turtle("swim"); var spare = L.list.length - S.i; toast("Level " + (r.lvl - 1) + " loaded" + (spare > 0 ? ", " + spare + " left unneeded" : "") + ". Next: level " + r.lvl + ".", true); /* a level cleared lands as a stamped seal */ }
     else { r.lives--; r.marks.push("\u{1F7E5}"); r.attempt++; SFX.fail(); turtle("peek"); if (r.lives > 0) toast((S.cause === "overboard" ? "Too many overboard. " : "Below the line. ") + r.lives + (r.lives === 1 ? " life" : " lives") + " left: the same cargo again for level " + r.lvl + "."); }
-    if (r.mode === "daily") { save.run = { day: dayNo, lvl: r.lvl, lives: r.lives, cleared: r.cleared, named: r.named, lost: r.lost, marks: r.marks, attempt: r.attempt, pic: r.pic }; store(); }
+    if (r.mode === "daily") { save.run = { day: dayNo, lvl: r.lvl, lives: r.lives, cleared: r.cleared, named: r.named, lost: r.lost, wrong: r.wrong || 0, marks: r.marks, attempt: r.attempt, pic: r.pic }; store(); }
     if (r.lives > 0) { pendT = setTimeout(function () { if (RUN === r) start(runLevel(r)); }, 900); return; }
     endRun();
   }
@@ -880,7 +904,7 @@
     if (save.results[dayNo]) { home(); return; }
     var sv = save.run && save.run.day === dayNo ? save.run : null;
     RUN = newRun("daily", dayNo);
-    if (sv) { RUN.lvl = sv.lvl; RUN.lives = sv.lives; RUN.cleared = sv.cleared; RUN.named = sv.named; RUN.lost = sv.lost; RUN.marks = sv.marks || []; RUN.attempt = sv.attempt || 0; RUN.pic = sv.pic || null; RUN.carryLost = sv.loadLost || 0; }
+    if (sv) { RUN.lvl = sv.lvl; RUN.lives = sv.lives; RUN.cleared = sv.cleared; RUN.named = sv.named; RUN.lost = sv.lost; RUN.marks = sv.marks || []; RUN.attempt = sv.attempt || 0; RUN.pic = sv.pic || null; RUN.carryLost = sv.loadLost || 0; RUN.wrong = sv.wrong || 0; }
     start(runLevel(RUN));
   }
   // The Captain's run: on Sundays, one extra run on a harder sea (the Daily's level 5 is its level 1: swell and wind
@@ -967,6 +991,8 @@
     window.addEventListener("keydown", function (e) {
       if (/^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName)) return;
       if (state === "last" && (e.key === " " || e.key === "Enter") && !onLiveButton(e)) { cont(); e.preventDefault(); return; }
+      // Space never scrolls the page while a load is on screen, whatever has focus (scorecard 6)
+      if (e.key === " " && !$("#play").hidden && !onLiveButton(e)) e.preventDefault();
       if (state !== "aim") return;
       if (e.key === "ArrowLeft") { move(e.shiftKey ? -3 : -8); e.preventDefault(); }
       else if (e.key === "ArrowRight") { move(e.shiftKey ? 3 : 8); e.preventDefault(); }

@@ -149,3 +149,23 @@ changes prompt answer lists).
   _redirects sends /deadreckoning(.html) and /logbook(.html) to /daily.html with 301s, and 404.html has a script
   fallback; 404 uses root paths for its CSS (the button lost its colour on nested paths), says "Play today's games",
   and its footer has Home. tests/server.js now honours _redirects and serves 404.html for missing pages.
+- 0.15.88 (chunks 2 and 3 together: they touch the same files, so they ship as one tested release).
+  Phone and copy: the game is called Atlas wherever players see it (fathoms.html keeps its address; the share line says
+  Atlas, and a pass has its own share mark ⏭️); seven progress boxes fit at 375 px; a bigger reveal map. Mystery: the
+  map stays open after a miss and the toast moves to the top while it is open; every clue so far shows (2 columns);
+  Quick keeps the wide layout; Done today only when both modes are done; one difficulty label; copy matches Quick (five
+  pins at 200) and "every missed pin costs 150" is gone. Ballast: the naming box and Continue sit above the deck, Space
+  never scrolls, Continue closes an open question as unnamed. Daily Voyage: Sail on scrolls to the new stop; the pin
+  map is capped on desktop so Lock in stays above the fold; the tan band near 70°N (Russia and Fiji drawn across 180°)
+  is gone from the Voyage and reveal maps. Home: one streak sentence, a plain count, "No. N" everywhere. How to play
+  describes the five games.
+  Difficulty from No. 28 (Friday 11 Dec), stated in How to play ("What changes from No. 28"):
+  Mystery country follows the week (MxWk sorts each week's MxPick countries by area: Monday largest, Saturday smallest;
+  Mystery city's list already does this by its d rating); Quick opens two clues on Monday and Tuesday (MxQe); the open
+  map says "Last pin: X km off, head Y"; 75 km find radius on screens 600 px or less (city). Crossings: par 2 Mon/Tue,
+  3 Wed/Thu/Sun, 4 Fri/Sat (lists3, routes from Nos. 1-27 excluded), a hint caps the score at 600, Hard practice.
+  Daily Voyage: pin points 25·exp(-km/290) (Saturday 175), the last stop the hardest (H4), closer Bigger pairs, more
+  Crossing options on easy days, Logbook single-date events with closer gaps. Atlas: even days rank by area, odd days
+  by largest city; shallowest answer 0; Kosovo (Pristina 204,925, Kosovo Agency of Statistics 2024 census; area 10,905
+  sq km, Britannica) joins from No. 28. Ballast: Voyages have 3 hearts per level; Daily deck 16 px narrower, loads of
+  5+ carry one fewer (line scaled), six choices from level 3, a wrong name -5 (save.run.wrong), Saturday one overboard.

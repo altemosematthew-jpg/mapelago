@@ -31,6 +31,8 @@
   // multiple-choice stop (no second try for 12), the pin is scored more strictly (650 km, was 900), the Bigger pair is
   // closer (6% to 18% apart), the mark's wrong cities are nearer, and the Logbook dates are 5 to 15 years apart.
   var SAT = N >= 29 && N < 1e5 && W.day === "Sat";
+  // From No. 28 (scorecard 6) the last stop is the hardest of the four: it plays a notch harder than the day itself
+  var T28 = N >= 28 && N < 1e5, H4 = T28 ? Math.min(1, H + 0.35) : H;
   // 1. a place: well known on Monday, less so later in the week
   var places = D.P.filter(function (p) { return W.f >= 1.1 ? p[4] === "city" : true; }), place;
   if (TUNE) { var pc = D.P.filter(function (p) { return p[4] === "city"; }), p0 = Math.floor(H * 0.6 * pc.length); places = pc.slice(p0, p0 + Math.ceil(0.4 * pc.length)); if (H >= 0.5) places = places.concat(D.P.filter(function (p) { return p[4] !== "city"; })); }
@@ -43,6 +45,7 @@
   if (TUNE) { lo = 1.06 + 0.5 * (1 - H); hi = lo + 0.25 + 0.3 * (1 - H); }
   // from No. 27 (scorecard 5) the Bigger pair is closer through the week: about 4% to 19% apart on a hard Friday
   if (TUNE && N >= 27) { lo = 1.04 + 0.45 * (1 - H); hi = lo + 0.15 + 0.3 * (1 - H); }
+  if (T28) { lo = 1.03 + 0.22 * (1 - H); hi = lo + 0.1 + 0.15 * (1 - H); } // scorecard 6: a real choice even on easy days
   if (SAT) hi = lo + 0.12;
   for (var t = 0; t < 4000 && !pair; t++) { var a = pick(famous), b = pick(famous), q = Math.max(a.area, b.area) / Math.min(a.area, b.area); if (a !== b && q >= lo && q <= hi) pair = [a, b]; }
   if (N >= 17 && N % 2 && window.BQ_DATA) {
@@ -61,6 +64,8 @@
     var wrong = nbA.concat(adj[B.cc] || []).filter(function (x) { return links.indexOf(x) < 0 && x !== A.cc && x !== B.cc && byCC[x]; });
     wrong = wrong.filter(function (x, i) { return wrong.indexOf(x) === i; });
     if (wrong.length < 3) continue;
+    // from No. 28 the wrong options must all border one of the two ends, and an easy day needs four or more of them
+    if (T28 && wrong.length < (H < 0.5 ? 4 : 3)) continue;
     var opts = [links[0]]; while (opts.length < 4) { var w = pick(wrong); if (opts.indexOf(w) < 0) opts.push(w); }
     for (var i = 3; i > 0; i--) { var j = Math.floor(r() * (i + 1)), tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp; }
     cross = { a: A, b: B, links: links, opts: opts };
@@ -71,18 +76,18 @@
   var ROT = N >= 17 ? ["deep", "first", "mark"][N % 3] : N % 2 ? "deep" : "first";
   if (ROT === "mark") {
     var cities = D.P.filter(function (p) { return p[4] === "city"; }), at = pick(cities), near = [];
-    var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (SAT ? 300 : TUNE ? 1500 - 900 * H : 1500) && d < (SAT ? 1500 : TUNE ? 7000 - 4000 * H : 7000) && p[1] !== at[1]; });
-    while (near.length < 3 && far.length) { var c3 = far.splice(Math.floor(r() * far.length), 1)[0]; if (near.every(function (x) { return km([x[2], x[3]], [c3[2], c3[3]]) > (SAT ? 150 : TUNE ? 800 - 500 * H : 800); })) near.push(c3); }
+    var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (SAT ? 300 : TUNE ? 1500 - 900 * H4 : 1500) && d < (SAT ? 1500 : TUNE ? 7000 - 4000 * H4 : 7000) && p[1] !== at[1]; });
+    while (near.length < 3 && far.length) { var c3 = far.splice(Math.floor(r() * far.length), 1)[0]; if (near.every(function (x) { return km([x[2], x[3]], [c3[2], c3[3]]) > (SAT ? 150 : TUNE ? 800 - 500 * H4 : 800); })) near.push(c3); }
     var mopts = [at].concat(near); for (var mi = 3; mi > 0; mi--) { var mj = Math.floor(r() * (mi + 1)), mt = mopts[mi]; mopts[mi] = mopts[mj]; mopts[mj] = mt; }
     LEGS.push({ kind: "mark", name: "Voyage", ask: "Which city is at the mark?", at: at, opts: mopts });
   } else if (ROT === "deep") {
     var fam = pick(D.FAM), ans = fam[1].filter(function (c) { return byCC[c]; }).sort(function (x, y) { return byCC[y].fame - byCC[x].fame; });
     // as in Fathoms from No. 16: the ten smallest countries sit halfway down, not at the bottom
     if (TUNE) { var TINY = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"], tn = ans.filter(function (c) { return TINY.indexOf(c) >= 0; }), rest = ans.filter(function (c) { return TINY.indexOf(c) < 0; }); if (tn.length && rest.length) ans = rest.slice(0, rest.length >> 1).concat(tn, rest.slice(rest.length >> 1)); }
-    LEGS.push({ kind: "deep", name: "Fathoms", ask: fam[0], answers: ans });
+    LEGS.push({ kind: "deep", name: "Atlas", ask: fam[0], answers: ans });
   } else {
-    var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(Boolean), e1, e2;
-    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? gap >= 5 && gap <= 15 : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
+    var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(function (f) { return f && !(T28 && f[2]); }), e1, e2; // from No. 28 only events with one agreed date
+    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? gap >= 5 && gap <= 15 : T28 ? gap >= Math.round(12 - 8 * H4) && gap <= Math.round(60 - 48 * H4) : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
     LEGS.push({ kind: "first", name: "Logbook", ask: "Which came first?", ev: r() < 0.5 ? [e1, e2] : [e2, e1] });
   }
 
@@ -111,7 +116,20 @@
     if (feats || !window.__WORLD) return; var Wd = window.__WORLD, Tr = Wd.transform;
     var arcs = Wd.arcs.map(function (a) { var x = 0, y = 0; return a.map(function (q) { x += q[0]; y += q[1]; return [x * Tr.scale[0] + Tr.translate[0], y * Tr.scale[1] + Tr.translate[1]]; }); });
     var ring = function (ix) { var o = []; ix.forEach(function (i, n) { var a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; o = o.concat(n ? a.slice(1) : a); }); return o; };
-    feats = Wd.objects.countries.geometries.map(function (g) { return g.type === "Polygon" ? [g.arcs.map(ring)] : g.type === "MultiPolygon" ? g.arcs.map(function (p) { return p.map(ring); }) : []; });
+    feats = Wd.objects.countries.geometries.map(function (g) { return wrap(g.type === "Polygon" ? [g.arcs.map(ring)] : g.type === "MultiPolygon" ? g.arcs.map(function (p) { return p.map(ring); }) : []); });
+  }
+  // A shape that crosses the 180th meridian (Russia's far east, Fiji) was drawn as one band across the map at about
+  // 70 N (scorecard 6). Such a polygon is unwrapped to run past 180 and drawn twice, once shifted a world to the west;
+  // the canvas edge clips whatever falls outside.
+  function wrap(polys) {
+    var out = [];
+    polys.forEach(function (p) {
+      var cross = p.some(function (rg) { return rg.some(function (q, i) { return i && Math.abs(q[0] - rg[i - 1][0]) > 180; }); });
+      if (!cross) { out.push(p); return; }
+      var east = p.map(function (rg) { return rg.map(function (q) { return [q[0] < 0 ? q[0] + 360 : q[0], q[1]]; }); });
+      out.push(east, east.map(function (rg) { return rg.map(function (q) { return [q[0] - 360, q[1]]; }); }));
+    });
+    return out;
   }
   function drawMap(cv, pin, ans) {
     decode(); var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); /* at most 2x and 4 million pixels (iPhone memory) */ cv.width = w * dpr; cv.height = h * dpr;
@@ -159,7 +177,7 @@
       $("#zin").onclick = function () { zoom(0.5); }; $("#zout").onclick = function () { zoom(2); };
       if (window.__WORLD) go(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = go; document.head.appendChild(sc); go(); }
       cv.onclick = function (e) { if (busy || (drag && drag.moved)) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
-      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
+      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (T28 ? (SAT ? 175 : 290) : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* from No. 28: 200 km off is about half marks (120 km on Saturday) */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
         var dir = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing(pin, ans) / 45) % 8], co = byName[L.place[1]];
         finishLeg(p, Math.round(d).toLocaleString("en-US") + " km off" + (d > 50 ? ": " + L.place[0] + " is to the " + dir + " of your pin." : ". Spot on.") + " It's in " + the(L.place[1] || L.place[0]) + (co ? ", " + co.cont : "") + ".");
         $("#say").insertAdjacentHTML("beforeend", ' <a href="https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(L.place[0] + (L.place[1] ? ", " + L.place[1] : "")) + '" target="_blank" rel="noopener">Read about ' + L.place[0] + "</a>"); };
@@ -197,7 +215,8 @@
         finishLeg(ok ? 25 : 0, (ok ? "Right: " : "No: ") + L.ev[w][1] + " came first, in " + L.ev[w][0] + "," + when + "."); box.onclick = null; };
     }
   }
-  $("#next").onclick = function () { G.at = G.pts.length; keep(); show(); };
+  // after Sail on, the new question comes into view at the top (scorecard 6: it stayed below the fold on a phone)
+  $("#next").onclick = function () { G.at = G.pts.length; keep(); show(); var k = $("#kind"); if (k && k.scrollIntoView && k.getBoundingClientRect().top < 0) k.scrollIntoView({ block: "start" }); };
 
   // ---------- the finish ----------
   function shareText() { var res = save.results[N]; return "Mapelago Daily Voyage No. " + N + " \u{1F422} " + res.score + " of 100\n" + res.pts.map(mark).join("") + "\n" + LEGS.map(function (l, i) { return l.name + " " + mark(res.pts[i] || 0); }).join(" · ") + "\nFour stops, one voyage. mapelago.com/daily.html"; }

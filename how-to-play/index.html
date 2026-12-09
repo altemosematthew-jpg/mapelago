@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Mapelago: a turtle, six colored tiles and the words Can you find today's city?">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="../ink.css?v=0.15.87">
+<link rel="stylesheet" href="../ink.css?v=0.15.88">
 </head>
 <body>
 <div class="wrap">
@@ -45,16 +45,18 @@
 </svg><span class="word">Mapelago</span></a></header>
   <main>
 <h1>How to play Mapelago</h1>
-<p class="lede">Mapelago starts every day with the <a href="#daily">Daily Voyage</a>, four short stops from the best games. Its first game, Mystery, is a daily puzzle with one mystery city: you earn clues by sliding tiles on a small board, then pin the city on a world map. A game takes about three minutes. Rather guess a country? Switch Mystery to <a href="#mystery-country">Country</a>: it plays by the same rules.</p>
+<p class="lede">Mapelago has five daily games: the <a href="#daily">Daily Voyage</a> (four short stops), <a href="#mystery">Mystery</a> (find today's city or country), <a href="#fathoms">Atlas</a> (name the answer nobody else would), <a href="#crossings">Crossings</a> (name the countries along a border route) and <a href="#ballast">Ballast</a> (load a ship with real countries). Each takes a few minutes. Everyone gets the same puzzles, and new ones arrive at midnight, your time.</p>
 
 <h2 id="daily">The Daily Voyage</h2><span id="bigger"></span>
-<p>The <a href="../daily.html">Daily Voyage</a> is four stops in a few minutes: Pin (put a place on a blank map), Bigger (pick the bigger of two), Crossing (name the country that lies between two others), then, in turn, Fathoms (a naming prompt), Logbook (which came first?) or Voyage (which city is at the mark?). Each stop is worth up to 25 points, so a perfect voyage scores 100. Dead Reckoning, Bigger?, Logbook and the old Voyage live on as its stops, and their days count toward the Daily Voyage streak.</p>
+<p>The <a href="../daily.html">Daily Voyage</a> is four stops in a few minutes: Pin (put a place on a blank map), Bigger (pick the bigger of two), Crossing (name the country that lies between two others), then, in turn, Atlas (a naming prompt), Logbook (which came first?) or Voyage (which city is at the mark?). Each stop is worth up to 25 points, so a perfect voyage scores 100. Dead Reckoning, Bigger?, Logbook and the old Voyage live on as its stops, and their days count toward the Daily Voyage streak.</p>
 
-<h2>The four steps</h2>
+<h2 id="mystery">Mystery, the find-the-place game</h2>
+<p><a href="../city.html">Mystery</a> has one mystery city a day, and a <a href="#mystery-country">Country</a> switch with a country to find. New players start in Quick mode: no tiles, one clue to start, a new clue after each missed pin, and five pins; a find on pin 1 scores 1,000, and each missed pin costs 200. Pick Tiles before your first move for the tile game below.</p>
+<h2>The four steps in Tiles</h2>
 <ol>
   <li>Slide the tiles. Swipe on a phone, or use the arrow keys or the on-screen arrows. Two tiles with the same number join into one tile worth double.</li>
   <li>Earn clues. The first time you make a new tile size, the game gives you a clue about the city.</li>
-  <li>Drop a pin. Open the map whenever you like and tap where you think the city is. You get three pins.</li>
+  <li>Drop a pin. Open the map whenever you like and tap where you think the city is. You get three pins (five in Quick mode).</li>
   <li>Read the miss. A pin that misses tells you how far off it was, which way to go, and whether you are already in the right country. It also opens the next clue for free.</li>
 </ol>
 
@@ -71,7 +73,7 @@
 <p>The tiles change color as they grow, from open water to land, like the depths on a sea chart.</p>
 
 <h2>Scoring</h2>
-<p>You start with 1,000 points. Every move costs 6 points and every missed pin costs 150. Put a pin within 50 km of the city and you've found it. Your score is the points you have left.</p>
+<p>You start with 1,000 points. Every move costs 6 points, and a missed pin costs 50 to 150, less the closer it lands. Put a pin within 50 km of the city and you've found it (from No. 28, within 75 km on a phone-sized screen, 600 px wide or less). Your score is the points you have left.</p>
 <!-- mx-scoring: the new scoring (review/scoring.md) -->
 <p>From No. 14 (27 November 2026), in both Mystery city and Mystery country, each new tile size, up to 64, adds half its value back the first time you make it: a 4 adds 2, a 16 adds 8, a 64 adds 32. A missed pin costs 50 points if it lands within 250 km of the answer, rising evenly to 150 at 2,000 km or more. A find with no moves is still the only way to score 1,000: a tile never pays back the moves it took to make.</p>
 <p>The end card shows the sum, for example "1,000 − 8 moves × 6 + 14 tile bonus − 1 missed pin (50) = 916", and one to three stars: three at 850 or more, two at 650, one at 400. Quick mode keeps its own scoring (1,000 on the first pin, 800 on the second, and so on) and gets the stars too. A round you started before the change keeps the scoring it began with.</p>
@@ -108,9 +110,9 @@
 <p>From No. 14 you can also play Mystery country in Quick mode, as in Mystery city: pick it before your first move. There are no tiles. You get one clue to start, a new clue after each missed pin, and five pins. A find on the first pin scores 1,000, on the second 800, and so on down to 200; five misses score up to 100 by how close your best pin came.</p>
 <!-- /mx-country-rules -->
 
-<h2 id="fathoms">Atlas: Fathoms, the naming game</h2>
+<h2 id="fathoms">Atlas, the naming game</h2>
 <!-- rules:fathoms -->
-<p><a href="../fathoms.html">Fathoms</a> is Mapelago&#x27;s daily naming game. You get seven prompts, such as a country that borders Germany or a capital city in Africa. Each prompt has many right answers, and you give one. Every right answer scores between 250 and 1,000 fathoms, by its place in that prompt&#x27;s own list of right answers: the deepest answer scores 1,000, the shallowest 250 (0 on Saturdays, from No. 29), and the rest in between. The list runs from the country with the biggest largest city to the one with the smallest; from No. 27 the ten smallest countries by area always score 625, halfway (500 on Saturdays, from No. 29). A wrong answer or a pass scores nothing. Seven prompts make up to 7,000 a day. After each prompt you see every right answer, deepest first. Everyone gets the same seven prompts, and new ones arrive at midnight, your time.</p>
+<p><a href="../fathoms.html">Atlas</a> is Mapelago&#x27;s daily naming game. You get seven prompts, such as a country that borders Germany or a capital city in Africa. Each prompt has many right answers, and you give one. Every right answer scores between 250 and 1,000 fathoms, by its place in that prompt&#x27;s own list of right answers: the deepest answer scores 1,000, the shallowest 250 (0 on Saturdays, from No. 29), and the rest in between. The list runs from the country with the biggest largest city to the one with the smallest; from No. 27 the ten smallest countries by area always score 625, halfway (500 on Saturdays, from No. 29). A wrong answer or a pass scores nothing. Seven prompts make up to 7,000 a day. After each prompt you see every right answer, deepest first. Everyone gets the same seven prompts, and new ones arrive at midnight, your time.</p>
 <!-- /rules:fathoms -->
 
 <h2>The world in earlier years</h2>
@@ -126,10 +128,20 @@
 <p><a href="../ballast.html">Ballast</a> is Mapelago&#x27;s load-the-ship game. Real country outlines, all drawn at the same scale, come one at a time. Press and drag a country and it follows your finger; tap to turn it; let go and it drops from exactly there. The stack obeys gravity, and a country is lost only if it falls in the sea. To clear a level, the stack has to stand above the load line for two seconds. Daily Ballast is one run a day with the same cargo for everyone: level 1 is easy and every level after is harder, with more countries, a higher line, then swell, wind and long awkward shapes, in a new region each level. There&#x27;s no top level. You have three lives; a load fails if a third country goes overboard or the cargo runs out below the line. After you place a country you can name it for bonus points, and your score is 100 for each level cleared plus 10 for each name. Endless practice is the same climb with a random cargo. On the thirty voyages you earn each country by answering a question about it first: a wrong answer costs nothing, but you get a plain crate instead.</p>
 <!-- /rules:ballast -->
 
+<h2 id="from-28">What changes from No. 28</h2>
+<p>From No. 28, on Friday 11 December 2026, the week gets steeper in every game: Monday stays gentle and Saturday asks more. Earlier numbers, archive games included, keep the rules they had.</p>
+<ul>
+  <li><strong>Mystery country</strong>: the answer follows the week, from the largest countries on Monday to the smallest on Saturday. In Quick mode (city and country) Monday and Tuesday start with two clues; the other days start with one. After a miss, the map now says how far off your last pin was and which way to head.</li>
+  <li><strong>Crossings</strong>: par rises through the week, from 2 countries on Monday and Tuesday to 3 midweek and on Sunday, and 4 on Friday and Saturday. Routes played before No. 28 aren&#x27;t used again. Taking a hint caps your score at 600. Practice has a new Hard button for a Saturday-style route.</li>
+  <li><strong>Daily Voyage</strong>: the Pin stop is stricter. A pin 200 km off scores about half its 25 points (on Saturdays about a third). The last stop of the day is the hardest, Bigger pairs are closer in size and Crossing offers more choices on easy days, and Logbook uses only events with a single agreed date, closer together in time.</li>
+  <li><strong>Atlas</strong>: what counts as deep now takes turns. On even-numbered days the list runs by area, so the smaller the country the deeper the answer; on odd-numbered days it runs by largest city, as before. The shallowest right answer scores 0 every day, not 250. Kosovo (capital Pristina, area 10,905 square kilometres) joins the countries Atlas accepts.</li>
+  <li><strong>Ballast</strong>: in Daily Ballast the deck is a little narrower, so level 1 needs real aiming, and each load of five or more countries carries one fewer. From level 3 the naming question has six choices instead of four, and a wrong name costs 5 points (skipping costs nothing). On Saturdays only one country may go overboard. On the voyages you now get three tries at each level, and the stars you earn stay yours.</li>
+</ul>
+
 <h2>Good to know</h2>
 <ul>
   <li>Everyone in the world gets the same city and the same starting tiles, so you can compare results with friends.</li>
-  <li>New puzzles arrive at midnight, your time. In every game Monday is the easiest day and Saturday the hardest. From No. 29 Saturday has its own rules: in the Daily Voyage one try at each choice and a stricter pin; in Crossings the longest or least-known routes; in Mystery each move costs 10 and a missed Quick pin 250; in Atlas the shallowest right answer scores 0.</li>
+  <li>New puzzles arrive at midnight, your time. In every game Monday is the easiest day and Saturday the hardest. From No. 29 Saturday has its own rules: in the Daily Voyage one try at each choice and a stricter pin; in Crossings the longest or least-known routes; in Mystery each move costs 10 and a missed Quick pin 250; in Atlas the shallowest right answer scores 0; in Daily Ballast only one country may go overboard.</li>
   <li>If no tile can move, or your points reach zero, the board locks and you have to pin with the clues you have.</li>
   <li>Your result is a row of colored squares with arrows. It never shows the city, so it's safe to post.</li>
   <li>You can change how the game looks. Tap the half-filled circle at the top of the game and pick one of six looks. The rules and the scoring are the same in every one.</li>
@@ -151,6 +163,6 @@
     <a href="../privacy/">Privacy</a>
   </nav>
 </div>
-<script src="../analytics.js?v=0.15.87" defer></script>
+<script src="../analytics.js?v=0.15.88" defer></script>
 </body>
 </html>

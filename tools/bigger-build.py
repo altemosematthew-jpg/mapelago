@@ -67,7 +67,7 @@ BODY = """
   </section>
   <section id="before" class="panel" hidden>
     <h2>Before the merge</h2>
-    <p>Bigger city? and Bigger country? became one game, Bigger?, on Episode 14. Earlier episodes are on their own pages.</p>
+    <p>Bigger city? and Bigger country? became one game, Bigger?, on No. 14. Earlier days are on their own pages.</p>
     <div class="row2"><a class="act" href="bigger-city.html">Bigger city?</a><a class="act" href="bigger-country.html">Bigger country?</a></div>
   </section>
   <section id="done" hidden>

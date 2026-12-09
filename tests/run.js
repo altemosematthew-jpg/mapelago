@@ -65,7 +65,7 @@ async function page(b, url, opts = {}) {
       const { ctx, p } = await page(b, U + "crossings.html", { wait: 1500 });
       const k = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, letters: document.querySelectorAll(".top .word .ink-l").length, num: document.querySelector("#num").textContent,
         frames: document.querySelectorAll(".ink-frame").length, rim: document.querySelectorAll("#map [data-ink-copy] path").length, css: !!document.querySelector('link[href^="ink.css?v="]') }));
-      check(k.css && k.bg === "rgb(16, 19, 22)" && k.letters >= 9 && /^Episode \d+/.test(k.num) && k.frames >= 2 && k.rim > 50, "ink: the standard look is Ink & Lantern (dark page, hand-set title, Episode N, inked panels, shaded and hatched land)", JSON.stringify(k));
+      check(k.css && k.bg === "rgb(16, 19, 22)" && k.letters >= 9 && /^No\. \d+/.test(k.num) && k.frames >= 2 && k.rim > 50, "ink: the standard look is Ink & Lantern (dark page, hand-set title, Episode N, inked panels, shaded and hatched land)", JSON.stringify(k));
       check(!p.errs.length, "ink: no errors", p.errs.join("; "));
       await ctx.close();
       const o = await page(b, U + "bigger-city.html#day-14", { storage: { "dailycity:look": "night" }, wait: 1200 });
@@ -565,7 +565,7 @@ async function page(b, url, opts = {}) {
         check(lang === "Languages: Hebrew and Arabic", "review: the languages clue reads 'Languages: Hebrew and Arabic' once", lang);
         // one name: the share says Mystery country, the header says No. 12, and the link is unchanged
         const sh = await p.evaluate(() => ({ share: document.querySelector("#endBody .share").textContent, num: document.querySelector("#num").textContent }));
-        check(sh.share.startsWith("Mapelago Mystery country No. 12 \u{1F422} ") && /mapelago\.com\/country\.html#(c-12-|b-mn-12-)/.test(sh.share) && /^Episode 12 · [a-z ]+$/.test(sh.num) && !/Countries/.test(sh.share), "review: the share and the header say Mystery country / No. 12", JSON.stringify(sh));
+        check(sh.share.startsWith("Mapelago Mystery country No. 12 \u{1F422} ") && /mapelago\.com\/country\.html#(c-12-|b-mn-12-)/.test(sh.share) && /^No\. 12 · [a-z ]+$/.test(sh.num) && !/Countries/.test(sh.share), "review: the share and the header say Mystery country / No. 12", JSON.stringify(sh));
         await ctx.close();
       }
       for (const link of ["#c-12-640-2", "#b-mn-12-0-640"]) {
@@ -596,7 +596,7 @@ async function page(b, url, opts = {}) {
         const p5 = await ctx.newPage(); await p5.goto(U + "country.html#day-5", { waitUntil: "domcontentloaded" }); await p5.waitForFunction(() => window.__lf);
         const g5 = await p5.evaluate(() => __lf.P.city); await p5.close();
         const a = await p.evaluate(() => ({ num: document.querySelector("#num").textContent, ban: !document.querySelector("#arcBan").hidden, name: __lf.P.city }));
-        check(/^Episode 5 · [a-z ]+ · archive$/.test(a.num) && a.ban && a.name === g5, "review: #past-5 plays No. 5, marked as the archive", JSON.stringify([a, g5]));
+        check(/^No\. 5 · [a-z ]+ · archive$/.test(a.num) && a.ban && a.name === g5, "review: #past-5 plays No. 5, marked as the archive", JSON.stringify([a, g5]));
         await p.evaluate(() => __lf.confirmAt(__lf.home())); await p.waitForTimeout(3500);
         const s = await p.evaluate(() => ({ main: JSON.parse(localStorage.getItem("dailycity:country:v1")), arc: JSON.parse(localStorage.getItem("dailycity:country:archive:v1")), share: document.querySelector("#endBody .share").textContent }));
         check(!Object.keys(s.main.results).length && !s.main.games[5] && s.arc.results[5] && s.arc.results[5].won && s.share.startsWith("Mapelago Mystery country No. 5 (archive) \u{1F422}"), "review: an archive round saves apart and never touches results or streaks", JSON.stringify([Object.keys(s.main.results), s.arc && s.arc.results, s.share.split("\n")[0]]));
@@ -1594,6 +1594,89 @@ async function page(b, url, opts = {}) {
       const f = await p.evaluate(() => { const a = document.querySelector("a.play"); return { txt: a.textContent, bg: getComputedStyle(a).backgroundColor, home: [...document.querySelectorAll("nav.foot a")].some((x) => x.textContent === "Home" && /mapelago\.com\/$/.test(x.href)) }; });
       check(f.txt === "Play today's games" && f.bg === "rgb(180, 35, 125)" && f.home, "404 page: the standard button colour, 'Play today's games', and a footer link home", JSON.stringify(f));
       await ctx.close(); s2.close();
+    }
+    // ---- W11 (scorecard 6, phone and copy): Atlas name and share, Mystery map after a miss, every clue, Quick layout,
+    // the 75 km phone radius from No. 28, Ballast question above the deck, Daily Voyage pin button, How to play, home
+    {
+      const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+      const rd = (f) => fs.readFileSync(path.join(root, f), "utf8");
+      const fa = rd("fathoms.html"), ga = rd("games/index.html"), ht = rd("how-to-play/index.html");
+      check(/<title>Atlas: /.test(fa) && /How to play Atlas/.test(fa) && /Atlas No\. \$\{k\}/.test(fa) && />Atlas<\/a><\/h2>/.test(ga) && !/Play Fathoms|>Atlas: Fathoms</.test(ga + ht), "atlas: the game is called Atlas wherever players see it, its share line included");
+      check(/five daily games: the <a href="#daily">Daily Voyage<\/a>.*Mystery.*Atlas.*Crossings.*Ballast/.test(ht) && /<h2 id="mystery">/.test(ht) && !/every missed pin costs 150/.test(ht), "how to play: the intro names the five games, Mystery has its own section, no flat 150 a miss");
+      check(!/costs 150 and opens/.test(rd("country.html")) && /Quick mode gives five/.test(rd("city.html")) && /Quick mode gives five/.test(rd("country.html")) && !/200 a miss\. 5 pins, |5 pins, 200 a miss\. 5 pins/.test(rd("city.html")), "mystery: the copy matches Quick (five pins, 200 a miss) and drops 'every missed pin costs 150'");
+      const at = await page(b, U + "fathoms.html#day-26", { ctx: { viewport: { width: 375, height: 667 } }, wait: 1000 });
+      await at.p.click("#fpass"); await at.p.waitForTimeout(400);
+      const a1 = await at.p.evaluate(() => ({ dots: [...document.querySelectorAll("#dots li")].map((l) => l.getBoundingClientRect().right), mini: (document.querySelector("canvas.mx-mini") || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height }));
+      for (let i = 0; i < 6; i++) { await at.p.click("#fnext"); await at.p.waitForTimeout(200); await at.p.click("#fpass"); await at.p.waitForTimeout(200); }
+      await at.p.click("#fnext"); await at.p.waitForTimeout(400);
+      const sh = await at.p.evaluate(() => document.querySelector("#shareText").textContent);
+      check(a1.dots.length === 7 && a1.dots.every((r) => r <= 375) && /^Mapelago Atlas No\. 26 /.test(sh) && /\n(⏭️){7}\n/.test(sh) && /⏭️ pass/.test(sh), "atlas: seven progress boxes fit at 375 px; a pass has its own share mark; the share says Atlas", JSON.stringify([a1.dots, sh]));
+      await at.ctx.close();
+      const m = await page(b, U + "city.html", { storage: { "dailycity:mode": "tiles" }, ctx: { viewport: { width: 390, height: 844 } }, wait: 1300 });
+      await m.p.evaluate(() => { document.querySelector("#pinBtn").click(); }); await m.p.waitForTimeout(500);
+      await m.p.evaluate(() => __lf.confirmAt([0, 0])); await m.p.waitForTimeout(400);
+      const toastTop = await m.p.evaluate(() => document.querySelector("#toast").getBoundingClientRect().top);
+      await m.p.waitForTimeout(1300);
+      const mm = await m.p.evaluate(() => ({ open: !document.querySelector("#mapModal").hidden, title: document.querySelector("#mapTitle").textContent }));
+      check(mm.open && /^Pin 2 of 3/.test(mm.title) && toastTop < 120, "mystery: after a miss the map stays open for the next pin, and the toast sits at the top, clear of the zoom buttons", JSON.stringify([mm, toastTop]));
+      await m.p.evaluate(() => document.querySelector("#closeMap").click());
+      const dirs = ["left", "up", "right", "down"]; for (let i = 0; i < 300; i++) { if (await m.p.evaluate(() => document.querySelectorAll("#clues .clue").length) >= 4) break; await m.p.evaluate((d) => __lf.move(d), dirs[i % 4]); }
+      const cl = await m.p.evaluate(() => [...document.querySelectorAll("#clues .clue")].map((c) => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.width > 0; }));
+      check(cl.length >= 4 && cl.every(Boolean), "mystery: every clue so far is on screen (no sideways carousel)", JSON.stringify(cl));
+      await m.ctx.close();
+      const tall = await page(b, U + "city.html", { storage: { "dailycity:mode": "tiles" }, ctx: { viewport: { width: 390, height: 800 } }, wait: 1300 });
+      for (let i = 0; i < 300; i++) { if (await tall.p.evaluate(() => document.querySelectorAll("#clues .clue").length) >= 4) break; await tall.p.evaluate((d) => __lf.move(d), dirs[i % 4]); }
+      await tall.p.waitForTimeout(400);
+      const pb = await tall.p.evaluate(() => document.querySelector("#pinBtn").getBoundingClientRect().bottom);
+      check(pb <= 800, "mystery: with four clues open the Drop button stays on an 800 px screen", String(pb));
+      await tall.ctx.close();
+      const q = await page(b, U + "city.html", { desktop: true, ctx: { viewport: { width: 1280, height: 800 } }, wait: 1200 });
+      await q.p.evaluate(() => document.querySelector('#mxMode [data-m="quick"]').click()); await q.p.waitForTimeout(300);
+      const qw = await q.p.evaluate(() => [document.querySelector(".app").getBoundingClientRect().width, !!document.querySelector("#soundBtn, [aria-label*='ound']")]);
+      check(qw[0] > 900 && qw[1], "mystery: Quick keeps the wide layout and the sound button at desktop", JSON.stringify(qw));
+      await q.ctx.close();
+      const near = async (d) => { const t = await page(b, U + "city.html#day-" + d, { ctx: { viewport: { width: 390, height: 844 } }, wait: 1300 }); await t.p.evaluate(() => __lf.confirmAt([__lf.P.lon, __lf.P.lat + 0.58])); await t.p.waitForTimeout(1600); const r = await t.p.evaluate(() => __lf.S().won); await t.ctx.close(); return r; };
+      const r27 = await near(27), r28 = await near(28);
+      check(!r27 && r28, "mystery: from No. 28 a pin 64 km off finds the city on a phone-sized screen (75 km), not before", JSON.stringify([r27, r28]));
+      const dn = await page(b, U + "index.html", { storage: { "dailycity:v2": JSON.stringify({ games: {}, results: { 26: { won: true, score: 800, pins: 1 } } }) }, wait: 900 });
+      const d1 = await dn.p.evaluate(() => { const c = MXS.info().find((s) => s.game.id === "city"); return [c.doneToday, document.body.innerText.includes("To be continued"), (document.querySelector(".mx-site") || {}).textContent || ""]; });
+      check(d1[0] === false && !d1[1] && !/of today.s \d+ played/.test(d1[2]), "home: Mystery is done today only with both modes; one streak sentence; a plain count of games left", JSON.stringify(d1));
+      await dn.ctx.close();
+      const bl = await page(b, U + "ballast.html", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, ctx: { viewport: { width: 390, height: 664 } }, wait: 1200 });
+      const bq = await bl.p.evaluate(() => { const nb = document.querySelector("#nameBox").getBoundingClientRect(), st = document.querySelector("#stage").getBoundingClientRect(), dr = document.querySelector("#dropBtn").getBoundingClientRect(), c = document.querySelector("#contBtn"); const ev = new KeyboardEvent("keydown", { key: " ", cancelable: true, bubbles: true }); document.body.dispatchEvent(ev); return { above: nb.bottom <= st.top, cont: !!c.closest("#nameBox"), drop: dr.bottom <= innerHeight, space: ev.defaultPrevented }; });
+      check(bq.above && bq.cont && bq.drop && bq.space, "ballast: question and Continue above the play field, deck and controls on a 664 px screen, Space never scrolls", JSON.stringify(bq));
+      await bl.ctx.close();
+      const dv = await page(b, U + "daily.html#day-26", { desktop: true, ctx: { viewport: { width: 1280, height: 720 } }, wait: 1200 });
+      const lk = await dv.p.evaluate(() => document.querySelector("#lock").getBoundingClientRect().bottom);
+      check(lk <= 720, "daily voyage: Lock in my pin is above the fold at 1280 x 720", String(lk));
+      await dv.ctx.close();
+    }
+    // ---- W12 (scorecard 6, difficulty from No. 28): Mystery country follows the week, Quick opens two clues on Monday
+    // and Tuesday, the map says where the last pin was, Crossings par by weekday with the hint cap, Atlas takes Kosovo,
+    // Daily Ballast's Saturday overboard limit, and How to play states it all
+    {
+      const pick = async (n) => { const x = await page(b, U + "country.html?w12=" + n + "#day-" + n, { wait: 900, storage: { "dailycity:country:mode": "quick" } }); const r = await x.p.evaluate(() => [__lf.P.city, document.querySelectorAll("#clues > .clue.open, .clues > .clue.open").length]); await x.ctx.close(); return r; };
+      const c27 = await pick(27), c31 = await pick(31), c33 = await pick(33), c36 = await pick(36);
+      check(c27[0] === "Bahrain" && c31[0] === "Venezuela" && c36[0] === "Qatar", "mystery country: No. 27 is unchanged; from No. 28 Monday has the largest country of its week and Saturday the smallest", JSON.stringify([c27, c31, c36]));
+      check(c27[1] === 1 && c31[1] === 2 && c33[1] === 1, "mystery quick: Monday and Tuesday open with two clues from No. 28, other days with one", JSON.stringify([c27, c31, c33]));
+      const mm = await page(b, U + "city.html#day-26", { wait: 900 });
+      await mm.p.evaluate(() => { const o = document.querySelector("#pinBtn"); o && o.click(); }); await mm.p.waitForTimeout(400);
+      await mm.p.evaluate(() => __lf.confirmAt([0, -80])); await mm.p.waitForTimeout(1800);
+      const mh = await mm.p.evaluate(() => [document.querySelector("#mapModal").hidden, document.querySelector("#mapHint").textContent]);
+      check(mh[0] === false && /^Last pin: [\d,]+ km off, head (north|south|east|west|northeast|northwest|southeast|southwest)\. /.test(mh[1]), "mystery: after a miss the open map says how far off the last pin was and which way to head", JSON.stringify(mh));
+      await mm.ctx.close();
+      const cr = await page(b, U + "crossings.html", { wait: 500 });
+      const pars = await cr.p.evaluate(() => [27, 28, 29, 31, 32, 33, 34, 35, 36, 37].map((n) => { const d = __cross.daily(n); return [n, __cross.dist[d.from][d.to] - 1, !!d.cap]; }));
+      check(pars.filter((x) => x[0] >= 28).every((x) => x[2] && x[1] === [3, 2, 2, 3, 3, 4, 4][(x[0] + 5) % 7]) && !pars[0][2], "crossings: from No. 28 par is 2 on Monday and Tuesday, 3 midweek and Sunday, 4 on Friday and Saturday, with the hint cap", JSON.stringify(pars));
+      await cr.ctx.close();
+      const fk = async (n) => { const x = await page(b, U + "fathoms.html?w12=" + n + "#day-" + n, { wait: 600 }); const r = await x.p.evaluate(() => { try { return __fath.cap("XK"); } catch (e) { return null; } }); await x.ctx.close(); return r; };
+      check(await fk(27) === null && await fk(28) === "Pristina", "atlas: Kosovo (capital Pristina) is an answer from No. 28, not before");
+      const bl = await page(b, U + "ballast.html", { wait: 500 });
+      const sp = await bl.p.evaluate(() => [__ballast.dailyLevel(29, 3).spare, __ballast.dailyLevel(33, 3).spare, __ballast.dailyLevel(28, 1).deck < __ballast.dailyLevel(27, 1).deck]);
+      check(sp[0] === 1 && sp[1] == null && sp[2], "ballast: from No. 29 Saturday allows one overboard; weekdays keep the default; the No. 28 deck is narrower", JSON.stringify(sp));
+      await bl.ctx.close();
+      const ht = require("fs").readFileSync(require("path").join(__dirname, "../how-to-play/index.html"), "utf8");
+      check(/<h2 id="from-28">What changes from No\. 28<\/h2>/.test(ht) && /Friday 11 December 2026/.test(ht) && /caps your score at 600/.test(ht) && /200 km off scores about half/.test(ht) && /scores 0 every day/.test(ht) && /six choices/.test(ht) && /three tries at each level/.test(ht), "how to play: the No. 28 rules are stated, with the date");
     }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {

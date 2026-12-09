@@ -10,7 +10,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bigger? Which city or country is bigger | Mapelago</title>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Bigger?","url":"https://mapelago.com/bigger.html","description":"Ten pairs a day, cities and countries in turn: tap the one with more people, or the one with more land. Free, one minute, the same for everyone.","image":"https://mapelago.com/og-bigger.png","applicationCategory":"GameApplication","genre":["Puzzle","Geography","Word"],"operatingSystem":"Any","browserRequirements":"Requires JavaScript","gamePlatform":"Web browser","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Mapelago","url":"https://mapelago.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Atlas","url":"https://mapelago.com/bigger.html","description":"Ten pairs a day, cities and countries in turn: tap the one with more people, or the one with more land. Free, one minute, the same for everyone.","image":"https://mapelago.com/og-bigger.png","applicationCategory":"GameApplication","genre":["Puzzle","Geography","Word"],"operatingSystem":"Any","browserRequirements":"Requires JavaScript","gamePlatform":"Web browser","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Mapelago","url":"https://mapelago.com/"}}</script>
 <meta name="description" content="Ten pairs a day, cities and countries in turn: tap the one with more people, or the one with more land. Free, one minute, the same for everyone.">
 <link rel="canonical" href="https://mapelago.com/bigger.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -28,7 +28,7 @@
 <meta property="og:image" content="https://mapelago.com/og-bigger.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Fathoms on Mapelago: a turtle and the words How deep can you go?">
+<meta property="og:image:alt" content="Atlas on Mapelago: a turtle and the words How deep can you go?">
 <meta name="twitter:card" content="summary_large_image">
 <script>
 // Use the look the player picked in the mystery city game.
@@ -360,7 +360,9 @@ a.act{text-decoration:none}
 @media (min-width:700px){.app{padding-top:24px}}
 
 .lede{margin:0 0 12px;font-size:16px;font-weight:600}
-.dots{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.dots{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+/* scorecard 6: a bigger answer map after each reveal */
+body canvas.mx-mini{height:160px}
 .dots li{height:28px;display:grid;place-items:center;border:2px dashed var(--muted);border-radius:6px}
 .dots li.done{border:2px solid var(--ink);background:var(--paper)}
 .dots li.now{border:3px solid var(--accent);background:var(--paper)}
@@ -419,7 +421,7 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}
 #done .score b{font-size:48px}#bqRecap{margin:10px 0;padding-left:20px}#bqRecap li{margin:3px 0}#bqRecap li.w{opacity:.75}#bqRecap span{color:var(--ink-2);font-size:13px}
 #before .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.87">
+<link rel="stylesheet" href="ink.css?v=0.15.88">
 </head>
 <body>
 <div class="app">
@@ -454,7 +456,7 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}
   </section>
   <section id="before" class="panel" hidden>
     <h2>Before the merge</h2>
-    <p>Bigger city? and Bigger country? became one game, Bigger?, on Episode 14. Earlier episodes are on their own pages.</p>
+    <p>Bigger city? and Bigger country? became one game, Bigger?, on No. 14. Earlier days are on their own pages.</p>
     <div class="row2"><a class="act" href="bigger-city.html">Bigger city?</a><a class="act" href="bigger-country.html">Bigger country?</a></div>
   </section>
   <section id="done" hidden>
@@ -479,9 +481,9 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}
   </footer>
 </div>
 <div id="toast" role="status"></div>
-<script src="site.js?v=0.15.87"></script>
-<script src="bigger-data.js?v=0.15.87"></script>
-<script src="bigger.js?v=0.15.87"></script>
-<script src="analytics.js?v=0.15.87" defer></script>
+<script src="site.js?v=0.15.88"></script>
+<script src="bigger-data.js?v=0.15.88"></script>
+<script src="bigger.js?v=0.15.88"></script>
+<script src="analytics.js?v=0.15.88" defer></script>
 </body>
 </html>
