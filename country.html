@@ -473,6 +473,12 @@ body:has(#mapModal:not([hidden])) #toast{top:calc(10px + env(safe-area-inset-top
 #clues .clue,[data-look] #clues .clue{flex:none;height:auto;min-height:34px;padding:4px 8px;font-size:12.5px;line-height:1.25;overflow:hidden}
 #clues .clue:only-child{grid-column:1/-1}
 @media (max-width:520px){.app:has(#clues .clue:nth-child(5)){--y5:40px}.app:has(#clues .clue:nth-child(5)):has(#askBtn:not([hidden])){--y5:84px}}
+/* 0.15.88 one-screen fix: compact clue cards; on short phones the list holds about two and a half rows and scrolls, newest in view */
+#clues,[data-look] #clues{gap:4px;grid-auto-rows:auto}
+#clues .clue,[data-look] #clues .clue{min-height:0;padding:3px 7px;font-size:12px;line-height:1.2}
+#clues .clue .dot{width:7px;height:7px;min-width:7px;margin-right:4px}
+#clues .clue svg,#clues .clue img{max-height:30px}
+@media (max-width:520px) and (max-height:760px){#clues,[data-look] #clues{max-height:112px;overflow-y:auto;overscroll-behavior:contain}}
 </style>
 <link rel="stylesheet" href="ink.css?v=0.15.88">
 </head>
@@ -737,5 +743,6 @@ if(sw)new MutationObserver(fresh).observe(sw,{childList:true,characterData:true,
 t.addEventListener("click",function(e){var li=e.target.closest("li");if(!li)return;var i=[].indexOf.call(t.children,li),k=c.children[i];if(k&&k.scrollIntoView)k.scrollIntoView({block:"nearest",inline:"start",behavior:"smooth"})});
 })();
 </script>
+<script>/* keep the newest clue in view when the clue list scrolls (short phones) */(function(){var c=document.getElementById("clues");if(!c||!window.MutationObserver)return;new MutationObserver(function(){if(c.scrollHeight>c.clientHeight){var f=c.querySelector(".clue.fresh")||c.lastElementChild;if(f)c.scrollTop=f.offsetTop-c.offsetTop-4}}).observe(c,{childList:true})})();</script>
 </body>
 </html>

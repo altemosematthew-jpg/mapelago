@@ -1257,7 +1257,7 @@
       };
       fit(); setTimeout(fit, 700); window.addEventListener("load", function () { setTimeout(fit, 400); }); window.addEventListener("resize", fit);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-      if (window.ResizeObserver) { var busy = false; new ResizeObserver(function () { if (busy) return; busy = true; fit(); requestAnimationFrame(function () { busy = false; }); }).observe(top); }
+      if (window.ResizeObserver) { var busy = false; new ResizeObserver(function () { if (busy) return; busy = true; requestAnimationFrame(function () { fit(); busy = false; }); }).observe(top); /* fit() in the next frame, not inside the observer: WebKit reports a resize loop otherwise (0.15.88, iPhone 13 Mystery country) */ }
     }
     inkIcons();
     // the home page: how many games are left today, as a plain count

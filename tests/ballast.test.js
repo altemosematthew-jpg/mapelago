@@ -265,7 +265,7 @@ module.exports = async function ({ b, U, page, check }) {
     const { ctx, p } = await page(b, U + "ballast.html", { storage: SEEN, ctx: { viewport: { width: 375, height: 667 } }, wait: 700 });
     const r = await p.evaluate(async () => {
       const B = __ballast; let n = 0; B.L().lineKm = Math.min(B.L().lineKm, 60); // a low line, so the first load always clears (the test is about the picture, not the bot)
-      while (B.run() && B.run().cleared < 1 && n++ < 30) { if (B.state() === "aim") { B.flat(); B.drop(); } B.settle(); B.tick(200); if (B.state() === "last") document.querySelector("#contBtn").click(); }
+      while (B.run() && B.run().cleared < 1 && n++ < 30) { if (B.state() === "aim") { B.flat(); B.drop(); } B.settle(); B.tick(200); if (B.state() === "last") { document.querySelector("#contBtn").click(); await new Promise((r) => setTimeout(r, 1700)); } } // Continue keeps an open question on screen for 1.5 s (0.15.88)
       const cleared = B.run().cleared; B.run().lives = 1; B.S().cleared = false; B.finish(); await new Promise((r) => setTimeout(r, 400));
       const res = B.save().results[Object.keys(B.save().results)[0]], c = document.createElement("canvas"); c.width = 400; c.height = 300;
       const drew = window.MX_SHARE_ART(c.getContext("2d"), { x: 0, y: 0, w: 400, h: 300 }), px = c.getContext("2d").getImageData(0, 0, 400, 300).data; let ink = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) ink++;

@@ -1507,7 +1507,7 @@ async function page(b, url, opts = {}) {
       const hand = await s.p.evaluate(() => !!document.querySelector(".mx-hand"));
       for (let i = 0; i < 7; i++) { await s.p.click("#fpass"); await s.p.waitForTimeout(150); await s.p.evaluate(() => { const n = document.querySelector("#fnext"); if (n) n.click(); }); await s.p.waitForTimeout(150); }
       const share = await s.p.evaluate(() => document.querySelector("#shareText").textContent);
-      check(!hand && /\nHatchling \u00B7 \u{1F419} 750\+ \u{1F41F} 400\+ \u{1F30A} 1\+ \u274C 0\nmapelago\.com\/fathoms\.html/u.test(share), "fathoms: no pointing finger at desktop; the share names the rank and the tiers", JSON.stringify([hand, share]));
+      check(!hand && /\nHatchling \u00B7 \u{1F419} 750\+ \u{1F41F} 400\+ \u{1F30A} 1\+ \u274C 0 \u23ED\uFE0F pass\nmapelago\.com\/fathoms\.html/u.test(share), "fathoms: no pointing finger at desktop; the share names the rank and the tiers", JSON.stringify([hand, share]));
       await s.ctx.close();
     }
     // ---- W7: Ballast: level 1 bites from No. 27, a half-typed name survives the next drop, an in-page "leave?" box, the menu's cargo line follows the run

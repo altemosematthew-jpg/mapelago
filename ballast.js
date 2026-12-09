@@ -163,10 +163,15 @@
     if (f <= 0.8) { lv.swell = Math.max(lv.swell, 2); lv.wind = Math.max(lv.wind, 1); }
     else if (f <= 1) lv.swell = Math.max(lv.swell, 1);
     // From No. 28 (scorecard 6): level 1 needs real aiming (a deck 16 px narrower again), each load carries one country
-    // fewer from four up (a slightly shorter run; the line drops in step), and Saturday allows only one overboard.
+    // fewer from five up (a slightly shorter run; the line drops in step but stays above the tallest piece), and Saturday allows only one overboard.
     if (day >= 28) {
       lv.deck = Math.max(150, lv.deck - 16);
-      if (lv.list.length > 4) { var e0 = 0, e1 = 0; lv.list.forEach(function (cc) { e0 += Math.sqrt(byCC[cc].a); }); lv.list = lv.list.slice(0, -1); lv.list.forEach(function (cc) { e1 += Math.sqrt(byCC[cc].a); }); lv.lineKm = Math.round(lv.lineKm * e1 / e0); }
+      if (lv.list.length > 4) { var e0 = 0, e1 = 0, keep = null; lv.list.forEach(function (cc) { e0 += Math.sqrt(byCC[cc].a); });
+        // the last piece goes, or the latest one whose going leaves a set no earlier day had
+        for (var j = lv.list.length - 1; j >= 0 && !keep; j--) { var t = lv.list.slice(0, j).concat(lv.list.slice(j + 1)); if (!setUsed[setKey(t)]) keep = t; }
+        lv.list = keep || lv.list.slice(0, -1); lv.list.forEach(function (cc) { e1 += Math.sqrt(byCC[cc].a); });
+        // and the line stays above every piece left, so no single country reaches it
+        lv.lineKm = Math.max(Math.round(lv.lineKm * e1 / e0), Math.round(tallest(lv) * 1.05)); }
       if (day >= 29 && f <= 0.8) lv.spare = Math.min(lv.spare == null ? 2 : lv.spare, 1);
     }
     return lv;
@@ -299,6 +304,7 @@
     $("#lvlMeta").setAttribute("aria-label", (hv >= 0 ? hv + " of 3 hearts. " : "") + L.region + ", " + L.list.length + " countries, load line " + L.lineKm + " kilometres");
     $("#tip").hidden = !L.tip; $("#tip").textContent = L.tip || ""; $("#skipTut").hidden = !(RUN && RUN.mode === "tut");
     $("#nameBox").hidden = L.name === "none"; $("#nameBox").dataset.mode = L.name === "type" ? "type" : "pick";
+    $("#nameBox").classList.toggle("six", !!(RUN && RUN.mode === "daily" && RUN.seed >= 28 && RUN.seed < 1e5 && RUN.lvl >= 3)); // room for six choices, reserved before fit()
     // an unanswered naming question survives a restart of the same level (scorecard 4): it stays open until it is answered
     if (!(asked && asked.answer === null && asked.lv === L.id && L.name !== "none" && L.name !== "earn")) asked = null; queued = null; dropping = null; $("#dropBtn").hidden = false; $("#dropBtn").disabled = false; $("#contBtn").hidden = true;
     $("#play").hidden = false; $("#done").hidden = true; $("#chart").hidden = true;
@@ -331,8 +337,8 @@
   function cont() {
     if (state !== "last" || cont.wait) return;
     $("#contBtn").hidden = true;
-    var go = function () { cont.wait = false; if (state !== "last") return; $("#dropBtn").hidden = false; finish(); };
-    if (asked && asked.answer === null) { markName(false, true); cont.wait = true; setTimeout(go, 1500); } else go();
+    var lv0 = L, r0 = RUN, go = function () { cont.wait = false; if (state !== "last" || L !== lv0 || RUN !== r0 || $("#play").hidden) return; $("#dropBtn").hidden = false; finish(); };
+    if (asked && asked.answer === null) { markName(false, true); cont.wait = true; cont.t = setTimeout(go, 1500); } else go();
   }
   function next() {
     if (S.i >= L.list.length) { hover = null; state = "wait"; renderHud(); return; } // all aboard: the stack must hold, or settle below the line
@@ -439,7 +445,7 @@
   var leaveDlg = null;
   // leaving a Daily load for the menu saves the run as it stands, the overboard count of this load included
   function leaveRun() {
-    if (RUN && RUN.mode === "daily" && L && S && !S.over) { save.run = { day: dayNo, lvl: RUN.lvl, lives: RUN.lives, cleared: RUN.cleared, named: RUN.named, lost: RUN.lost, wrong: RUN.wrong || 0, marks: RUN.marks, attempt: RUN.attempt, pic: RUN.pic, loadLost: S.lost.length }; store(); }
+    if (RUN && RUN.mode === "daily" && L && S && !S.over) { save.run = { day: dayNo, lvl: RUN.lvl, lives: RUN.lives, cleared: RUN.cleared, named: RUN.named, lost: RUN.lost, wrong: (RUN.wrong || 0) + (S.wrong || 0), marks: RUN.marks, attempt: RUN.attempt, pic: RUN.pic, loadLost: S.lost.length }; store(); }
     home();
   }
   function askLeave(msg, go) {
@@ -831,7 +837,7 @@
     var r = RUN, pts = runPoints(r), reached = r.cleared + 1, st = save.stats;
     if (r.mode === "daily") {
       if (!save.results[dayNo]) {
-        save.results[dayNo] = { score: pts, lvl: r.cleared, named: r.named, lost: r.lost, marks: r.marks.join(""), pic: r.pic };
+        save.results[dayNo] = { score: pts, lvl: r.cleared, named: r.named, lost: r.lost, marks: r.marks.join(""), pic: r.pic }; if (r.wrong) save.results[dayNo].wrong = r.wrong;
         Object.keys(save.results).forEach(function (d) { if (+d < dayNo - 13 && save.results[d]) delete save.results[d].pic; }); // keep two weeks of pictures
         st.runs = (st.runs || 0) + 1; st.sum = (st.sum || 0) + r.cleared; st.best = Math.max(st.best || 0, r.cleared);
       }
@@ -841,11 +847,11 @@
       st.bestCaptain = Math.max(st.bestCaptain || 0, r.cleared);
     } else st.bestPractice = Math.max(st.bestPractice || 0, r.cleared);
     store();
-    var res = r.mode === "daily" ? save.results[dayNo] : { score: pts, lvl: r.cleared, named: r.named, marks: r.marks.join("") };
+    var res = r.mode === "daily" ? save.results[dayNo] : { score: pts, lvl: r.cleared, named: r.named, marks: r.marks.join("") }, pen = r.mode === "daily" && r.seed >= 28 && r.seed < 1e5 ? (res.wrong || 0) : 0;
     $("#doneTitle").textContent = r.mode === "daily" ? "The stack gave out on level " + (res.lvl + 1) + "." : r.mode === "captain" ? "Captain's run over on level " + reached + "." : "Practice over on level " + reached + ".";
     $("#doneStars").hidden = true;
     $("#bigScore").textContent = res.lvl; $("#bigUnit").textContent = res.lvl === 1 ? "level cleared" : "levels cleared";
-    $("#doneLine").textContent = fmt(res.score) + " points: " + res.lvl + " × 100 for the levels + " + res.named + " × 10 for the names.";
+    $("#doneLine").textContent = fmt(res.score) + " points: " + res.lvl + " × 100 for the levels + " + res.named + " × 10 for the names" + (pen ? " − " + pen + " × 5 for wrong names" : "") + ".";
     $("#doneWhy").textContent = r.mode === "daily" ? statsLine() + " Endless practice and the voyages are open any time." : r.mode === "captain" ? "The Captain's run is a Sunday extra on a harder sea: it never changes your Daily Ballast or your streak. Your best: " + (st.bestCaptain || 0) + " levels. Back next Sunday." : "Practice doesn't count for your streak. Best practice run: " + (st.bestPractice || 0) + " levels.";
     var share = $("#shareText"), sb = $("#shareBtn");
     share.hidden = sb.hidden = r.mode !== "daily" && r.mode !== "captain";
@@ -919,7 +925,7 @@
   function startPractice() { RUN = newRun("practice", Math.floor(Math.random() * 1e9)); start(genLevel(RUN.seed, 1, 0)); }
   function startTutorial() { RUN = newRun("tut", 0); start(TUTORIAL[0]); }
   function home() {
-    stop(); clearTimeout(pendT); RUN = null; clearToast(); $("#lvlTitle").textContent = ""; $("#play").hidden = true; $("#done").hidden = true; $("#chart").hidden = false; renderChart();
+    stop(); clearTimeout(pendT); clearTimeout(cont.t); cont.wait = false; VHid = null; RUN = null; clearToast(); $("#lvlTitle").textContent = ""; $("#play").hidden = true; $("#done").hidden = true; $("#chart").hidden = false; renderChart();
     var r = save.results[dayNo], d = $("#dailyBtn");
     d.disabled = !!r; d.textContent = r ? "Daily Ballast done: " + r.lvl + (r.lvl === 1 ? " level" : " levels") + " cleared" : save.run && save.run.day === dayNo ? "Carry on today's Daily Ballast (level " + save.run.lvl + ")" : "Play today's Daily Ballast";
     $("#dailyNote").hidden = false;
