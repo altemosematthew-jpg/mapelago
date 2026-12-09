@@ -140,3 +140,12 @@ Kosovo for Fathoms: blocked. Depth is ranked by the largest city's population (`
 facts given (capital, languages, area) do not include; britannica.com is also not reachable from this session.
 Needs a sourced population figure for Pristina (and to start from a day two or more ahead, since a new country
 changes prompt answer lists).
+
+## Scorecard 6 work list (9 Dec 2026, overnight). Rule changes start from No. 28 (two days after No. 26).
+- 0.15.87 (chunk 1, bugs): best line reads only the game's own saved daily results (no claim after a first game, the
+  old mx:scores book is no longer used); a game's own stats row hides under the shared one (Mystery showed two);
+  Ballast saves the load's overboard count when you leave for the menu and Carry on restores it (save.run.loadLost);
+  Atlas 625/500 timing stated the same on All games and How to play (copy/apply.py now matches sections with spans);
+  _redirects sends /deadreckoning(.html) and /logbook(.html) to /daily.html with 301s, and 404.html has a script
+  fallback; 404 uses root paths for its CSS (the button lost its colour on nested paths), says "Play today's games",
+  and its footer has Home. tests/server.js now honours _redirects and serves 404.html for missing pages.

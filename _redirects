@@ -1,0 +1,5 @@
+# Cloudflare Pages reads this file. Old and mistyped game addresses go to the game that replaced them.
+/deadreckoning.html /daily.html 301
+/deadreckoning /daily.html 301
+/logbook.html /daily.html 301
+/logbook /daily.html 301

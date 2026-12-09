@@ -268,6 +268,8 @@
     stop();
     L = level;
     S = { i: 0, k: 1, named: [], lost: [], kept: [], over: false, judged: false, cleared: false, height: 0, wrong: 0 };
+    // a Daily load left for the menu starts again with what had already gone overboard (scorecard 6: Menu, then Carry on, reset it)
+    if (RUN && RUN.carryLost) { for (var q = 0; q < RUN.carryLost; q++) S.lost.push(null); RUN.carryLost = 0; }
     S.k = scaleFor(L.list, deckW(), L.big);
     engine = M.Engine.create({ gravity: { x: 0, y: 1, scale: 0.0009 }, positionIterations: 10, velocityIterations: 8, enableSleeping: !L.swell && !L.wind });
     world = engine.world; pieces = [];
@@ -415,6 +417,11 @@
   var fpsNow = 60;
   // Leaving mid-load asks first, in the page's own style (it was the browser's confirm box, scorecard 5)
   var leaveDlg = null;
+  // leaving a Daily load for the menu saves the run as it stands, the overboard count of this load included
+  function leaveRun() {
+    if (RUN && RUN.mode === "daily" && L && S && !S.over) { save.run = { day: dayNo, lvl: RUN.lvl, lives: RUN.lives, cleared: RUN.cleared, named: RUN.named, lost: RUN.lost, marks: RUN.marks, attempt: RUN.attempt, pic: RUN.pic, loadLost: S.lost.length }; store(); }
+    home();
+  }
   function askLeave(msg, go) {
     if (!leaveDlg) { leaveDlg = document.createElement("dialog"); leaveDlg.className = "mx-help"; leaveDlg.id = "leaveDlg"; leaveDlg.setAttribute("aria-labelledby", "leaveT");
       leaveDlg.innerHTML = '<h2 id="leaveT">Leave this load?</h2><p id="leaveMsg"></p><button type="button" class="act" id="leaveStay">Keep loading</button><button type="button" class="act plain" id="leaveGo" style="margin-top:10px">Go to the menu</button>'; document.body.appendChild(leaveDlg); }
@@ -857,7 +864,14 @@
     fig.hidden = !(r && r.pic); if (fig.hidden) return;
     var g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); drawShot(g, r.pic, 8, 8, c.width - 16, c.height - 16);
   }
-  function statsLine() { var st = save.stats; return st.runs ? "Your best: level " + (st.best || 0) + " cleared. Average over " + st.runs + (st.runs === 1 ? " run: " : " runs: ") + (Math.round((st.sum || 0) / st.runs * 10) / 10) + "." : ""; }
+  // the stats line reads the saved daily results (one per day, so each finished run counts once); a first run makes no "best" claim
+  function statsLine() {
+    var l = Object.keys(save.results).filter(function (d) { return +d > 0 && +d <= dayNo && save.results[d] && typeof save.results[d].lvl === "number"; }).map(function (d) { return save.results[d].lvl; });
+    if (!l.length) return "";
+    if (l.length === 1) return "Your first Daily Ballast run: level " + l[0] + " cleared.";
+    var sum = l.reduce(function (a, b) { return a + b; }, 0);
+    return "Your best: level " + Math.max.apply(null, l) + " cleared. Average over " + l.length + " runs: " + (Math.round(sum / l.length * 10) / 10) + ".";
+  }
   function shareText(n, res) {
     var t = "Mapelago Ballast No. " + n + " \u{1F422} " + fmt(res.score) + " points\n" + String(res.marks || "").replace(/\u{1F7E9}|\u{1F7E8}/gu, "\u{1F4E6}").replace(/\u{1F7E5}/gu, "\u{1F30A}") + "\nLoaded " + res.lvl + (res.lvl === 1 ? " level" : " levels") + " · named " + res.named + (res.named === 1 ? " country" : " countries") + "\n" + ((window.MXCOPY && MXCOPY.invite && MXCOPY.invite.ballast) || "How high can you load it?") + " mapelago.com/ballast.html#c-" + n + "-" + res.score;
     return window.MXS && MXS.beat ? MXS.beat.upgrade(t) : t;
@@ -866,7 +880,7 @@
     if (save.results[dayNo]) { home(); return; }
     var sv = save.run && save.run.day === dayNo ? save.run : null;
     RUN = newRun("daily", dayNo);
-    if (sv) { RUN.lvl = sv.lvl; RUN.lives = sv.lives; RUN.cleared = sv.cleared; RUN.named = sv.named; RUN.lost = sv.lost; RUN.marks = sv.marks || []; RUN.attempt = sv.attempt || 0; RUN.pic = sv.pic || null; }
+    if (sv) { RUN.lvl = sv.lvl; RUN.lives = sv.lives; RUN.cleared = sv.cleared; RUN.named = sv.named; RUN.lost = sv.lost; RUN.marks = sv.marks || []; RUN.attempt = sv.attempt || 0; RUN.pic = sv.pic || null; RUN.carryLost = sv.loadLost || 0; }
     start(runLevel(RUN));
   }
   // The Captain's run: on Sundays, one extra run on a harder sea (the Daily's level 5 is its level 1: swell and wind
@@ -982,7 +996,7 @@
     $("#nextLvl").onclick = nextVoyage;
     $("#skipTut").hidden = true;
     $("#chartBtn2").onclick = home;
-    $("#chartBtn").onclick = function () { if (RUN && RUN.mode !== "tut" && L && !S.over && (S.i > 0 || RUN.lvl > 1)) return askLeave(RUN.mode === "daily" ? "Your Daily run waits for you at level " + RUN.lvl + ", but this load starts again." : "This practice run won't be saved.", home); home(); };
+    $("#chartBtn").onclick = function () { if (RUN && RUN.mode !== "tut" && L && !S.over && (S.i > 0 || RUN.lvl > 1)) return askLeave(RUN.mode === "daily" ? "Your Daily run waits for you at level " + RUN.lvl + ", but this load starts again." : "This practice run won't be saved.", leaveRun); home(); };
     $("#dailyBtn").onclick = startDaily;
     var lookBtns = function () { $("#flagBtn").textContent = "Flags: " + (save.look.flags ? "on" : "off"); $("#flagBtn").setAttribute("aria-pressed", save.look.flags ? "true" : "false"); $("#stowBtn").textContent = "Stowaways: " + (save.look.stow ? "on" : "off"); $("#stowBtn").setAttribute("aria-pressed", save.look.stow ? "true" : "false"); };
     if ($("#flagBtn")) { lookBtns(); $("#flagBtn").onclick = function () { save.look.flags = !save.look.flags; store(); lookBtns(); }; $("#stowBtn").onclick = function () { save.look.stow = !save.look.stow; store(); lookBtns(); }; }
