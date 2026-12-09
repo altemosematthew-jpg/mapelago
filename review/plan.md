@@ -165,7 +165,28 @@ changes prompt answer lists).
   map says "Last pin: X km off, head Y"; 75 km find radius on screens 600 px or less (city). Crossings: par 2 Mon/Tue,
   3 Wed/Thu/Sun, 4 Fri/Sat (lists3, routes from Nos. 1-27 excluded), a hint caps the score at 600, Hard practice.
   Daily Voyage: pin points 25·exp(-km/290) (Saturday 175), the last stop the hardest (H4), closer Bigger pairs, more
-  Crossing options on easy days, Logbook single-date events with closer gaps. Atlas: even days rank by area, odd days
-  by largest city; shallowest answer 0; Kosovo (Pristina 204,925, Kosovo Agency of Statistics 2024 census; area 10,905
+  Crossing options on easy days, Logbook single-date events with closer gaps. Atlas: depth takes turns by number (No. % 3:
+  1 area, 2 coastline from the CIA World Factbook with landlocked deepest, 0 largest city); shallowest answer 0; Kosovo (Pristina 204,925, Kosovo Agency of Statistics 2024 census; area 10,905
   sq km, Britannica) joins from No. 28. Ballast: Voyages have 3 hearts per level; Daily deck 16 px narrower, loads of
   5+ carry one fewer (line scaled), six choices from level 3, a wrong name -5 (save.run.wrong), Saturday one overboard.
+- 0.15.88 fixes after its first suite and the read-only review (workflow wf_eb12db96-cb1, findings against 3e355c4):
+  Ballast saves the wrong-name count with the run, the Saturday spare is 1 (it was NaN), the load that drops a country
+  keeps the line above the tallest piece and avoids sets an earlier day used, Continue cannot fire twice, the end card
+  shows the -5s. Atlas deck no longer repeats within 20 days after Kosovo joined (wa() deals without XK, then adds it
+  where it fits; the near-tie rule ignores XK); Kosovo has phone/currency/driving facts (MxPF); a right answer at 0
+  shows as right; the answer map is 120 px on screens under 700 px high. Mystery: compact clue cards so a phone keeps
+  the board on one screen; one mode counts as played today again for streak warnings and copied results (Done today
+  still needs both); the weekday label changes from No. 28 only; Quick copy no longer promises one clue or a fixed 200.
+  Antarctica is drawn as it is on whole-world maps (the 180° unwrap skipped it). Daily Voyage: a Voyage stop always has
+  four real choices (No. 89 had a window with three), Saturday Logbook gaps 2 to 8 years. Copy: Crossings Saturday and
+  par from No. 28, Ballast Saturday and level 3-4 choices, 75 km on phones, "No. N" on the share card, Bigger? schema.
+- Left for the next session (not in 0.15.88):
+  - Mystery country MxWk can bring a country back 40 days apart instead of 45 (No. 406 and 446 Eswatini, Nos. 1758 and
+    1799 Bahrain); repeat.js checks only Nos. 20-384. Fix: skip a swap that would break the 45-day gap.
+  - Daily Voyage: on Atlas-stop days (No. % 3 == 0) the last stop has no added difficulty; How to play now says the
+    Voyage or Logbook last stop is the hardest. Could rank the deep stop's prompt by H4.
+  - Mystery's 75 km phone radius and Saturday rules skip archive replays (!MxArc); How to play does not say so.
+  - Ballast six-choice layout on small phones was only given a min-height; a 375x667 check at level 3 is still owed.
+  - Atlas trick-prompt audit (no prompt whose answer list misleads) not done; the scorecard detail was not available.
+  - The playthrough report (Monday No. 31, Wednesday No. 33, Saturday No. 29 for every game: score, guesses, time) is
+    not done; tests/play.js in the scratchpad was a start and is not committed.
