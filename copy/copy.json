@@ -122,7 +122,7 @@
     "Type a country you'd pass through on the way.",
     "Its colour shows how far it is from a shortest route. The darkest colour is on one.",
     "Keep naming countries until your chain joins the two, border to border.",
-    "Score 1,000 at par. Each guess beyond par costs 100 and each hint 150. Four guesses beyond par and the border stays shut."
+    "Score 1,000 at par. Each guess beyond par costs 100 and each hint 150; from No. 28 a hint also caps the score at 600. Four guesses beyond par and the border stays shut."
    ],
    "invite": "Can you cross it in par?",
    "image": "One border at a time."

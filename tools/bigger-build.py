@@ -25,7 +25,7 @@ head = head.replace("<head>\n", """<head>
 """, 1)
 head = re.sub(r'"name":"(?:Fathoms|Atlas)"', '"name":"Bigger?"', head)
 # Atlas-only rules in Fathoms' head stay out of Bigger? (0.15.88: the bigger reveal map; the seven-box progress row)
-head = head.replace("/* scorecard 6: a bigger answer map after each reveal */\nbody canvas.mx-mini{height:160px}\n", "")
+head = head.replace("/* scorecard 6: a bigger answer map after each reveal */\nbody canvas.mx-mini{height:160px}\n@media (max-height:700px){body canvas.mx-mini{height:120px}}\n", "")
 head = head.replace('content="Atlas on Mapelago:', 'content="Bigger? on Mapelago:')
 head = head.replace(".dots{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))", ".dots{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr))")
 head = re.sub(r'("description":")[^"]*(")', lambda m: m.group(1) + DESC + m.group(2), head, count=1)

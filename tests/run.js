@@ -1678,6 +1678,24 @@ async function page(b, url, opts = {}) {
       const ht = require("fs").readFileSync(require("path").join(__dirname, "../how-to-play/index.html"), "utf8");
       check(/<h2 id="from-28">What changes from No\. 28<\/h2>/.test(ht) && /Friday 11 December 2026/.test(ht) && /caps your score at 600/.test(ht) && /200 km off scores about half/.test(ht) && /scores 0 every day/.test(ht) && /six choices/.test(ht) && /three tries at each level/.test(ht), "how to play: the No. 28 rules are stated, with the date");
     }
+    // ---- W13 (scorecard 6): Atlas depth rotates over three days from No. 28 (area, coastline, largest city)
+    {
+      const at = async (n) => { const x = await page(b, U + "fathoms.html?w13=" + n + "#day-" + n, { wait: 700 }); const r = await x.p.evaluate(() => { const S = __fath.S(), w = (cc) => __fath.why(cc);
+        const mono = S.prompts.every((q) => { const v = q.answers.map(w).filter((t) => /km of coastline|^landlocked$/.test(t)).map((t) => (t === "landlocked" ? 0 : +t.replace(/[^\d]/g, ""))); return v.every((x, i) => i === 0 || x <= v[i - 1]); });
+        return { fr: w("FR"), ch: w("CH"), mono, errs: 0 }; }); r.errs = x.p.errs.length; await x.ctx.close(); return r; };
+      const a27 = await at(27), a28 = await at(28), a29 = await at(29), a30 = await at(30);
+      check(a27.fr === "" && a28.fr === "" && a30.fr === "" && a29.fr === "4,853 km of coastline" && a29.ch === "landlocked" && a29.mono && !a29.errs, "atlas: No. 29 ranks by coastline (CIA figures, shorter = deeper, landlocked deepest); No. 27, 28 and 30 do not", JSON.stringify([a27, a28, a29, a30]));
+      const ht = require("fs").readFileSync(require("path").join(__dirname, "../how-to-play/index.html"), "utf8");
+      check(/takes turns over three days/.test(ht) && /runs by coastline/.test(ht) && /CIA World Factbook/.test(ht), "how to play: the three-day Atlas rotation is stated");
+      const z = await page(b, U + "fathoms.html?w13z#day-29", { wait: 700 });
+      const first = await z.p.evaluate(() => { const q = __fath.S().prompts[0]; return __fath.name(0, q.answers[0]); });
+      await z.p.fill("#fin", first); await z.p.waitForTimeout(300); await z.p.click("#fgo"); await z.p.waitForTimeout(400);
+      const zt = await z.p.evaluate(() => document.querySelector("#shownTitle").textContent); await z.ctx.close();
+      check(/fits, but it's the shallowest answer: 0 fathoms\./.test(zt), "atlas: from No. 28 the shallowest right answer scores 0 and is still shown as right", zt);
+      const dv = await page(b, U + "daily.html?w13#day-89", { wait: 500 });
+      const mk = await dv.p.evaluate(() => { const L = __dv.LEGS[3]; return [L.kind, L.opts && L.opts.length, L.opts && L.opts.every(Boolean)]; }); await dv.ctx.close();
+      check(mk[0] === "mark" && mk[1] === 4 && mk[2], "daily voyage: No. 89's Voyage stop has four real choices (the window around Melbourne is filled from the nearest cities)", JSON.stringify(mk));
+    }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
       const t = await page(b, U, { wait: 600 });

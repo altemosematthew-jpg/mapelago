@@ -357,6 +357,7 @@ a.act{text-decoration:none}
 .dots{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 /* scorecard 6: a bigger answer map after each reveal */
 body canvas.mx-mini{height:160px}
+@media (max-height:700px){body canvas.mx-mini{height:120px}}
 .dots li{height:28px;display:grid;place-items:center;border:2px dashed var(--muted);border-radius:6px}
 .dots li.done{border:2px solid var(--ink);background:var(--paper)}
 .dots li.now{border:3px solid var(--accent);background:var(--paper)}
@@ -462,6 +463,7 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}</style>
 <li>Seven prompts a day, each with many right answers.</li>
 <li>The less obvious your answer, the deeper it goes: up to 1,000 fathoms a prompt, 7,000 in all.</li>
 <li>The deepest right answer scores 1,000 and the shallowest 250 (0 on Saturdays). The ten smallest countries by area score halfway, 625 (500 on Saturdays).</li>
+<li>From No. 28 the shallowest right answer scores 0 every day, and what makes an answer deep takes turns: a smaller area (No. 28, 31, 34 ...), a shorter coastline, with landlocked countries deepest (No. 29, 32, 35 ...), or a smaller largest city (No. 30, 33, 36 ...). The list after each prompt says which.</li>
 <li>A wrong answer or a pass scores nothing for that prompt.</li>
 <li>After each prompt you see every right answer, deepest first.</li>
 </ul></template>

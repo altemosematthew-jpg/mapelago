@@ -78,6 +78,11 @@
     var cities = D.P.filter(function (p) { return p[4] === "city"; }), at = pick(cities), near = [];
     var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (SAT ? 300 : TUNE ? 1500 - 900 * H4 : 1500) && d < (SAT ? 1500 : TUNE ? 7000 - 4000 * H4 : 7000) && p[1] !== at[1]; });
     while (near.length < 3 && far.length) { var c3 = far.splice(Math.floor(r() * far.length), 1)[0]; if (near.every(function (x) { return km([x[2], x[3]], [c3[2], c3[3]]) > (SAT ? 150 : TUNE ? 800 - 500 * H4 : 800); })) near.push(c3); }
+    // from No. 28, when the window holds fewer than three other cities (Melbourne, Brisbane, some Saturdays), the nearest
+    // cities in other countries fill in, at least 300 km from the mark and 150 km from each other (0.15.88 review: No. 89
+    // and others had empty choices); no random draw, so the stops after this one are unchanged
+    if (T28 && near.length < 3) { var rest = cities.filter(function (p) { return p !== at && p[1] !== at[1] && near.indexOf(p) < 0; }).sort(function (x, y) { return km([x[2], x[3]], [at[2], at[3]]) - km([y[2], y[3]], [at[2], at[3]]); });
+      for (var ri = 0; ri < rest.length && near.length < 3; ri++) { var c4 = rest[ri]; if (km([c4[2], c4[3]], [at[2], at[3]]) > 300 && near.every(function (x) { return km([x[2], x[3]], [c4[2], c4[3]]) > 150; })) near.push(c4); } }
     var mopts = [at].concat(near); for (var mi = 3; mi > 0; mi--) { var mj = Math.floor(r() * (mi + 1)), mt = mopts[mi]; mopts[mi] = mopts[mj]; mopts[mj] = mt; }
     LEGS.push({ kind: "mark", name: "Voyage", ask: "Which city is at the mark?", at: at, opts: mopts });
   } else if (ROT === "deep") {
@@ -87,7 +92,7 @@
     LEGS.push({ kind: "deep", name: "Atlas", ask: fam[0], answers: ans });
   } else {
     var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(function (f) { return f && !(T28 && f[2]); }), e1, e2; // from No. 28 only events with one agreed date
-    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? gap >= 5 && gap <= 15 : T28 ? gap >= Math.round(12 - 8 * H4) && gap <= Math.round(60 - 48 * H4) : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
+    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? (T28 ? gap >= 2 && gap <= 8 : gap >= 5 && gap <= 15) /* from No. 28 Saturday's pair is the closest of the week */ : T28 ? gap >= Math.round(12 - 8 * H4) && gap <= Math.round(60 - 48 * H4) : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
     LEGS.push({ kind: "first", name: "Logbook", ask: "Which came first?", ev: r() < 0.5 ? [e1, e2] : [e2, e1] });
   }
 

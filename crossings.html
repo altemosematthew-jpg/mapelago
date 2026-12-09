@@ -491,7 +491,7 @@ a.act{text-decoration:none}
   <template id="mxHelp"><h2>How to play Crossings</h2>
 <ul>
 <li>Get from one country to the other overland: name the countries in between, one border at a time, in any order.</li>
-<li>Par is the fewest countries a route needs. Each guess beyond par costs 100 points; a hint costs 150. Four guesses beyond par and the border stays shut.</li>
+<li>Par is the fewest countries a route needs. Each guess beyond par costs 100 points; a hint costs 150, and from No. 28 a hint also caps your score at 600. Four guesses beyond par and the border stays shut.</li>
 <li>The map colours each country you name by how close it is to a shortest route: darkest is on one, then 1 off, 2 off, 3 to 4 off, and palest is 5 or more off.</li>
 <li>You finish when your countries join the two ends.</li>
 </ul></template>
@@ -500,7 +500,7 @@ a.act{text-decoration:none}
     <h1 class="about-h">Cross the map, one border at a time.</h1>
     <p>Crossings is Mapelago&#x27;s daily route game. You get two countries joined by land, such as France and Poland, and you name the countries in between until your chain links them border to border. Par is the shortest route. Each country you name is coloured by how far it is from a shortest route, so the map warms up as you close in. Every guess beyond par costs 100 points, and a hint, which reveals a country on a shortest route, costs 150. Four guesses beyond par and the border stays shut. Monday is a short hop between well-known countries; through the week the routes get longer and pass through less familiar ones, and Saturday is the hardest: from No. 29 it takes only the longest or least-known routes. Only land borders count, so island countries can&#x27;t be on a route. Borders that exist only through an exclave or overseas territory, such as Kaliningrad or French Guiana, aren&#x27;t used in daily crossings. Everyone gets the same crossing, and a new one arrives at midnight, your time.</p>
     <h2>How to play</h2>
-    <ol class="howto"><li>Read today&#x27;s two countries and par, the fewest borders between them.</li><li>Type a country you&#x27;d pass through on the way.</li><li>Its colour shows how far it is from a shortest route. The darkest colour is on one.</li><li>Keep naming countries until your chain joins the two, border to border.</li><li>Score 1,000 at par. Each guess beyond par costs 100 and each hint 150. Four guesses beyond par and the border stays shut.</li></ol>
+    <ol class="howto"><li>Read today&#x27;s two countries and par, the fewest borders between them.</li><li>Type a country you&#x27;d pass through on the way.</li><li>Its colour shows how far it is from a shortest route. The darkest colour is on one.</li><li>Keep naming countries until your chain joins the two, border to border.</li><li>Score 1,000 at par. Each guess beyond par costs 100 and each hint 150; from No. 28 a hint also caps the score at 600. Four guesses beyond par and the border stays shut.</li></ol>
     <!-- copy:end -->
     <nav aria-label="Daily games"><a href="daily.html">Daily Voyage</a> <a href="crossings.html">Crossings</a> <a href="city.html">Mystery</a>
       <a href="ballast.html">Ballast</a>
@@ -894,7 +894,7 @@ a.act{text-decoration:none}
       return '<li><span class="nm">' + shortName(s.i) + '</span><span class="chip" style="background:' + b.fill + ";color:" + b.ink + '">' + b.word + "</span></li>";
     }).join("");
     list.hidden = !G.steps.length;
-    $("#hintBtn").disabled = G.over;
+    $("#hintBtn").disabled = G.over; $("#hintBtn").textContent = P.cap ? "Hint −150, max 600" : "Hint −150";
     $("#play").hidden = G.over;
     drawMap();
     if (G.over) showDone();
@@ -935,7 +935,7 @@ a.act{text-decoration:none}
     G.steps.push({ i: best, hint: true });
     SFX.hint();
     settle(); draw();
-    if (!G.over) say("Hint: " + nameOf(best) + " is on a shortest route. That cost " + HINT + " points.");
+    if (!G.over) say("Hint: " + nameOf(best) + " is on a shortest route. That cost " + HINT + " points" + (P.cap ? ", and the score now tops out at 600." : "."));
   }
 
   // ---------- the end ----------
