@@ -127,7 +127,7 @@ module.exports = async function ({ b, U, page, check }) {
     check(r.info && r.info.played === 1 && r.stats.best === r.res.lvl && r.stats.runs === 1, "ballast: the daily counts in Your streaks; personal best and runs are kept", JSON.stringify(r.stats));
     await p.reload(); await p.waitForTimeout(700);
     const home = await p.evaluate(() => ({ chart: !document.querySelector("#chart").hidden, btn: document.querySelector("#dailyBtn").disabled, note: document.querySelector("#dailyNote").textContent, share: document.querySelector("#homeShareText").textContent, best: JSON.parse(localStorage.getItem("dailycity:ballast:v1")).stats.best }));
-    check(home.chart && home.btn && /Your best: level \d+/.test(home.note) && /Ballast No\. 20/.test(home.share) && home.best === r.res.lvl, "ballast: after a reload the day's result, share and personal best are still there, and the daily can't be replayed", JSON.stringify(home));
+    check(home.chart && home.btn && /(Your best|Your first Daily Ballast run): level \d+/.test(home.note) && /Ballast No\. 20/.test(home.share) && home.best === r.res.lvl, "ballast: after a reload the day's result, share and personal best are still there, and the daily can't be replayed", JSON.stringify(home));
     // endless practice: plays, ends, shows a result, changes nothing about the daily
     await p.click("#practiceBtn"); await p.waitForTimeout(300);
     check(await playOut(p, { wrong: true }), `ballast ${tag}: a practice run plays to its result`);

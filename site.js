@@ -100,14 +100,14 @@
     { id: "city", name: "Mystery", key: "dailycity:v2", url: "city.html", icon: "\u{1F3D9}\uFE0F", about: "Slide tiles for clues, then pin today's city, or switch to today's country." },
     { id: "country", parent: "city", name: "Mystery (Country)", key: "dailycity:country:v1", url: "country.html", icon: "\u{1F30D}", about: "Mystery's Country mode: the same, with a country to find." },
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
-    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.86 it is a Daily Voyage stop only
+    // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.87 it is a Daily Voyage stop only
     // (item W1): its page hands over to the Daily Voyage, and its days (and Bigger country?'s) count for the Daily Voyage
     // streak. A "stop" counts for its parent's streak but never marks the parent done today.
     { id: "bigger", parent: "daily", stop: true, name: "Bigger?", key: "dailycity:bigger:v1", url: "bigger.html", pages: ["bigger-city.html"], /* a round finished on the old Bigger city? page counts as Bigger? done (scorecard 4) */ icon: "\u{1F465}", about: "Ten pairs, cities and countries in turn: tap the bigger one." },
     { id: "bigcountry", parent: "daily", stop: true, name: "Bigger country?", key: "dailycity:bigcountry:v1", url: "bigger-country.html", icon: "\u{1F5FA}\uFE0F", about: "Ten pairs: tap the country with more land." },
     // Voyage retired on No. 14: its best question is a Daily Voyage stop, and its days count toward the Daily Voyage streak
     { id: "voyage", parent: "daily", stop: true, name: "Voyage", key: "dailycity:voyage:v1", url: "voyage.html", icon: "\u26F5", about: "Ten islands of trivia. Sail on or drop anchor." },
-    // Atlas is Fathoms. Stamps retired in 0.15.86 (item W1): its page hands over to Fathoms, and its days count toward
+    // Atlas is Fathoms. Stamps retired in 0.15.87 (item W1): its page hands over to Fathoms, and its days count toward
     // Atlas's streak and stats.
     { id: "fathoms", name: "Atlas", key: "dailycity:fathoms:v1", url: "fathoms.html", icon: "\u{1F30A}", about: "Seven prompts, many right answers: name the one nobody else would." },
     { id: "stamps", parent: "fathoms", stop: true, name: "Stamps", key: "dailycity:stamps:v1", url: "stamps.html", icon: "\u{1F4EE}", about: "Atlas's Stamps mode: spin, answer, and fill a page of stamps." },
@@ -215,23 +215,20 @@
   }
   function untilNext() { var d = new Date(), m = Math.max(1, Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 60000)); return Math.floor(m / 60) + "h " + (m % 60) + "m"; }
   // the line every finish screen carries
-  // every result card: this game's personal best and how today compares with yesterday (scores kept as each finish is seen,
-  // and read from the game's own saves where they carry a score)
-  function scoreBook(me) {
-    var key = "mx:scores:" + me.id, book = {}; try { book = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) {}
-    var save = {}; try { save = JSON.parse(localStorage.getItem(me.key) || "{}") || {}; } catch (e) {}
-    Object.keys(save.results || {}).forEach(function (d) { var r = save.results[d], v = r && (r.score != null ? r.score : r.total != null ? r.total : null); if (typeof v === "number" && book[d] == null) book[d] = v; });
-    return { book: book, save: function () { try { localStorage.setItem(key, JSON.stringify(book)); } catch (e) {} } };
-  }
+  // The best line reads only this player's own saved daily results for this game (one per day, so a game counts once);
+  // an archive day, a practice round or a first ever game makes no claim (scorecard 6: "Your best" after a first play).
   function bestText(me, shareEl) {
     if (shareEl && (shareEl.hidden || !shareEl.offsetParent)) return ""; // no share line on show (a Ballast voyage, practice): no daily best either
     var mine = ownResult(shareEl && shareEl.textContent); if (!mine || !me) return "";
-    var sb = scoreBook(me); sb.book[mine.n] = mine.score; sb.save();
-    var all = Object.keys(sb.book).map(function (d) { return sb.book[d]; }), best = Math.max.apply(null, all), y = sb.book[mine.n - 1];
-    // a new best has to beat every earlier day; matching one is not new
-    var before = Object.keys(sb.book).filter(function (d) { return +d !== mine.n; }).map(function (d) { return sb.book[d]; }), prev = before.length ? Math.max.apply(null, before) : null;
-    var u = UNIT[me.id] || function (n) { return Number(n).toLocaleString("en-US") + " points"; }, vs = y == null ? "" : mine.score > y ? " Beat yesterday's " + u(y) + "." : mine.score === y ? " Same as yesterday." : " Yesterday: " + u(y) + ".";
-    return (prev != null && mine.score > prev ? "A new personal best." : mine.score === prev ? "Equal to your best: " + u(best) + "." : "Your best: " + u(best) + ".") + vs;
+    var save = {}; try { save = JSON.parse(localStorage.getItem(me.key) || "{}") || {}; } catch (e) {}
+    var res = save.results || {}, now = today(); if (!res[mine.n] || mine.n > now) return "";
+    var book = {}; Object.keys(res).forEach(function (d) { var r = res[d], v = r && (r.score != null ? r.score : r.total != null ? r.total : null); if (+d > 0 && +d <= now && typeof v === "number") book[+d] = v; });
+    if (book[mine.n] == null) book[mine.n] = mine.score;
+    var cur = book[mine.n], before = Object.keys(book).filter(function (d) { return +d !== mine.n; }).map(function (d) { return book[d]; });
+    if (!before.length) return "";
+    var prev = Math.max.apply(null, before), best = Math.max(prev, cur), y = book[mine.n - 1];
+    var u = UNIT[me.id] || function (n) { return Number(n).toLocaleString("en-US") + " points"; }, vs = y == null ? "" : cur > y ? " Beat yesterday's " + u(y) + "." : cur === y ? " Same as yesterday." : " Yesterday: " + u(y) + ".";
+    return (cur > prev ? "A new personal best." : cur === prev ? "Equal to your best: " + u(best) + "." : "Your best: " + u(best) + ".") + vs;
   }
   function dailyText() {
     var st = siteStreak();
@@ -262,7 +259,7 @@
   }
   window.MXS = { streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
 
-  var CSS = '.mx-risk{display:block;margin:0 0 10px;line-height:1.45;padding:8px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000);font-size:14px;font-weight:600}'
+  var CSS = '.mx-stats~.stats{display:none}.mx-risk{display:block;margin:0 0 10px;line-height:1.45;padding:8px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000);font-size:14px;font-weight:600}'
     + '.mx-risk a{color:inherit;font-weight:800}'
     + '.mx-link{background:none;border:0;padding:4px 0;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer;min-height:44px}'
     + '.mxm{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:12px;background:var(--scrim,rgba(0,0,0,.32))}.mxm[hidden]{display:none}'
@@ -770,7 +767,7 @@
   // Only the Daily Ballast counts for streaks and "Today's games"; the voyages (levels) keep their stars in the same save.
   GAMES.push({ id: "ballast", name: "Ballast", key: "dailycity:ballast:v1", url: "ballast.html", icon: "\u{1F6A2}", about: "Load a ship with real countries. Name them for bonus points." });
   UNIT.ballast = function (n) { return Number(n).toLocaleString("en-US") + " points"; };
-  // the lineup from 0.15.86 (item W1): the Daily Voyage, Crossings, Mystery, Ballast, Atlas; stops and modes after them
+  // the lineup from 0.15.87 (item W1): the Daily Voyage, Crossings, Mystery, Ballast, Atlas; stops and modes after them
   (function () { var ORDER = ["daily", "crossings", "city", "ballast", "fathoms"], at = function (g) { var i = ORDER.indexOf(g.id); return i < 0 ? 99 : i; }, idx = GAMES.slice();
     GAMES.sort(function (a, b) { return at(a) - at(b) || idx.indexOf(a) - idx.indexOf(b); }); })();
   // ---------- Ballast: end ----------
@@ -1089,7 +1086,7 @@
       .observe(document.querySelector(".app"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
-  // Mystery, first open (0.15.86): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
+  // Mystery, first open (0.15.87): a ghost 2 slides onto the other 2 and a 4 appears, with a caption saying which way to
   // swipe, so a first-timer gets the move in a few seconds. Gone at the first move; still (no motion) with reduced motion.
   function mysteryGhost() {
     var me = here(); if (!me || (me.id !== "city" && me.id !== "country")) return;
@@ -1186,7 +1183,7 @@
       var byParent = new Map();
       land.forEach(function (p) { var g = p.parentNode; if (!byParent.has(g)) byParent.set(g, []); byParent.get(g).push(p); });
       byParent.forEach(function (ps, g) {
-        // 0.15.86 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
+        // 0.15.87 (an iPhone tab crash on Crossings): the hatch fill is a 900 px texture tile, rasterised at the screen's
         // scale (2,700 px square, about 29 MB, on a 3x iPhone) and laid over a copy of every land shape. Big maps (more
         // than 40 shapes) and screens above 2x keep the shadow rim but get no hatching.
         var light = ps.length > 40 || (window.devicePixelRatio || 1) > 2;

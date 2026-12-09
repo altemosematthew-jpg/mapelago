@@ -44,7 +44,7 @@ for gid, g in C['games'].items():
     url = '../' + g['file']
     sec_id = 'mystery-city' if g['file'] == 'city.html' else g['file'].replace('.html', '')
     steps = ''.join(f'<li>{esc(x)}</li>' for x in g['howto'])
-    s = re.sub(r'(<section id="' + re.escape(sec_id) + r'">\n<h2><a href="[^"]*">[^<]*</a></h2>\n).*?(?=<p><a class="play")',
+    s = re.sub(r'(<section id="' + re.escape(sec_id) + r'">(?:<span id="[^"]*"></span>)*\n<h2><a href="[^"]*">[^<]*</a></h2>\n).*?(?=<p><a class="play")',
                lambda m: m.group(1) + f'<p>{esc(g["explainer"])}</p>\n<ol class="howto">{steps}</ol>\n', s, count=1, flags=re.S)
 open(p, 'w', encoding='utf8').write(s); print('updated games/index.html')
 

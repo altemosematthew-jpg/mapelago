@@ -201,7 +201,7 @@ async function page(b, url, opts = {}) {
       const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const f = path.join(d, e.name), rel = path.relative(root, f);
         if (/^(\.git|node_modules|review|tests|tools|copy)$/.test(rel)) return;
         if (e.isDirectory()) return walk(f);
-        if (/(^|\/)_/.test(rel) && rel !== "_config.yml") bad.push(rel);
+        if (/(^|\/)_/.test(rel) && rel !== "_config.yml" && rel !== "_redirects") bad.push(rel); // _redirects is for Cloudflare Pages
         else if (/\.(html|md|xml|txt|js|css|json|svg|webmanifest)$/.test(e.name) && fs.readFileSync(f, "utf8").startsWith("---")) bad.push(rel); });
       walk(root);
       check(["review/", "tests/", "tools/", "copy/"].every((d) => cfg.includes("  - " + d)) && !fs.existsSync(path.join(root, ".nojekyll")) && !bad.length, "published site: review/, tests/, tools/ and copy/ stay unpublished, and every other file is copied exactly (no front matter, no underscore names)", bad.join(" "));
@@ -1560,6 +1560,40 @@ async function page(b, url, opts = {}) {
       const t = await page(b, U + "ballast.html", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, wait: 600 });
       check(await t.p.evaluate(() => __ballast.shotH({ d: 300, p: [[0, -10, 5, -40], [3, -25]] }) === 40 && __ballast.shotH(null) === 0), "ballast: the share picture measures a stack's height, so the card keeps the tallest one");
       await t.ctx.close();
+    }
+    // ---- W10 (scorecard 6, bugs): no "Your best" from a first game or a stale book; one stats row; Ballast keeps the
+    // overboard count through Menu then Carry on; Atlas texts agree on 625; old addresses redirect; the 404 page
+    {
+      const day = await (async () => { const t = await page(b, U + "city.html", { wait: 300 }); const n = await t.p.evaluate(() => MXS.today()); await t.ctx.close(); return n; })();
+      const win = async (storage) => { const t = await page(b, U + "city.html", { storage, wait: 1200 }); await t.p.evaluate(() => __lf.confirmAt([__lf.P.lon, __lf.P.lat])); await t.p.waitForTimeout(4000);
+        const r = await t.p.evaluate(() => ({ line: (document.querySelector("#endBody .mx-daily") || {}).textContent || "", rows: [...document.querySelectorAll("#endBody .stats, #endBody .mx-stats")].filter((e) => e.offsetParent).length })); await t.ctx.close(); return r; };
+      const first = await win({ "mx:scores:city": JSON.stringify({ [day - 3]: 2000 }) });
+      check(/Played today/.test(first.line) && !/best/i.test(first.line) && first.rows === 1, "best line: a first game makes no 'Your best' claim and an old score book is ignored; one stats row", JSON.stringify(first));
+      const save = { games: {}, results: { [day - 1]: { won: true, score: 500, pins: 2 } }, seenHelp: true };
+      const second = await win({ "dailycity:v2": JSON.stringify(save) });
+      check(/A new personal best\. Beat yesterday's 500 points\./.test(second.line), "best line: read from this player's own saved results", second.line);
+      const BS = { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) };
+      const t = await page(b, U + "ballast.html", { storage: BS, wait: 900 });
+      await t.p.evaluate(() => { if (!__ballast.run() || __ballast.run().mode !== "daily") document.querySelector("#dailyBtn").click(); }); await t.p.waitForTimeout(300);
+      await t.p.evaluate(() => { const B = __ballast; B.flat(); B.drop(); B.settle(); B.S().lost.push("XX"); }); await t.p.waitForTimeout(200);
+      await t.p.evaluate(() => document.querySelector("#chartBtn").click()); await t.p.waitForTimeout(200);
+      await t.p.evaluate(() => { const g = document.querySelector("#leaveGo"); if (g) g.click(); }); await t.p.waitForTimeout(200);
+      await t.p.evaluate(() => document.querySelector("#dailyBtn").click()); await t.p.waitForTimeout(300);
+      const lost = await t.p.evaluate(() => [__ballast.S().lost.length, document.querySelector("#hLost").textContent]);
+      check(lost[0] === 1 && /^1 of/.test(lost[1]), "ballast: Menu then Carry on keeps this load's overboard count", JSON.stringify(lost));
+      await t.ctx.close();
+      const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+      const g = fs.readFileSync(path.join(root, "games/index.html"), "utf8"), h = fs.readFileSync(path.join(root, "how-to-play/index.html"), "utf8");
+      const atlas = (s) => (/from No\. 27 the ten smallest countries by area always score 625, halfway \(500 on Saturdays, from No\. 29\)/i.test(s));
+      check(atlas(g) && atlas(h), "atlas: All games and How to play agree that the flat 625 (500 on Saturdays) starts at No. 27");
+      for (const u of ["deadreckoning.html", "logbook.html"]) { const r = await fetch(U + u, { redirect: "manual" }); check(r.status === 301 && r.headers.get("location") === "/daily.html", "redirects: /" + u + " goes to /daily.html with a 301", r.status + " " + r.headers.get("location")); }
+      const s2 = await start({ noRedirects: true }), ctx = await b.newContext(PHONE), p = await ctx.newPage();
+      await p.goto(s2.url + "logbook.html"); await p.waitForTimeout(600);
+      check(/\/daily\.html$/.test(new URL(p.url()).pathname), "redirects: the 404 page's script sends /logbook.html to /daily.html too", p.url());
+      await p.goto(s2.url + "no/such/page.html"); await p.waitForTimeout(400);
+      const f = await p.evaluate(() => { const a = document.querySelector("a.play"); return { txt: a.textContent, bg: getComputedStyle(a).backgroundColor, home: [...document.querySelectorAll("nav.foot a")].some((x) => x.textContent === "Home" && /mapelago\.com\/$/.test(x.href)) }; });
+      check(f.txt === "Play today's games" && f.bg === "rgb(180, 35, 125)" && f.home, "404 page: the standard button colour, 'Play today's games', and a footer link home", JSON.stringify(f));
+      await ctx.close(); s2.close();
     }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
