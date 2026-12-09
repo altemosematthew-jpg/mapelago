@@ -1639,8 +1639,9 @@ async function page(b, url, opts = {}) {
       const r27 = await near(27), r28 = await near(28);
       check(!r27 && r28, "mystery: from No. 28 a pin 64 km off finds the city on a phone-sized screen (75 km), not before", JSON.stringify([r27, r28]));
       const dn = await page(b, U + "index.html", { storage: { "dailycity:v2": JSON.stringify({ games: {}, results: { 26: { won: true, score: 800, pins: 1 } } }) }, wait: 900 });
-      const d1 = await dn.p.evaluate(() => { const c = MXS.info().find((s) => s.game.id === "city"); return [c.doneToday, document.body.innerText.includes("To be continued"), (document.querySelector(".mx-site") || {}).textContent || ""]; });
+      const d1 = await dn.p.evaluate(() => { const c = MXS.info().find((s) => s.game.id === "city"); return [c.doneToday, document.body.innerText.includes("To be continued"), (document.querySelector(".mx-site") || {}).textContent || "", c.playedToday, MXS.siteStreak().doneToday]; });
       check(d1[0] === false && !d1[1] && !/of today.s \d+ played/.test(d1[2]), "home: Mystery is done today only with both modes; one streak sentence; a plain count of games left", JSON.stringify(d1));
+      check(d1[3] === true && d1[4] === 1, "home: one Mystery mode still counts as played today for the streak warning and the played-today count", JSON.stringify(d1));
       await dn.ctx.close();
       const bl = await page(b, U + "ballast.html", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, ctx: { viewport: { width: 390, height: 664 } }, wait: 1200 });
       const bq = await bl.p.evaluate(() => { const nb = document.querySelector("#nameBox").getBoundingClientRect(), st = document.querySelector("#stage").getBoundingClientRect(), dr = document.querySelector("#dropBtn").getBoundingClientRect(), c = document.querySelector("#contBtn"); const ev = new KeyboardEvent("keydown", { key: " ", cancelable: true, bubbles: true }); document.body.dispatchEvent(ev); return { above: nb.bottom <= st.top, cont: !!c.closest("#nameBox"), drop: dr.bottom <= innerHeight, space: ev.defaultPrevented }; });

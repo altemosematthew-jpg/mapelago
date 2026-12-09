@@ -130,7 +130,8 @@
     var out = [];
     polys.forEach(function (p) {
       var cross = p.some(function (rg) { return rg.some(function (q, i) { return i && Math.abs(q[0] - rg[i - 1][0]) > 180; }); });
-      if (!cross) { out.push(p); return; }
+      // a shape that reaches the pole (Antarctica) already closes round the map and is drawn as it is
+      if (!cross || p.some(function (rg) { return rg.some(function (q) { return q[1] < -85; }); })) { out.push(p); return; }
       var east = p.map(function (rg) { return rg.map(function (q) { return [q[0] < 0 ? q[0] + 360 : q[0], q[1]]; }); });
       out.push(east, east.map(function (rg) { return rg.map(function (q) { return [q[0] - 360, q[1]]; }); }));
     });

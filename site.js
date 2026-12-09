@@ -156,10 +156,12 @@
     return GAMES.filter(function (g) { return !g.parent; }).map(function (g) {
       var res = results(g), kids = GAMES.filter(function (k) { return k.parent === g.id; });
       // Mystery is done today only when both its modes are (scorecard 6); its streak still counts either one
-      var mine = g.id === "city" ? res[now] && kids.every(function (k) { return k.stop || results(k)[now]; }) : res[now] || kids.some(function (k) { return !k.stop && results(k)[now]; });
+      // playedToday: either mode counts, for the streak warnings, the streak sheet, today's copied results and the count
+      var played = res[now] || kids.some(function (k) { return !k.stop && results(k)[now]; });
+      var mine = g.id === "city" ? res[now] && kids.every(function (k) { return k.stop || results(k)[now]; }) : played;
       if (kids.length) { var all = {}; kids.forEach(function (k) { var r = results(k); Object.keys(r).forEach(function (d) { if (r[d]) all[d] = r[d]; }); }); Object.keys(res).forEach(function (d) { if (res[d]) all[d] = res[d]; }); res = all; }
       var s = streak(res, now);
-      s.game = g; s.doneToday = !!mine && (!g.doneIf || g.doneIf(results(g)[now])); s.res = res;
+      s.game = g; s.doneToday = !!mine && (!g.doneIf || g.doneIf(results(g)[now])); s.playedToday = !!played && (!g.doneIf || g.doneIf(results(g)[now])); s.res = res;
       return s;
     });
   }
@@ -211,7 +213,7 @@
   // One streak for the whole site: a day counts when any game was finished that day (freezes work as they do per game).
   function siteStreak() {
     var all = info(), now = today(), days = {}, n = 0;
-    all.forEach(function (s) { Object.keys(s.res).forEach(function (d) { if (+d > 0 && s.res[d]) days[d] = 1; }); if (s.doneToday) n++; });
+    all.forEach(function (s) { Object.keys(s.res).forEach(function (d) { if (+d > 0 && s.res[d]) days[d] = 1; }); if (s.playedToday) n++; });
     var st = streak(days, now); st.today = !!days[now]; st.doneToday = n; st.total = all.length; return st;
   }
   function untilNext() { var d = new Date(), m = Math.max(1, Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 60000)); return Math.floor(m / 60) + "h " + (m % 60) + "m"; }
@@ -303,7 +305,7 @@
   // 5.2 a note on every game page when another game's streak is waiting for today
   function riskNote(app) {
     var me = here();
-    var risk = info().filter(function (s) { return s.cur >= 3 && !s.doneToday && (!me || s.game.id !== topId(me)); });
+    var risk = info().filter(function (s) { return s.cur >= 3 && !s.playedToday && (!me || s.game.id !== topId(me)); });
     if (!risk.length) return;
     var el = document.createElement("p");
     el.className = "mx-risk"; el.setAttribute("role", "status");
@@ -343,7 +345,7 @@
         var p = !!s.res[d], f = s.frozen.indexOf(d) >= 0;
         cal += '<i class="' + (p ? "p" : f ? "f" : "") + (d === now ? " t" : "") + '" title="No. ' + d + (p ? ": played" : f ? ": a freeze covered it" : ": not played") + '">' + (f ? "❄" : "") + "</i>";
       }
-      return '<div class="mx-row"><b><a href="' + s.game.url + '">' + esc(s.game.name) + "</a></b><span>" + (s.doneToday ? "Done today" : "Not played today") + "</span>"
+      return '<div class="mx-row"><b><a href="' + s.game.url + '">' + esc(s.game.name) + "</a></b><span>" + (s.doneToday ? "Done today" : s.playedToday ? "Played today" : "Not played today") + "</span>"
         + '<span class="n">' + plural(s.played, "day", "days") + " played. Streak " + s.cur + ", best " + s.best + (s.freezes ? ". \u{1F9CA} " + plural(s.freezes, "freeze", "freezes") + " ready" : "") + (s.frozen.length ? ". Freezes have saved it " + plural(s.frozen.length, "time", "times") : "") + ".</span>"
         + '<span class="mx-cal" role="img" aria-label="Last 30 days: ' + Object.keys(s.res).filter(function (k) { return k > now - 30; }).length + ' played">' + cal + "</span></div>";
     }).join("") + "<p>Every 7 days you play a game earns a streak freeze for that game (hold up to 2). A freeze covers a day you miss, so one gap doesn't end your streak.</p>";
@@ -601,7 +603,7 @@
   function todayText() {
     var t = today(), parts = [];
     info().forEach(function (s) {
-      var r = s.res[t]; if (!r || !s.doneToday) return; // a stop played on its own page is not the Daily Voyage
+      var r = s.res[t]; if (!r || !s.playedToday) return; // a stop played on its own page is not the Daily Voyage
       if (s.game.id === "history") { parts.push(s.game.icon + " " + (r.score != null ? r.score : "✓")); return; } // Logbook
       var id = s.game.id, v =
         id === "city" || id === "country" ? (r.q ? (r.won ? r.pins + "/5 quick" : "X/5 quick") : r.score != null ? r.score : "✓") :
@@ -1000,7 +1002,8 @@
     function wrap180(polys) {
       var out = [];
       polys.forEach(function (p) {
-        if (!p.some(function (rg) { return rg.some(function (q, i) { return i && Math.abs(q[0] - rg[i - 1][0]) > 180; }); })) { out.push(p); return; }
+        // a shape that reaches the pole (Antarctica) already closes round the map and is drawn as it is
+        if (p.some(function (rg) { return rg.some(function (q) { return q[1] < -85; }); }) || !p.some(function (rg) { return rg.some(function (q, i) { return i && Math.abs(q[0] - rg[i - 1][0]) > 180; }); })) { out.push(p); return; }
         var east = p.map(function (rg) { return rg.map(function (q) { return [q[0] < 0 ? q[0] + 360 : q[0], q[1]]; }); });
         out.push(east, east.map(function (rg) { return rg.map(function (q) { return [q[0] - 360, q[1]]; }); }));
       });
