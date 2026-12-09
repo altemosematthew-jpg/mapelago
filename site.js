@@ -494,7 +494,7 @@
       [[86, 1270, 22], [1010, 120, 14], [990, 1250, 9]].forEach(function (b) { x.fillStyle = "rgba(0,0,0,.75)"; x.beginPath(); for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2, r = b[2] * (.7 + rnd() * .6); x[i ? "lineTo" : "moveTo"](b[0] + Math.cos(a) * r, b[1] + Math.sin(a) * r); } x.fill(); });
       x.textBaseline = "alphabetic";
       x.fillStyle = "#F0B070"; x.font = "56px 'Patrick Hand SC', cursive"; x.fillText("MAPELAGO", 110, 170);
-      var ep = no ? "EPISODE " + no : "EPISODE"; x.font = "150px Anton, Impact, sans-serif"; var cx = 110;
+      var ep = no ? "No. " + no : ""; // "No. N" everywhere, as in the game headers x.font = "150px Anton, Impact, sans-serif"; var cx = 110;
       Array.from(ep).forEach(function (ch) { x.save(); x.translate(cx, 320); x.rotate((rnd() - .5) * .07); x.fillStyle = "#000"; x.fillText(ch, 6, 6); x.fillStyle = "#F3EAD3"; x.fillText(ch, 0, 0); x.restore(); cx += x.measureText(ch).width + 2; });
       x.fillStyle = "#EFE6CF"; x.font = "78px Anton, Impact, sans-serif"; x.fillText(game, 112, 420);
       x.save(); x.translate(110, 470); x.rotate(-.012); x.fillStyle = "#000"; x.fillRect(14, 14, 860, 602);
