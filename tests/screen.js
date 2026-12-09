@@ -138,7 +138,7 @@ const SLOW = [];
     row.A = (await first(p, g)).why;
     const m = async (state, must) => {
       if (/^finish/.test(state)) { row.D = await p.evaluate((H) => { const why = [], on = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= H; };
-        const d = [...document.querySelectorAll(".mx-daily")].find(on); if (!d) why.push("no daily line on screen"); else { if (!/Played today: day \d+ of your Mapelago streak\./.test(d.textContent)) why.push("no shared streak"); if (!/Next puzzles in \d+h \d+m\./.test(d.textContent)) why.push("no time to the next puzzles"); if (!/Your best: |A new personal best\./.test(d.textContent)) why.push("no personal best"); }
+        const d = [...document.querySelectorAll(".mx-daily")].find(on); if (!d) why.push("no daily line on screen"); else { if (!/Played today: day \d+ of your Mapelago streak\./.test(d.textContent)) why.push("no shared streak"); if (!/Next puzzles in \d+h \d+m\./.test(d.textContent)) why.push("no time to the next puzzles"); if (/Your best: |A new personal best\./.test(d.textContent)) why.push("a best claimed after a first game"); // scorecard 6 }
         const n = [...document.querySelectorAll("#done a.act, #endBody a.act")].find((a) => /^Play .+ next$|^All done today/.test(a.textContent.trim()) && on(a)); if (!n) why.push("no next-game button on screen"); else if (!/\.html$|^\.\/$|^games\/$/.test(n.getAttribute("href"))) why.push("next-game link looks wrong");
         return why; }, H); }
       const r = await measure(p, g.area, must); if (r.bot > H || r.wide > W) row.B.push(`${state}: ${r.wide > W ? "wider than the screen" : "ends at " + r.bot + " (" + r.who + ")"}`); row.states = (row.states || 0) + 1; };

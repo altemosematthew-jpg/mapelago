@@ -201,7 +201,7 @@ async function page(b, url, opts = {}) {
       const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const f = path.join(d, e.name), rel = path.relative(root, f);
         if (/^(\.git|node_modules|review|tests|tools|copy)$/.test(rel)) return;
         if (e.isDirectory()) return walk(f);
-        if (/(^|\/)_/.test(rel) && rel !== "_config.yml") bad.push(rel);
+        if (/(^|\/)_/.test(rel) && rel !== "_config.yml" && rel !== "_redirects") bad.push(rel); // _redirects is for Cloudflare Pages
         else if (/\.(html|md|xml|txt|js|css|json|svg|webmanifest)$/.test(e.name) && fs.readFileSync(f, "utf8").startsWith("---")) bad.push(rel); });
       walk(root);
       check(["review/", "tests/", "tools/", "copy/"].every((d) => cfg.includes("  - " + d)) && !fs.existsSync(path.join(root, ".nojekyll")) && !bad.length, "published site: review/, tests/, tools/ and copy/ stay unpublished, and every other file is copied exactly (no front matter, no underscore names)", bad.join(" "));
