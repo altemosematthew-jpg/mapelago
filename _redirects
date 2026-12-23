@@ -4,3 +4,9 @@
 /deadreckoning /daily.html 301
 /logbook.html /daily.html 301
 /logbook /daily.html 301
+# The working folders are not for visitors. mapelago.com leaves them out (_config.yml); a preview copies every file, so it
+# sends anyone who asks for one of these to the home page instead.
+/review/* / 302
+/tests/* / 302
+/tools/* / 302
+/copy/* / 302
