@@ -47,3 +47,15 @@ guesses" fails on No. 22's long-named route on 0.15.77 too (fixed with W3); Ball
 (835dbe3 measured 15 to 52 fps on repeat runs).
 - 0.15.80-0.15.82 (W3-W5): Crossings, Mystery and Daily Voyage fixes from scorecard 5 landed; scores left for the
   next grading.
+
+## 0.15.89 (my own judgement from phone and desktop screenshots, play and measurements; no player data)
+| Game | Last graded | 0.15.89 | What moved it, and what still holds it back |
+|---|---|---|---|
+| Home page | 6.5 (scorecard 5) | 9.0 | four cards in one row on a desktop, one clear first button; the art is small SVGs, so no motion |
+| Daily Voyage | 7.6 | 8.9 | nothing repeats for 60 weeks, a real climb, the naming stop takes every right answer and says how deep it went; four stops still feel like four small games |
+| Crossings | 7.9 | 9.0 | map and game side by side on a desktop, par follows the week; the map could animate the finished route |
+| Mystery | 7.8 | 8.9 | the whole world on the map, Australia can be found, plain city names; late-week cities are often suburbs few people know |
+| Atlas | 7.5 | 8.9 | a day's rule at the top, a weekly climb with something easy every day, right answers no longer refused; it is still a typing game |
+| Ballast | 7.3 | 8.6 | difficulty follows the day, clearer notes on the deck; the tilt on hard levels is still drawn, not physical |
+
+Real players' scores are the test of all of these.

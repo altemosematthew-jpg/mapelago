@@ -5,6 +5,7 @@
 //   D. daily habit: the finish screen shows the shared streak, the time to the next puzzles and the next game
 //   F. speed: ready for the first move in under 2 seconds on a slow-4G phone profile
 // Run: node tests/screen.js   (prints the tables; exits 1 if a game listed in MUST fails)
+process.env.TZ = "UTC"; // the tests count days in UTC, whatever the machine's own timezone (set before the browser starts)
 const { chromium } = require("playwright"); const start = require("./server.js");
 const W = 375, H = 667;
 // what counts as "the game": every visible leaf outside these

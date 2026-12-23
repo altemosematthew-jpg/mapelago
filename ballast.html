@@ -435,7 +435,7 @@ a.act{text-decoration:none}
 #doneStars{font-size:34px;color:var(--accent-ink);letter-spacing:4px;margin:6px 0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.88">
+<link rel="stylesheet" href="ink.css?v=0.15.89">
 </head>
 <body>
 <div class="app">
@@ -474,14 +474,13 @@ a.act{text-decoration:none}
   <dialog id="helpDlg" aria-labelledby="helpH">
     <h2 id="helpH">How to play Ballast</h2>
     <ul>
-      <li>Drag the country and let go to drop it. Tap it to turn it 15 degrees.</li>
-      <li>Hold the stack above the dashed load line for 2 seconds to clear the level.</li>
-      <li>Keys and buttons: arrows move, Q and E turn, Space drops.</li>
-      <li>After you place a country, name it for bonus points. A wrong guess costs nothing and never holds up the next piece (in Daily Ballast from No. 28 a wrong name costs 5 points and there are six choices on levels 3 and 4; skipping is free).</li>
-      <li>Wind pushes the stack sideways; the swell rocks the deck. Build low and against the wind.</li>
-      <li>You may lose two countries overboard; the third ends the load (on Saturdays from No. 29, Daily Ballast allows only one). A Daily run has three lives; a voyage gives three tries at each level.</li>
-      <li>The ship sits lower as you load it and lists toward the heavy side.</li>
-      <li>On Sundays there is a Captain's run: one extra run on a harder sea, apart from your Daily and your streak.</li>
+      <li>Drag the country and let go to drop it. Tap it to turn it.</li>
+      <li>Hold the stack above the dashed line for 2 seconds to clear the level.</li>
+      <li>Lose three countries to the sea in one load and it costs a life<span data-from="steep">. On a Saturday, two are enough</span>. You have three lives.</li>
+      <li>Name each country for 10 points.<span data-from="steep"> A wrong name costs 5; skipping is free.</span></li>
+      <li>Swell rocks the deck and wind pushes the stack sideways. Build low, and lean into the wind.</li>
+      <li>On a keyboard, the arrows move, Q and E turn, and Space drops.</li>
+      <li>Sundays bring a Captain's run: one extra run on a harder sea, apart from your Daily and your streak.</li>
     </ul>
     <p><button class="act" id="helpClose" type="button">Got it</button></p>
   </dialog>
@@ -518,9 +517,9 @@ a.act{text-decoration:none}
   <footer class="about">
     <!-- copy:start -->
     <h1 class="about-h">Load the ship without tipping it over.</h1>
-    <p>Ballast is Mapelago&#x27;s load-the-ship game. Real country outlines, all drawn at the same scale, come one at a time. Press and drag a country and it follows your finger; tap to turn it; let go and it drops from exactly there. The stack obeys gravity, and a country is lost only if it falls in the sea. To clear a level, the stack has to stand above the load line for two seconds. Daily Ballast is one run a day with the same cargo for everyone: level 1 is easy and every level after is harder, with more countries, a higher line, then swell, wind and long awkward shapes, in a new region each level. There&#x27;s no top level. You have three lives; a load fails if a third country goes overboard or the cargo runs out below the line. After you place a country you can name it for bonus points, and your score is 100 for each level cleared plus 10 for each name. Endless practice is the same climb with a random cargo. On the thirty voyages you earn each country by answering a question about it first: a wrong answer costs nothing, but you get a plain crate instead.</p>
+    <p>Real country outlines, all at the same scale, come one at a time. Stack them on a rocking ship until the pile stands above the load line for two seconds. Daily Ballast is one run a day, the same cargo for everyone, and every level is harder than the last: more countries, a higher line, then swell, wind and long awkward shapes. You have three lives. Name the countries as you place them for bonus points. Thirty voyages and endless practice are there whenever you like.</p>
     <h2>How to play</h2>
-    <ol class="howto"><li>Press and drag the country: it follows your finger. Tap without dragging to turn it 15 degrees.</li><li>Let go to drop it. A faint outline shows where it will land, and a small box shows the next country.</li><li>Hold the stack above the dashed line for two seconds to clear the level.</li><li>A country is lost only if it falls in the sea. You may lose two in a load; the third ends it (in Daily Ballast on Saturdays from No. 29, only one may go).</li><li>In the Daily, name the country you just placed for bonus points. On a voyage, answer a question to earn each country.</li><li>On a keyboard: arrows move, Q and E turn, Space drops.</li></ol>
+    <ol class="howto"><li>Press and drag the country to move it. Tap it to turn it. Let go to drop it.</li><li>Hold the stack above the dashed line for two seconds to clear the level.</li><li>A country is lost only if it falls in the sea. Lose three from one load and it costs a life<span data-from="45">; on a Saturday, two</span>.</li><li>Name each country for 10 points.<span data-from="45"> A wrong name costs 5; skipping is free.</span></li><li>On a voyage, answer a question to earn each country. You get three tries at every level.</li><li>On a keyboard, the arrows move, Q and E turn, and Space drops.</li></ol>
     <!-- copy:end -->
     <nav aria-label="Daily games"><a href="daily.html">Daily Voyage</a> <a href="crossings.html">Crossings</a> <a href="city.html">Mystery</a>
       <a href="ballast.html">Ballast</a>
@@ -536,13 +535,13 @@ a.act{text-decoration:none}
   <noscript><p class="note">This game needs JavaScript to run. Turn it on in your browser settings, then reload this page.</p></noscript>
 </div>
 <div id="toast" role="status"></div>
-<script src="copy.js?v=0.15.88"></script>
-<script src="site.js?v=0.15.88"></script>
-<script src="vendor/matter.min.js?v=0.15.88"></script>
-<script src="vendor/decomp.min.js?v=0.15.88"></script>
-<script src="ballast-data.js?v=0.15.88"></script>
+<script src="copy.js?v=0.15.89"></script>
+<script src="site.js?v=0.15.89"></script>
+<script src="vendor/matter.min.js?v=0.15.89"></script>
+<script src="vendor/decomp.min.js?v=0.15.89"></script>
+<script src="ballast-data.js?v=0.15.89"></script>
 <script>window.MX_TURTLE_SVG="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"38\" height=\"38\" aria-hidden=\"true\">\n  \n  <g fill=\"#9fc98b\" stroke=\"#000000\" stroke-width=\"2.2\" stroke-linejoin=\"round\">\n    <path d=\"M45.5 24h9v12h-9z\"/>\n    <path d=\"M50 8c6 0 9.5 5 9.5 10.5S56 28 50 28s-9.5-4-9.5-9.5S44 8 50 8z\"/>\n    <path d=\"M32 41C21 30 9 30 8.5 37.5c-.4 5.6 9 10 23.5 12z\"/>\n    <path d=\"M68 41c11-11 23-11 23.5-3.5.4 5.6-9 10-23.5 12z\"/>\n    <path d=\"M35 73c-9 4-16 11-12 15 4.5 3.8 12-3 17-10z\"/>\n    <path d=\"M65 73c9 4 16 11 12 15-4.5 3.8-12-3-17-10z\"/>\n    <path d=\"M46.5 80 50 91l3.5-11z\"/>\n  </g>\n  <circle cx=\"46\" cy=\"16.5\" r=\"1.8\" fill=\"#000000\"/><circle cx=\"54\" cy=\"16.5\" r=\"1.8\" fill=\"#000000\"/>\n  <rect x=\"29\" y=\"34\" width=\"42\" height=\"43\" rx=\"15\" fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"2.4\"/>\n  <rect x=\"34.2\" y=\"39.2\" width=\"10.8\" height=\"10.8\" fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"45\" y=\"39.2\" width=\"10.8\" height=\"10.8\" fill=\"#dcedf5\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"55.800000000000004\" y=\"39.2\" width=\"10.8\" height=\"10.8\" fill=\"#a9d3e8\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"34.2\" y=\"50\" width=\"10.8\" height=\"10.8\" fill=\"#9fc98b\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"45\" y=\"50\" width=\"10.8\" height=\"10.8\" fill=\"#b4237d\" stroke=\"#000000\" stroke-width=\"1.4\"/><path d=\"M50.4 58.9c-.7-1.4-3-3.3-3-5.2a3 3 0 0 1 6 0c0 1.9-2.3 3.8-3 5.2z\" fill=\"#ffffff\"/><circle cx=\"50.4\" cy=\"53.8\" r=\"1\" fill=\"#b4237d\"/><rect x=\"55.800000000000004\" y=\"50\" width=\"10.8\" height=\"10.8\" fill=\"#f3d98a\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"34.2\" y=\"60.800000000000004\" width=\"10.8\" height=\"10.8\" fill=\"#a9d3e8\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"45\" y=\"60.800000000000004\" width=\"10.8\" height=\"10.8\" fill=\"#dcedf5\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"55.800000000000004\" y=\"60.800000000000004\" width=\"10.8\" height=\"10.8\" fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"1.4\"/>\n</svg>";window.MX_BALLAST_BOT={"eu1":2054,"eu2":871,"eu3":536,"eu4":1974,"eu5":436,"af1":2617,"af2":1441,"af3":2406,"af4":847,"af5":3209,"as1":5251,"as2":1886,"as3":2329,"as4":666,"as5":1265,"am1":3095,"am2":878,"am3":4869,"am4":1871,"am5":578,"oc1":3493,"oc2":232,"oc3":1303,"wo1":4325,"wo2":1103,"wo3":2438,"wo4":3200,"wo5":1261,"wo6":9487,"wo7":1488};</script>
-<script src="ballast.js?v=0.15.88"></script>
-<script src="analytics.js?v=0.15.88" defer></script>
+<script src="ballast.js?v=0.15.89"></script>
+<script src="analytics.js?v=0.15.89" defer></script>
 </body>
 </html>

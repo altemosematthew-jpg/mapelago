@@ -33,7 +33,7 @@ h2.sec{font-size:18px;margin:0 0 8px}
 '''
 FEAT = [("ballast.html", "\U0001F6A2", "Ballast", "Stack real countries on a rocking ship."),
         ("fathoms.html", "\U0001F419", "Atlas", "Two ways to play: name what nobody else would, or spin for six stamps."),
-        ("city.html", "\U0001F3D9\uFE0F", "Mystery", "Slide tiles for clues, then pin today's city or country.")]
+        ("city.html", "\U0001F3D9\uFE0F", "Mystery", "One clue, five pins: find today's city or country.")]
 MORE = []  # from 0.15.77 the other games are Daily Voyage stops, linked from the games page
 card = lambda c: '<a href="%s" data-game="%s"><span class="ic" aria-hidden="true">%s</span><b>%s</b><span>%s</span></a>' % (c[0], c[0], c[1], c[2], c[3])
 ROUTE = '<svg viewBox="0 0 320 50" aria-hidden="true"><path d="M18 32 C70 6 110 46 160 24 S250 8 302 28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/><circle cx="18" cy="32" r="8" fill="#b4237d" stroke="currentColor" stroke-width="2"/><circle cx="112" cy="30" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="208" cy="18" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="302" cy="28" r="8" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>'

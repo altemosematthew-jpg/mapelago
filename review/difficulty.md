@@ -1,3 +1,37 @@
+# The steeper week, measured (0.15.89, 23 December 2026)
+
+Every game from No. 45 (Monday 28 December 2026), twelve weeks, printed by `node tools/difficulty.js`. The "typical player" is
+a stated guess (places or names 90%, 60% or 30% of countries by three tiers of how well known they are), so read the climb
+from Monday to Saturday, not the exact figures. No real player's score is in here.
+
+| Nos. 45 to 128, average by weekday | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+|---|---|---|---|---|---|---|---|
+| Daily Voyage: pin, of 25 | 18.5 | 16.0 | 13.7 | 10.5 | 7.8 | 5.6 | 12.0 |
+| Daily Voyage: bigger, of 25 | 17.1 | 16.5 | 15.9 | 15.0 | 14.2 | 13.6 | 14.9 |
+| Daily Voyage: crossing, of 25 | 21.4 | 19.3 | 18.6 | 17.0 | 16.1 | 12.4 | 18.1 |
+| Daily Voyage: last stop, of 25 | 17.8 | 16.7 | 16.3 | 16.3 | 15.8 | 12.7 | 16.4 |
+| Daily Voyage: total, of 100 | 75 | 68 | 65 | 59 | 54 | 44 | 61 |
+| Atlas: prompts of seven a typical player can answer | 6.4 | 5.9 | 5.4 | 4.5 | 3.8 | 3.0 | 5.0 |
+| Atlas: the same for its easiest and hardest two | 3.6 | 3.4 | 3.1 | 2.6 | 2.2 | 1.7 | 2.9 |
+| Crossings: par | 2.0 | 2.0 | 3.0 | 3.0 | 4.0 | 4.0 | 3.0 |
+| Crossings: how well known the route's countries are, % | 76 | 67 | 79 | 60 | 70 | 65 | 64 |
+| Mystery country: area, thousand km² | 4,139 | 1,098 | 547 | 93 | 28 | 2 | 198 |
+| Mystery country: how well known, % | 75 | 68 | 68 | 60 | 45 | 38 | 63 |
+| Mystery city: its difficulty rating in the list | 1.0 | 2.0 | 2.0 | 3.0 | 4.0 | 5.0 | 3.0 |
+| Ballast: levels 1 to 8 a plain test bot clears, % | 93 | 96 | 82 | 82 | 70 | 67 | 78 |
+
+- **Before this release** the live site had no weekly climb in Atlas, and Ballast's was so slight that the test bot cleared as
+  many levels on a Friday as on a Monday (86% each on the 0.15.88 settings).
+- **Daily Voyage**: Monday 75 to Saturday 44 for the same player. The target in this file is a median of 60 to 80% of the
+  maximum; Monday to Wednesday sit inside it, Thursday to Saturday below it on purpose.
+- **Atlas**: a typical player can answer six of Monday's seven prompts and three of Saturday's; every day still opens with its
+  easiest and ends with its hardest.
+- **Crossings**: par two on Monday and Tuesday, three midweek and Sunday, four on Friday and Saturday.
+- **Mystery**: the week's largest country on Monday, its smallest on Saturday; the city's rating rises from 1 to 5.
+- **Ballast**: Tuesday comes out level with Monday (the bot's results move three or four points either way by chance).
+
+---
+
 # Difficulty (standards 5 and 6): first pass
 
 Target: inside a round, about 90%, 65% and 35% right by thirds; a median score of 60-80% of the maximum; a weekly arc. One note on the target: a two-choice game cannot go below 50% right by guessing, so its hardest third bottoms out near 55-60%, not 35%.

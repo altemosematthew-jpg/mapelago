@@ -97,7 +97,7 @@
   var GAMES = [
     // Mystery: one game with a City and a Country mode. Each mode keeps its own daily puzzle and save; the Country mode's
     // days count toward Mystery's one streak and stats.
-    { id: "city", name: "Mystery", key: "dailycity:v2", url: "city.html", icon: "\u{1F3D9}\uFE0F", about: "Slide tiles for clues, then pin today's city, or switch to today's country." },
+    { id: "city", name: "Mystery", key: "dailycity:v2", url: "city.html", icon: "\u{1F3D9}\uFE0F", about: "One clue, five pins: find today's city, or today's country." },
     { id: "country", parent: "city", name: "Mystery (Country)", key: "dailycity:country:v1", url: "country.html", icon: "\u{1F30D}", about: "Mystery's Country mode: the same, with a country to find." },
     { id: "daily", name: "Daily Voyage", key: "dailycity:dailyvoyage:v1", url: "daily.html", icon: "\u2693", about: "Four stops from the best games, one score out of 100." },
     // Bigger? (from No. 14) is Bigger city? and Bigger country? as one game. From 0.15.88 it is a Daily Voyage stop only
@@ -210,6 +210,31 @@
   function weekLevel(n) { return [["Sun", "medium", 1], ["Mon", "gentlest", 1.3], ["Tue", "easy", 1.2], ["Wed", "fairly easy", 1.1], ["Thu", "medium", 1], ["Fri", "hard", 0.9], ["Sat", "hardest", 0.8]].map(function (w) { return { day: w[0], word: w[1], f: w[2] }; })[(6 + n - 1) % 7]; }
   function arcLabel() { var a = window.MX_ARC, n = document.getElementById("num"); if (a && n && n.textContent && n.textContent.indexOf(a.word) < 0 && /No\. \d+/.test(n.textContent)) n.textContent = n.textContent.replace(/(No\. \d+)/, "$1 \u00b7 " + a.day + " \u00b7 " + a.word); }
 
+  // ---------- the steeper week ----------
+  // The first puzzle played by scorecard 6's harder rules: Mystery country by size, Crossings' par by weekday, a stricter
+  // Daily Voyage, Atlas's rule of the day, a narrower Ballast deck. Every game reads the number from here, and so does the
+  // copy (data-from / data-until, below). To move it, change this line alone, then run `npm run golden` in tests/. It has to
+  // be at least two days after the release goes live, and a Monday, so its first week runs from gentlest to hardest.
+  var STEEP = 45; // Monday 28 December 2026
+  // Mystery city's place in its list for puzzle n. The list was made with Sunday hardest. From No. 22 Saturday and Sunday
+  // trade places; from STEEP the days match the level they show: Friday takes the list's Saturday city (hard), Saturday its
+  // Sunday city (hardest) and Sunday its Friday city (medium). The game and the hints page both read this.
+  function cityIndex(n) {
+    var w = (n - 1) % 7; // 0 Saturday, 1 Sunday ... 6 Friday
+    if (n >= STEEP) return w === 6 || w === 0 ? n + 1 : w === 1 ? n - 2 : n;
+    return n >= 22 && w < 2 ? (w ? n - 1 : n + 1) : n;
+  }
+  // Copy that is true only on some days: data-from="45" shows from that number on, data-until="45" before it. "steep"
+  // stands for STEEP. Pages without this script show the newest rules (site.css and ink.css hide data-until).
+  function datedCopy(root) {
+    var n = puzzleDay(), num = function (v) { return v === "steep" ? STEEP : +v; };
+    Array.prototype.forEach.call(root.querySelectorAll("[data-from],[data-until]"), function (e) {
+      var f = e.getAttribute("data-from"), u = e.getAttribute("data-until");
+      e.hidden = !!(f && n < num(f)) || !!(u && n >= num(u)); e.style.display = e.hidden ? "none" : "";
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("template"), function (t) { if (t.content) datedCopy(t.content); });
+  }
+
   // One streak for the whole site: a day counts when any game was finished that day (freezes work as they do per game).
   function siteStreak() {
     var all = info(), now = today(), days = {}, n = 0;
@@ -260,7 +285,7 @@
       if (sp.innerHTML !== html) sp.innerHTML = html;
     }
   }
-  window.MXS = { streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
+  window.MXS = { streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
 
   var CSS = '.mx-stats~.stats{display:none}.mx-risk{display:block;margin:0 0 10px;line-height:1.45;padding:8px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000);font-size:14px;font-weight:600}'
     + '.mx-risk a{color:inherit;font-weight:800}'
@@ -494,7 +519,7 @@
       [[86, 1270, 22], [1010, 120, 14], [990, 1250, 9]].forEach(function (b) { x.fillStyle = "rgba(0,0,0,.75)"; x.beginPath(); for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2, r = b[2] * (.7 + rnd() * .6); x[i ? "lineTo" : "moveTo"](b[0] + Math.cos(a) * r, b[1] + Math.sin(a) * r); } x.fill(); });
       x.textBaseline = "alphabetic";
       x.fillStyle = "#F0B070"; x.font = "56px 'Patrick Hand SC', cursive"; x.fillText("MAPELAGO", 110, 170);
-      var ep = no ? "No. " + no : ""; // "No. N" everywhere, as in the game headers x.font = "150px Anton, Impact, sans-serif"; var cx = 110;
+      var ep = no ? "No. " + no : "", cx = 110; x.font = "150px Anton, Impact, sans-serif"; /* "No. N" everywhere, as in the game headers */
       Array.from(ep).forEach(function (ch) { x.save(); x.translate(cx, 320); x.rotate((rnd() - .5) * .07); x.fillStyle = "#000"; x.fillText(ch, 6, 6); x.fillStyle = "#F3EAD3"; x.fillText(ch, 0, 0); x.restore(); cx += x.measureText(ch).width + 2; });
       x.fillStyle = "#EFE6CF"; x.font = "78px Anton, Impact, sans-serif"; x.fillText(game, 112, 420);
       x.save(); x.translate(110, 470); x.rotate(-.012); x.fillStyle = "#000"; x.fillRect(14, 14, 860, 602);
@@ -519,8 +544,8 @@
     };
     var fonts = document.fonts && document.fonts.load ? Promise.all(["150px Anton", "40px 'Patrick Hand SC'"].map(function (f) { return document.fonts.load(f); })).catch(function () {}) : Promise.resolve();
     return fonts.then(function () {
-      return new Promise(function (done) {
-        var finish = function (img) { done(draw(img)); };
+      return new Promise(function (done, fail) {
+        var finish = function (img) { try { done(draw(img)); } catch (e) { fail(e); } }; // a drawing error must end the wait, not leave the button spinning
         fetch(inkBase() + "ink/art/" + (id || "home") + ".svg").then(function (r) { return r.text(); }).then(function (svg) {
           var img = new Image(); img.onload = function () { finish(img); }; img.onerror = function () { finish(null); };
           img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -570,7 +595,9 @@
     // the card takes a moment (fonts, maps): the button says so and can't be pressed twice
     var bt = document.querySelector(".mx-img, #imgBtn"), was = bt && bt.textContent;
     if (bt) { if (bt.disabled) return; bt.disabled = true; bt.textContent = "Making your card…"; bt.setAttribute("aria-busy", "true"); }
-    try { return await shareImageMake(me, t); } finally { if (bt) { bt.disabled = false; bt.textContent = was; bt.removeAttribute("aria-busy"); } }
+    var sorry = "";
+    try { return await shareImageMake(me, t); } catch (e) { sorry = "No picture this time: copy the text"; }
+    finally { if (bt) { bt.disabled = false; bt.textContent = sorry || was; bt.removeAttribute("aria-busy"); if (sorry) setTimeout(function () { bt.textContent = was; }, 5000); } }
   }
   async function shareImageMake(me, t) {
     var c = await shareImage(t.textContent, me), blob = await new Promise(function (r) { c.toBlob(r, "image/jpeg", 0.86); }); // JPEG (scorecard 5: a PNG card was about 1 MB on an iPhone)
@@ -938,8 +965,10 @@
     // touch screens only: a mouse needs no pointing finger (scorecard 5 saw it on Fathoms at desktop)
     var touch = window.matchMedia ? window.matchMedia("(pointer: coarse)").matches : "ontouchstart" in window;
     if (touch && !/^(city|country|ballast|reckoning)$/.test((here() || {}).id || "")) { document.body.appendChild(hand); place(); window.addEventListener("resize", place); setTimeout(function () { hand.remove(); }, 10000); }
-    var done = function () { hand.remove(); document.documentElement.classList.remove("mx-fresh"); try { localStorage.setItem(key, "1"); } catch (e) {} el.removeEventListener("pointerdown", done, true); el.removeEventListener("keydown", done, true); };
-    el.addEventListener("pointerdown", done, true); el.addEventListener("keydown", done, true);
+    var ways = ["pointerdown", "keydown", "focusin", "input"];
+    var done = function () { hand.remove(); document.documentElement.classList.remove("mx-fresh"); try { localStorage.setItem(key, "1"); } catch (e) {} ways.forEach(function (w) { el.removeEventListener(w, done, true); }); var g = document.getElementById("play"); if (g) g.removeEventListener("pointerdown", done, true); };
+    ways.forEach(function (w) { el.addEventListener(w, done, true); });
+    var game = document.getElementById("play"); if (game) game.addEventListener("pointerdown", done, true); // any first tap in the game (Pass, a hint) will do
   }
 
   // Sound on every game: a page whose game has no sound button of its own gets the shared one (the same on/off setting
@@ -1266,9 +1295,9 @@
     // the home page: how many games are left today, as a plain count
     var home = id === "home" && document.querySelector(".app, main");
     if (home && !document.getElementById("inkTbc")) {
-      var t = today(), left = info().filter(function (s) { return !s.doneToday && !s.game.quiet; }).length;
+      var five = info().filter(function (s) { return !s.game.quiet; }), left = five.filter(function (s) { return !s.doneToday; }).length;
       var p = document.createElement("p"); p.id = "inkTbc"; p.className = "ink-tbc";
-      p.textContent = left ? left + " more game" + (left === 1 ? "" : "s") + " to play today." : "All of today's games are done. New ones at midnight.";
+      p.textContent = left ? left + (left < five.length ? " more" : "") + " game" + (left === 1 ? "" : "s") + " to play today." : "All of today's games are done. New ones at midnight.";
       var foot = home.querySelector("footer"); if (foot) foot.parentNode.insertBefore(p, foot); else home.appendChild(p);
     }
   }
@@ -1291,6 +1320,7 @@
 
   function mount() {
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    datedCopy(document);
     var app = document.querySelector(".app");
     // screen readers can jump straight to the game: the page's main region (pages that have a <main> keep it)
     if (app && !document.querySelector("main,[role=main]")) {

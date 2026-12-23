@@ -5,6 +5,40 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
+## State at 0.15.89 (23 December 2026): start here
+- Live is 0.15.87 (main 3aebc6b). 0.15.88 was never released; 0.15.89 replaces it. Merging to `main` = going live (GitHub
+  Pages). Never do that without Matthew's OK, given in the chat for that release.
+- **The steeper week starts at one number: `STEEP` in site.js (No. 45, Monday 28 December 2026).** Every page reads it as
+  `MXS.steep`; the wording reads it too (`[[from steep|...]]` in copy/copy.json, `data-from="45" data-steep` in the pages).
+  0.15.88 had the rules start at No. 28, which was already in the past: releasing it would have changed days people had
+  played. If 0.15.89 goes live after 26 December, set STEEP to the next Monday (No. 52, 4 January 2027), run
+  `python3 copy/apply.py`, `node tools/daily-plan-build.js`, change 45 in tests/run.js (DAYS, W11 to W14), then
+  `node tests/run.js --update-golden` and check that no day before the new start changed.
+- Days 1 to 44 are frozen: tests/golden.json holds a fingerprint of each one for all five games, and they match the live
+  site's (compared on 23 December).
+- Fixed in 0.15.89: the share picture (a stray comment in 0.15.88's site.js broke it in every game, and made the test suite
+  hang; tests/stay.js now stops a stuck page and names it); the hints page (it had shown the wrong city every Saturday and
+  Sunday since No. 22, live too); the Daily Voyage's naming stop refused Canada, Nigeria, Norway and ten more; Enter on
+  that stop skipped the answer; Atlas refused Vatican City, Montenegro and Kosovo for the euro.
+- New in 0.15.89: the Daily Voyage's stops come from a 60-week plan (daily-plan.js, built by tools/daily-plan-build.js):
+  nothing repeats, and each week runs from easy to hard. Atlas orders each week's prompts the same way (MxWeek). How to
+  play, All games and every "?" were rewritten shorter; a rule that has not started yet is hidden until it does.
+- **Australia could not be found** in Mystery country: its number on the map (036) is also the Ashmore and Cartier Islands',
+  and the page kept the later one. Live has it on No. 51 (Sunday 3 January 2027); here it is No. 45. Both Mystery pages now
+  take the first shape, and tests/run.js W13b measures every country and city against its own shape.
+- Both Mystery maps show the whole world, centred (they were a fifth too wide and shifted left twice). Crossings has two
+  columns on a desktop (the box to type in was below the map). Home shows its four cards in one row on a desktop. The list
+  under a game leaves out the game you are on.
+- The steeper week is now measured, not just set: `node tools/difficulty.js`. Ballast had been flat (a test bot cleared as
+  many levels on Friday as on Monday); its deck, line, sea and wind now follow the day (`bite` in ballast.js). Atlas mixes
+  easy and hard prompts every day and shifts the mix through the week (`MxMix`), deals each kind evenly, and keeps a prompt
+  away for at least 25 days. The Daily Voyage's pin has one rule all week (half marks at 350 km): the places get harder.
+- City names: 27 gazetteer spellings show their common English form from No. 45 (Helwan, Izmir, Hodeidah), with the letter
+  clue to match (`MxE2` in city.html, read by tools/hints-build.js).
+- WebKit check without Playwright's build (its download hosts are blocked here): `apt-get install webkit2gtk-driver xvfb`,
+  then drive MiniBrowser through WebKitWebDriver. All ten pages passed in WebKitGTK 2.52 on 23 December.
+- hints.html is generated: `node tools/hints-build.js` after any change to city.html's list or picker.
+
 ## State when this was written
 - 0.15.76 (78ec9b4): animated result reveals (Dead Reckoning, Daily Voyage, Crossings), one Atlas result card, feel
   lifts for Logbook, Bigger? and Ballast. Its suite was running.
@@ -92,7 +126,7 @@ Then report SCORECARD READY.
 - Still to do in W3 (Crossings): short map names (DR Congo), keep every route label (more label spots), legend in portrait,
   320 px comma, share image size cap (JPEG) for iPhone; screen.js "Crossings after four guesses" one-screen fail on long names.
 - Then W4-W8 as listed above. Ballast's Saturday bite is in W7. Ballast fps check is noisy on this machine.
-- 0.15.79 = 22ccdf8 (merged). Hosting is Cloudflare Pages (reads _redirects), but tests/run.js 1k forbids files starting
+- 0.15.79 = 22ccdf8 (merged). (Corrected 23 Dec 2026: mapelago.com is served by GitHub Pages, checked by its response headers; only the branch previews are on Cloudflare Pages, and only they read _redirects.) tests/run.js 1k forbids files starting
   with "_" (a Jekyll rule from GitHub Pages days): drop that rule before adding _redirects. Script + noscript redirects work now.
 - W3 (Crossings) in progress: short map names, more label spots, legend in portrait, JPEG share cap. Step 5 also: make the
   Logbook stop fit the phone screen (Matthew, 6 Dec).
@@ -159,7 +193,7 @@ changes prompt answer lists).
   map is capped on desktop so Lock in stays above the fold; the tan band near 70°N (Russia and Fiji drawn across 180°)
   is gone from the Voyage and reveal maps. Home: one streak sentence, a plain count, "No. N" everywhere. How to play
   describes the five games.
-  Difficulty from No. 28 (Friday 11 Dec), stated in How to play ("What changes from No. 28"):
+  Difficulty from No. 28 (never live; from No. 45 since 0.15.89, see the top), stated in How to play:
   Mystery country follows the week (MxWk sorts each week's MxPick countries by area: Monday largest, Saturday smallest;
   Mystery city's list already does this by its d rating); Quick opens two clues on Monday and Tuesday (MxQe); the open
   map says "Last pin: X km off, head Y"; 75 km find radius on screens 600 px or less (city). Crossings: par 2 Mon/Tue,
@@ -167,7 +201,7 @@ changes prompt answer lists).
   Daily Voyage: pin points 25·exp(-km/290) (Saturday 175), the last stop the hardest (H4), closer Bigger pairs, more
   Crossing options on easy days, Logbook single-date events with closer gaps. Atlas: depth takes turns by number (No. % 3:
   1 area, 2 coastline from the CIA World Factbook with landlocked deepest, 0 largest city); shallowest answer 0; Kosovo (Pristina 204,925, Kosovo Agency of Statistics 2024 census; area 10,905
-  sq km, Britannica) joins from No. 28. Ballast: Voyages have 3 hearts per level; Daily deck 16 px narrower, loads of
+  sq km, Britannica) joins from No. 28. Ballast: Voyages have 3 hearts per level; Daily deck 16 px narrower (since 0.15.89 it follows the day, see the top), loads of
   5+ carry one fewer (line scaled), six choices from level 3, a wrong name -5 (save.run.wrong), Saturday one overboard.
 - 0.15.88 fixes after its first suite and the read-only review (workflow wf_eb12db96-cb1, findings against 3e355c4):
   Ballast saves the wrong-name count with the run, the Saturday spare is 1 (it was NaN), the load that drops a country
@@ -181,12 +215,9 @@ changes prompt answer lists).
   four real choices (No. 89 had a window with three), Saturday Logbook gaps 2 to 8 years. Copy: Crossings Saturday and
   par from No. 28, Ballast Saturday and level 3-4 choices, 75 km on phones, "No. N" on the share card, Bigger? schema.
 - Left for the next session (not in 0.15.88):
-  - Mystery country MxWk can bring a country back 40 days apart instead of 45 (No. 406 and 446 Eswatini, Nos. 1758 and
-    1799 Bahrain); repeat.js checks only Nos. 20-384. Fix: skip a swap that would break the 45-day gap.
-  - Daily Voyage: on Atlas-stop days (No. % 3 == 0) the last stop has no added difficulty; How to play now says the
-    Voyage or Logbook last stop is the hardest. Could rank the deep stop's prompt by H4.
-  - Mystery's 75 km phone radius and Saturday rules skip archive replays (!MxArc); How to play does not say so.
-  - Ballast six-choice layout on small phones was only given a min-height; a 375x667 check at level 3 is still owed.
+  - (0.15.89: done) Mystery country's weekly order keeps every country at least 49 days apart; the Daily Voyage's naming
+    prompts are ordered by difficulty like everything else in its plan; archive replays keep their own day's rules; the
+    six choices fit a 375x667 phone (tested).
   - Atlas trick-prompt audit (no prompt whose answer list misleads) not done; the scorecard detail was not available.
-  - The playthrough report (Monday No. 31, Wednesday No. 33, Saturday No. 29 for every game: score, guesses, time) is
-    not done; tests/play.js in the scratchpad was a start and is not committed.
+  - (0.15.89: done as measurements) The Monday, Wednesday and Saturday comparison for every game is in review/difficulty.md,
+    "The steeper week, measured"; `node tools/difficulty.js` prints it again.

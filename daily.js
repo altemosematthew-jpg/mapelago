@@ -12,6 +12,11 @@
   function rng(a) { return function () { a |= 0; a = a + 0x6d2b79f5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var r = rng(N * 7919 + 4243), pick = function (a) { return a[Math.floor(r() * a.length)]; };
   var W = window.MXS && MXS.weekLevel ? MXS.weekLevel(N) : { f: 1, day: "", word: "" };
+  // From the steeper week the stops come from a plan made in advance (daily-plan.js, written by tools/daily-plan-build.js): every
+  // place, crossing, pair, prompt and event once in 60 weeks, the easiest on Mondays and the hardest on Saturdays. Drawn at
+  // random, a place came back every three days or so. The plan also brings the 13 countries daily-data.js had left out.
+  var STEEP = N >= ((window.MXS && MXS.steep) || 45) && N < 1e5, DAY = STEEP && window.DVPLAN ? (N - MXS.steep) % DVPLAN.S.length : -1, PLAN = DAY >= 0 ? DVPLAN.S[DAY] : null;
+  if (PLAN) D.C = D.C.concat(DVPLAN.C);
   var byCC = {}; D.C.forEach(function (c) { byCC[c[0]] = { cc: c[0], name: c[1], cid: c[2], area: c[3], fame: c[4], cont: c[5], flag: c[6] }; });
   var THE = /^(United States|United Kingdom|United Arab Emirates|Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African Republic|Dominican Republic|Czech Republic|Solomon Islands|Marshall Islands|Democratic Republic of the Congo|Republic of the Congo)$/;
   var the = function (n) { return (THE.test(n) ? "the " : "") + n; };
@@ -31,26 +36,28 @@
   // multiple-choice stop (no second try for 12), the pin is scored more strictly (650 km, was 900), the Bigger pair is
   // closer (6% to 18% apart), the mark's wrong cities are nearer, and the Logbook dates are 5 to 15 years apart.
   var SAT = N >= 29 && N < 1e5 && W.day === "Sat";
-  // From No. 28 (scorecard 6) the last stop is the hardest of the four: it plays a notch harder than the day itself
-  var T28 = N >= 28 && N < 1e5, H4 = T28 ? Math.min(1, H + 0.35) : H;
+  // In the steeper week (scorecard 6, from MXS.steep) the last stop is the hardest of the four: a notch harder than the day itself
+  var H4 = STEEP ? Math.min(1, H + 0.35) : H;
   // 1. a place: well known on Monday, less so later in the week
   var places = D.P.filter(function (p) { return W.f >= 1.1 ? p[4] === "city" : true; }), place;
   if (TUNE) { var pc = D.P.filter(function (p) { return p[4] === "city"; }), p0 = Math.floor(H * 0.6 * pc.length); places = pc.slice(p0, p0 + Math.ceil(0.4 * pc.length)); if (H >= 0.5) places = places.concat(D.P.filter(function (p) { return p[4] !== "city"; })); }
   // from No. 27 no districts of a bigger city in the pin pool (Soweto is part of Johannesburg; Ecatepec sits against Mexico City)
   if (N >= 27) places = places.filter(function (p) { return p[0] !== "Soweto" && p[0] !== "Ecatepec de Morelos"; });
-  place = pick(places);
+  place = PLAN ? D.P[PLAN[0]] : pick(places);
   LEGS.push({ kind: "pin", name: "Pin", place: place, ask: "Where is " + place[0] + (place[1] ? ", " + place[1] : "") + "?" });
   // 2. a pair of countries: further apart on Monday, closer on Saturday
   var lo = 1 + 0.4 * W.f, hi = lo + 0.6, pair = null;
   if (TUNE) { lo = 1.06 + 0.5 * (1 - H); hi = lo + 0.25 + 0.3 * (1 - H); }
   // from No. 27 (scorecard 5) the Bigger pair is closer through the week: about 4% to 19% apart on a hard Friday
   if (TUNE && N >= 27) { lo = 1.04 + 0.45 * (1 - H); hi = lo + 0.15 + 0.3 * (1 - H); }
-  if (T28) { lo = 1.03 + 0.22 * (1 - H); hi = lo + 0.1 + 0.15 * (1 - H); } // scorecard 6: a real choice even on easy days
+  if (STEEP) { lo = 1.03 + 0.22 * (1 - H); hi = lo + 0.1 + 0.15 * (1 - H); } // scorecard 6: a real choice even on easy days
   if (SAT) hi = lo + 0.12;
-  for (var t = 0; t < 4000 && !pair; t++) { var a = pick(famous), b = pick(famous), q = Math.max(a.area, b.area) / Math.min(a.area, b.area); if (a !== b && q >= lo && q <= hi) pair = [a, b]; }
-  if (N >= 17 && N % 2 && window.BQ_DATA) {
+  if (PLAN && DAY % 2) pair = r() < 0.5 ? [byCC[PLAN[1]], byCC[PLAN[2]]] : [byCC[PLAN[2]], byCC[PLAN[1]]];
+  for (var t = 0; !PLAN && t < 4000 && !pair; t++) { var a = pick(famous), b = pick(famous), q = Math.max(a.area, b.area) / Math.min(a.area, b.area); if (a !== b && q >= lo && q <= hi) pair = [a, b]; }
+  if (PLAN ? !(DAY % 2) : N >= 17 && N % 2 && window.BQ_DATA) {
     // from No. 17 the Bigger stop follows Bigger?: on odd numbers a pair of cities, by the UN's urban-area figures
     var CT = BQ_DATA.city, cp = null;
+    if (PLAN) { cp = [PLAN[1], PLAN[2]].map(function (n) { return CT.filter(function (c) { return c[0] === n; })[0]; }); if (r() < 0.5) cp.reverse(); }
     for (t = 0; t < 4000 && !cp; t++) { var ca = pick(CT), cb = pick(CT); if (N >= 17 && (ca[0] === "Macau" || cb[0] === "Macau")) continue; var cq = Math.max(ca[2], cb[2]) / Math.min(ca[2], cb[2]); if (ca !== cb && ca[1] !== cb[1] && cq >= lo && cq <= hi) cp = [ca, cb]; }
     LEGS.push({ kind: "pair", name: "Bigger", city: true, pair: cp.map(function (c) { return { name: c[0], cont: c[1], area: c[2] }; }), ask: "Which city has more people?" });
   } else LEGS.push({ kind: "pair", name: "Bigger", pair: pair, ask: "Which covers more land?" });
@@ -58,14 +65,19 @@
   var cross = null, cfam = famous;
   if (TUNE) { var f160 = D.C.filter(function (c) { return !c[6]; }).sort(function (a, b) { return b[4] - a[4]; }).slice(0, 160).map(function (c) { return byCC[c[0]]; }), c0 = Math.floor(H * 90); cfam = f160.slice(c0, c0 + 70); }
   for (t = 0; t < 4000 && !cross; t++) {
-    var A = pick(cfam), nbA = adj[A.cc] || []; if (!nbA.length) continue;
-    var mid = byCC[pick(nbA)]; if (!mid) continue; var nbM = (adj[mid.cc] || []).filter(function (x) { return x !== A.cc && nbA.indexOf(x) < 0 && byCC[x]; }); if (!nbM.length) continue;
-    var B = byCC[pick(nbM)], links = nbA.filter(function (x) { return (adj[B.cc] || []).indexOf(x) >= 0 && byCC[x]; });
+    var A, B, nbA;
+    if (PLAN) { var ab = r() < 0.5 ? [PLAN[3], PLAN[4]] : [PLAN[4], PLAN[3]]; A = byCC[ab[0]]; B = byCC[ab[1]]; nbA = adj[A.cc]; }
+    else {
+      A = pick(cfam); nbA = adj[A.cc] || []; if (!nbA.length) continue;
+      var mid = byCC[pick(nbA)]; if (!mid) continue; var nbM = (adj[mid.cc] || []).filter(function (x) { return x !== A.cc && nbA.indexOf(x) < 0 && byCC[x]; }); if (!nbM.length) continue;
+      B = byCC[pick(nbM)];
+    }
+    var links = nbA.filter(function (x) { return (adj[B.cc] || []).indexOf(x) >= 0 && byCC[x]; });
     var wrong = nbA.concat(adj[B.cc] || []).filter(function (x) { return links.indexOf(x) < 0 && x !== A.cc && x !== B.cc && byCC[x]; });
     wrong = wrong.filter(function (x, i) { return wrong.indexOf(x) === i; });
     if (wrong.length < 3) continue;
-    // from No. 28 the wrong options must all border one of the two ends, and an easy day needs four or more of them
-    if (T28 && wrong.length < (H < 0.5 ? 4 : 3)) continue;
+    // in the steeper week the wrong options must all border one of the two ends, and an easy day needs four or more of them
+    if (STEEP && !PLAN && wrong.length < (H < 0.5 ? 4 : 3)) continue;
     var opts = [links[0]]; while (opts.length < 4) { var w = pick(wrong); if (opts.indexOf(w) < 0) opts.push(w); }
     for (var i = 3; i > 0; i--) { var j = Math.floor(r() * (i + 1)), tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp; }
     cross = { a: A, b: B, links: links, opts: opts };
@@ -73,26 +85,27 @@
   LEGS.push({ kind: "cross", name: "Crossing", cross: cross, ask: "Which country lies between " + the(cross.a.name) + " and " + the(cross.b.name) + "?" });
   // 4. rotating: a Fathoms prompt on odd days, a Logbook pair on even days; from No. 17 three in turn, the third being
   //    Voyage's best question (Voyage itself retires): which city is at the mark?
-  var ROT = N >= 17 ? ["deep", "first", "mark"][N % 3] : N % 2 ? "deep" : "first";
+  var ROT = PLAN ? ["deep", "first", "mark"][DAY % 3] : N >= 17 ? ["deep", "first", "mark"][N % 3] : N % 2 ? "deep" : "first";
   if (ROT === "mark") {
-    var cities = D.P.filter(function (p) { return p[4] === "city"; }), at = pick(cities), near = [];
+    var cities = D.P.filter(function (p) { return p[4] === "city"; }), at = PLAN ? D.P[PLAN[5]] : pick(cities), near = [];
     var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (SAT ? 300 : TUNE ? 1500 - 900 * H4 : 1500) && d < (SAT ? 1500 : TUNE ? 7000 - 4000 * H4 : 7000) && p[1] !== at[1]; });
     while (near.length < 3 && far.length) { var c3 = far.splice(Math.floor(r() * far.length), 1)[0]; if (near.every(function (x) { return km([x[2], x[3]], [c3[2], c3[3]]) > (SAT ? 150 : TUNE ? 800 - 500 * H4 : 800); })) near.push(c3); }
-    // from No. 28, when the window holds fewer than three other cities (Melbourne, Brisbane, some Saturdays), the nearest
+    // in the steeper week, when the window holds fewer than three other cities (Melbourne, Brisbane, some Saturdays), the nearest
     // cities in other countries fill in, at least 300 km from the mark and 150 km from each other (0.15.88 review: No. 89
     // and others had empty choices); no random draw, so the stops after this one are unchanged
-    if (T28 && near.length < 3) { var rest = cities.filter(function (p) { return p !== at && p[1] !== at[1] && near.indexOf(p) < 0; }).sort(function (x, y) { return km([x[2], x[3]], [at[2], at[3]]) - km([y[2], y[3]], [at[2], at[3]]); });
+    if (STEEP && near.length < 3) { var rest = cities.filter(function (p) { return p !== at && p[1] !== at[1] && near.indexOf(p) < 0; }).sort(function (x, y) { return km([x[2], x[3]], [at[2], at[3]]) - km([y[2], y[3]], [at[2], at[3]]); });
       for (var ri = 0; ri < rest.length && near.length < 3; ri++) { var c4 = rest[ri]; if (km([c4[2], c4[3]], [at[2], at[3]]) > 300 && near.every(function (x) { return km([x[2], x[3]], [c4[2], c4[3]]) > 150; })) near.push(c4); } }
     var mopts = [at].concat(near); for (var mi = 3; mi > 0; mi--) { var mj = Math.floor(r() * (mi + 1)), mt = mopts[mi]; mopts[mi] = mopts[mj]; mopts[mj] = mt; }
     LEGS.push({ kind: "mark", name: "Voyage", ask: "Which city is at the mark?", at: at, opts: mopts });
   } else if (ROT === "deep") {
-    var fam = pick(D.FAM), ans = fam[1].filter(function (c) { return byCC[c]; }).sort(function (x, y) { return byCC[y].fame - byCC[x].fame; });
+    var fam = PLAN ? [DVPLAN.Q[PLAN[5]][0], DVPLAN.Q[PLAN[5]][1].split(" ")] : pick(D.FAM), ans = fam[1].filter(function (c) { return byCC[c]; }).sort(function (x, y) { return byCC[y].fame - byCC[x].fame; });
     // as in Fathoms from No. 16: the ten smallest countries sit halfway down, not at the bottom
     if (TUNE) { var TINY = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"], tn = ans.filter(function (c) { return TINY.indexOf(c) >= 0; }), rest = ans.filter(function (c) { return TINY.indexOf(c) < 0; }); if (tn.length && rest.length) ans = rest.slice(0, rest.length >> 1).concat(tn, rest.slice(rest.length >> 1)); }
     LEGS.push({ kind: "deep", name: "Atlas", ask: fam[0], answers: ans });
   } else {
-    var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(function (f) { return f && !(T28 && f[2]); }), e1, e2; // from No. 28 only events with one agreed date
-    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? (T28 ? gap >= 2 && gap <= 8 : gap >= 5 && gap <= 15) /* from No. 28 Saturday's pair is the closest of the week */ : T28 ? gap >= Math.round(12 - 8 * H4) && gap <= Math.round(60 - 48 * H4) : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
+    var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(function (f) { return f && !(STEEP && f[2]); }), e1, e2; // in the steeper week only events with one agreed date
+    if (PLAN) { e1 = D.F[PLAN[5]]; e2 = D.F[PLAN[6]]; }
+    for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? (STEEP ? gap >= 2 && gap <= 8 : gap >= 5 && gap <= 15) /* in the steeper week Saturday's pair is the closest of the week */ : STEEP ? gap >= Math.round(12 - 8 * H4) && gap <= Math.round(60 - 48 * H4) : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
     LEGS.push({ kind: "first", name: "Logbook", ask: "Which came first?", ev: r() < 0.5 ? [e1, e2] : [e2, e1] });
   }
 
@@ -153,6 +166,19 @@
   }
 
   // ---------- the legs ----------
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  // a typed country: its name or a usual other one, accents and "the" aside, then the start of one name, then a near miss
+  var ALSO = { "usa": "US", "us": "US", "america": "US", "united states of america": "US", "uk": "GB", "britain": "GB", "great britain": "GB", "england": "GB", "uae": "AE", "emirates": "AE", "drc": "CD", "dr congo": "CD", "congo kinshasa": "CD", "congo": "CG", "congo brazzaville": "CG", "turkey": "TR", "czech republic": "CZ", "burma": "MM", "cote d ivoire": "CI", "cape verde": "CV", "swaziland": "SZ", "macedonia": "MK", "timor leste": "TL", "east timor": "TL", "czechia": "CZ", "cabo verde": "CV", "ivory coast": "CI", "holland": "NL", "korea": "KR", "bosnia": "BA", "vatican": "VA", "holy see": "VA", "st lucia": "LC", "st kitts and nevis": "KN", "st vincent": "VC", "car": "CF" };
+  var OTHER = ["congo", "burma", "cote d ivoire", "ivory coast", "swaziland", "macedonia", "holland", "holy see", "east timor", "czechia", "czech republic", "cabo verde", "cape verde"];
+  function plain(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\bthe\b/g, " ").replace(/\s+/g, " ").trim(); }
+  function apart(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j; for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; }
+  function findCountry(t) {
+    var v = plain(t); if (!v) return null;
+    var hit = D.C.filter(function (c) { return plain(c[1]) === v; }); if (!hit.length && ALSO[v]) hit = D.C.filter(function (c) { return c[0] === ALSO[v]; });
+    if (!hit.length && v.length >= 4) hit = D.C.filter(function (c) { return plain(c[1]).indexOf(v) === 0; });
+    if (!hit.length && v.length >= 5) { var near = D.C.map(function (c) { return [apart(plain(c[1]), v), c]; }).filter(function (x) { return x[0] <= (v.length >= 8 ? 2 : 1); }).sort(function (x, y) { return x[0] - y[0]; }); if (near.length && (near.length < 2 || near[0][0] < near[1][0])) hit = [near[0][1]]; }
+    return hit.length === 1 ? hit[0] : null;
+  }
   var busy = false;
   function say(t) { $("#say").textContent = t; }
   function finishLeg(p, why, names) {
@@ -165,7 +191,7 @@
     busy = false; $("#next").hidden = true; say(""); chart();
     var mm = document.querySelector("#play canvas.mx-mini"); if (mm) mm.hidden = true;
     if (save.results[N] || G.at >= 4) return done();
-    var L = LEGS[G.at], box = $("#leg"); $("#ask").textContent = L.ask; $("#kind").textContent = "Stop " + (G.at + 1) + " of 4 · " + L.name;
+    var L = LEGS[G.at], box = $("#leg"); $("#ask").textContent = L.ask.replace("\\u00b2", "\u00b2"); $("#kind").textContent = "Stop " + (G.at + 1) + " of 4 · " + L.name;
     if (L.kind === "pin") {
       box.innerHTML = '<div class="dvmap"><canvas id="pinmap" role="application" aria-label="Blank world map. Tap where you think the place is, then lock it in. The plus and minus buttons zoom; drag to move the map once zoomed in."></canvas><div class="dvzoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">\u2212</button></div></div><button class="act" id="lock" disabled>Lock in my pin</button>';
       var cv = $("#pinmap"), pin = null, go = function () { drawMap(cv, pin); };
@@ -183,7 +209,7 @@
       $("#zin").onclick = function () { zoom(0.5); }; $("#zout").onclick = function () { zoom(2); };
       if (window.__WORLD) go(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = go; document.head.appendChild(sc); go(); }
       cv.onclick = function (e) { if (busy || (drag && drag.moved)) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
-      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (T28 ? (SAT ? 175 : 290) : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* from No. 28: 200 km off is about half marks (120 km on Saturday) */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
+      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (STEEP ? 500 : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* in the steeper week one rule every day, about half marks at 350 km: the places get harder, not the marking */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
         var dir = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing(pin, ans) / 45) % 8], co = byName[L.place[1]];
         finishLeg(p, Math.round(d).toLocaleString("en-US") + " km off" + (d > 50 ? ": " + L.place[0] + " is to the " + dir + " of your pin." : ". Spot on.") + " It's in " + the(L.place[1] || L.place[0]) + (co ? ", " + co.cont : "") + ".");
         $("#say").insertAdjacentHTML("beforeend", ' <a href="https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(L.place[0] + (L.place[1] ? ", " + L.place[1] : "")) + '" target="_blank" rel="noopener">Read about ' + L.place[0] + "</a>"); };
@@ -207,12 +233,16 @@
         else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; say("Not " + p[0] + ". One more try."); }
         else { bt.classList.add("wrong"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (L.opts[+o.dataset.i] === L.at) o.classList.add("right"); }); finishLeg(0, "It was " + L.at[0] + ", " + L.at[1] + "."); box.onclick = null; } };
     } else if (L.kind === "deep") {
-      box.innerHTML = '<input id="din" list="dlist" autocomplete="off" placeholder="Type a country"><datalist id="dlist">' + D.C.map(function (c) { return "<option value=\"" + c[1] + "\">"; }).join("") + '</datalist><button class="act" id="dgo">Answer</button>';
-      var go2 = function () { if (busy) return; var v = $("#din").value.trim().toLowerCase(), c = D.C.filter(function (x) { return x[1].toLowerCase() === v; })[0]; if (!c) { say("Pick a country from the list."); return; }
-        var k = L.answers.indexOf(c[0]); $("#din").disabled = true;
-        if (k < 0) finishLeg(0, the(c[1]) + " doesn't fit. Deepest was " + the(byCC[L.answers[L.answers.length - 1]].name) + ".");
-        else { var p = Math.round(10 + 15 * (L.answers.length > 1 ? k / (L.answers.length - 1) : 1)); finishLeg(p, the(c[1]) + " fits: " + (k + 1) + " of " + L.answers.length + " by how hidden it is."); } };
-      $("#dgo").onclick = go2; $("#din").onkeydown = function (e) { if (e.key === "Enter") go2(); };
+      box.innerHTML = '<p class="dvrule">Any right answer scores. The smaller the country\'s biggest city, the more it scores.</p><input id="din" list="dlist" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Type a country" placeholder="Type a country"><datalist id="dlist">' + D.C.map(function (c) { return "<option value=\"" + c[1] + "\">"; }).join("") + '</datalist><button class="act" id="dgo">Answer</button>';
+      var go2 = function () { if (busy) return; var c = findCountry($("#din").value); if (!c) { say($("#din").value.trim() ? "No country matches that. Check the spelling." : "Type a country first."); return; }
+        var k = L.answers.indexOf(c[0]); $("#din").disabled = true; $("#dgo").hidden = true;
+        // a country's other common name counts for its letter too (Congo, Burma, Holland ...), at the place its city gives it
+        var let1 = /starts with ([A-Z])\.$/.exec(L.ask), in1 = /country in ([A-Za-z ]+?) that starts/.exec(L.ask), typed = plain($("#din").value);
+        if (k < 0 && let1 && OTHER.indexOf(typed) >= 0 && typed.charAt(0) === let1[1].toLowerCase() && (!in1 || c[5].indexOf(in1[1]) >= 0)) { var kk = L.answers.filter(function (x) { return byCC[x].fame >= c[4]; }).length; finishLeg(Math.round(8 + 17 * kk / L.answers.length), cap(typed) + " fits, by its other name."); return; }
+        var odd = /exactly one land neighbour/.test(L.ask) && { CA: ": it also meets Denmark, on Hans Island", DK: ": it also meets Canada, on Hans Island", MA: ": it also meets Spain, at Ceuta and Melilla" }[c[0]] || "";
+        if (k < 0) finishLeg(0, cap(the(c[1])) + " doesn't fit" + odd + ". The deepest was " + the(byCC[L.answers[L.answers.length - 1]].name) + ".");
+        else { var p = Math.round(10 + 15 * (L.answers.length > 1 ? k / (L.answers.length - 1) : 1)); var n = L.answers.length, low = ". The deepest was " + the(byCC[L.answers[n - 1]].name) + "."; finishLeg(p, cap(the(c[1])) + " fits, " + (k === n - 1 ? "and nothing goes deeper." : k === 0 ? "but it's the most obvious of the " + n + low : "deeper than " + k + " of the other " + (n - 1) + low)); } };
+      $("#dgo").onclick = go2; $("#din").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); /* or the same key press lands on "See the voyage", which has just taken the focus, and the answer is never seen */ go2(); } };
     } else {
       box.innerHTML = L.ev.map(function (ev, i) { return '<button class="opt" data-i="' + i + '">' + ev[1] + "</button>"; }).join("");
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy) return; var i = +bt.dataset.i, w = L.ev[0][0] < L.ev[1][0] ? 0 : 1, ok = i === w;
@@ -243,7 +273,7 @@
   function ping(what) { if (location.hostname !== "mapelago.com" && location.hostname !== "www.mapelago.com") return; var f = document.createElement("iframe"); f.hidden = true; f.src = "daily-" + what + ".html"; document.body.appendChild(f); }
   if (!save.results[N] && !G.pts.length) { var started = false; document.addEventListener("click", function () { if (!started) { started = true; ping("start"); } }, { once: true, capture: true }); }
   $("#num").textContent = "No. " + N + (W.word ? " · " + W.day + " · " + W.word : "");
-  if (SAT) { var ld = document.querySelector(".lede"); if (ld) ld.textContent = "Saturday's voyage is the hardest: one try at each choice, a stricter pin."; }
+  if (SAT) { var ld = document.querySelector(".lede"); if (ld) ld.textContent = "Saturday's voyage is the hardest: one try at each choice" + (STEEP ? "." : ", a stricter pin."); }
   show();
-  if (LOCAL) window.__dv = { N: N, LEGS: LEGS, G: function () { return G; }, total: total, save: function () { return save; } };
+  if (LOCAL) window.__dv = { N: N, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
 })();

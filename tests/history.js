@@ -3,6 +3,7 @@
 // alone), that the share text gives nothing away, that no question repeats within the period the data claims,
 // that every question traces to a line of Block A or Block B, that it works offline, and that nothing is
 // loaded from another site. --update-golden rewrites history-golden.json after a deliberate schedule change.
+process.env.TZ = "UTC"; // the tests count days in UTC, whatever the machine's own timezone (set before the browser starts)
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const start = require("./server.js");
@@ -167,7 +168,7 @@ function spoilerFree(share, day) {
 (async () => {
   dataChecks();
   const srv = await start(); const U = srv.url;
-  const b = require("./stay.js")(await chromium.launch());
+  const b = require("./stay.js")(await chromium.launch(), { stall: 240 });
   try {
     // 5. loads cleanly, phone (375 px) and desktop
     for (const desktop of [false, true]) {

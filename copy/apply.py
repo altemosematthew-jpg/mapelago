@@ -1,12 +1,30 @@
 #!/usr/bin/env python3
 """Write the text in copy/copy.json into the site. Run from anywhere: python3 copy/apply.py
 It updates each game's title, search description, preview text, structured data and the explainer
-at the foot of the page (between <!-- copy:start --> and <!-- copy:end -->), rebuilds the All games
-page from the same text, and writes copy.js (share invitations and home-page card lines)."""
+at the foot of the page (between <!-- copy:start --> and <!-- copy:end -->), the All games page (each game's
+explainer), How to play (each game's steps) and copy.js (share invitations and home-page card lines).
+
+Explainers and steps may hold a passage that is true only from, or only until, a puzzle number:
+[[from steep|text]] or [[until 60|text]]. "steep" is STEEP in site.js. The page shows whichever is true today."""
 import json, re, os, sys, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, 'copy', 'copy.json'), encoding='utf8'))
 esc = lambda t: html.escape(t, quote=True)
+STEEP = int(re.search(r'var STEEP = (\d+);', open(os.path.join(ROOT, 'site.js'), encoding='utf8').read()).group(1))
+def dated(t):
+    """escaped text, with [[from N|...]] and [[until N|...]] as spans that site.js (or DATED, below) shows on the right days"""
+    def one(m):
+        n = STEEP if m.group(2) == 'steep' else int(m.group(2))
+        return f'<span data-{m.group(1)}="{n}"{" hidden" if m.group(1) == "until" else ""}>{m.group(3)}</span>'
+    out = re.sub(r'\[\[(from|until) (steep|\d+)\|(.*?)\]\]', one, esc(t))
+    if '[[' in out: sys.exit('Not applied: a [[...]] passage that cannot be read in: ' + t[:80])
+    return out
+# the pages without site.js (How to play, All games) pick today's passages with this
+DATED = ('<script>/* today\'s rules only (copy/apply.py) */(function(){var d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,10,14))/864e5)+1;'
+         'document.querySelectorAll("[data-from],[data-until]").forEach(function(e){var f=+e.getAttribute("data-from"),u=+e.getAttribute("data-until");e.hidden=!!(f&&n<f||u&&n>=u)})})()</script>')
+def with_dated(s):
+    s = re.sub(r'<script>/\* today\'s rules only.*?</script>\n?', '', s, flags=re.S)
+    return s.replace('</body>', DATED + '\n</body>', 1)
 bad = []
 for gid, g in C['games'].items():
     if len(g['title']) > 60: bad.append(f"{gid}: title is {len(g['title'])} characters (max 60)")
@@ -14,8 +32,8 @@ for gid, g in C['games'].items():
 if bad: sys.exit("Not applied:\n  " + "\n  ".join(bad))
 
 def block(g, gid):
-    steps = ''.join(f'<li>{esc(s)}</li>' for s in g['howto'])
-    return (f'<!-- copy:start -->\n    <h1 class="about-h">{esc(g["heading"])}</h1>\n    <p>{esc(g["explainer"])}</p>\n'
+    steps = ''.join(f'<li>{dated(s)}</li>' for s in g['howto'])
+    return (f'<!-- copy:start -->\n    <h1 class="about-h">{esc(g["heading"])}</h1>\n    <p>{dated(g["explainer"])}</p>\n'
             f'    <h2>How to play</h2>\n    <ol class="howto">{steps}</ol>\n    <!-- copy:end -->\n    ')
 
 for gid, g in C['games'].items():
@@ -43,21 +61,25 @@ s = re.sub(r'<p class="lede">.*?</p>', f'<p class="lede">{esc(C["allGames"]["int
 for gid, g in C['games'].items():
     url = '../' + g['file']
     sec_id = 'mystery-city' if g['file'] == 'city.html' else g['file'].replace('.html', '')
-    steps = ''.join(f'<li>{esc(x)}</li>' for x in g['howto'])
     s = re.sub(r'(<section id="' + re.escape(sec_id) + r'">(?:<span id="[^"]*"></span>)*\n<h2><a href="[^"]*">[^<]*</a></h2>\n).*?(?=<p><a class="play")',
-               lambda m: m.group(1) + f'<p>{esc(g["explainer"])}</p>\n<ol class="howto">{steps}</ol>\n', s, count=1, flags=re.S)
+               lambda m: m.group(1) + f'<p>{dated(g["explainer"])}</p>\n', s, count=1, flags=re.S)
+s = with_dated(s)
 open(p, 'w', encoding='utf8').write(s); print('updated games/index.html')
 
-# How to play: one rules text per game. Each <!-- rules:ID --> block is that game's explainer, with its name linked.
+# How to play: each <!-- rules:ID --> block is that game's steps, the same as at the foot of the game's page
 p = os.path.join(ROOT, 'how-to-play', 'index.html'); s = open(p, encoding='utf8').read()
 for gid, g in C['games'].items():
     tag = f'<!-- rules:{gid} -->'
     if tag not in s: continue
-    url = '../' + g['file']
-    name = {'bigger': 'Bigger?', 'biggercity': 'Bigger city?', 'bigcountry': 'Bigger country?'}.get(gid, g['title'].split(':')[0])
-    text = esc(g['explainer'])
-    linked = text.replace(esc(name), f'<a href="{url}">{esc(name)}</a>', 1) if esc(name) in text else f'<a href="{url}">{esc(name)}</a>: ' + text
-    s = re.sub(re.escape(tag) + r'.*?<!-- /rules:' + re.escape(gid) + ' -->', lambda m: f'{tag}\n<p>{linked}</p>\n<!-- /rules:{gid} -->', s, count=1, flags=re.S)
+    steps = ''.join(f'<li>{dated(x)}</li>\n' for x in g['howto'])
+    s = re.sub(re.escape(tag) + r'.*?<!-- /rules:' + re.escape(gid) + ' -->', lambda m: f'{tag}\n<ol>\n{steps}</ol>\n<!-- /rules:{gid} -->', s, count=1, flags=re.S)
+# the hand-written lines that wait for the steeper week carry its number and date
+import datetime
+_d = datetime.date(2026, 11, 14) + datetime.timedelta(STEEP - 1)
+s = re.sub(r'data-from="[^"]*" data-steep', f'data-from="{STEEP}" data-steep', s)
+s = re.sub(r'(<span data-steep-n>)[^<]*', lambda m: m.group(1) + str(STEEP), s)
+s = re.sub(r'(<span data-steep-date>)[^<]*', lambda m: m.group(1) + _d.strftime('%A ') + str(_d.day) + _d.strftime(' %B %Y'), s)
+s = with_dated(s)
 open(p, 'w', encoding='utf8').write(s); print('updated how-to-play/index.html')
 
 # copy.js: read by the games at run time

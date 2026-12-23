@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Mapelago: a turtle, six colored tiles and the words Can you find today's city?">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="../ink.css?v=0.15.88">
+<link rel="stylesheet" href="../ink.css?v=0.15.89">
 </head>
 <body>
 <div class="wrap">
@@ -45,12 +45,12 @@
 </svg><span class="word">Mapelago</span></a></header>
   <main>
 <h1>About Mapelago</h1>
-<p class="lede">Mapelago is a set of free daily geography games made in Nashville, Tennessee. A Daily Voyage and four more games a day, the same for everyone: Crossings, Mystery (a city or a country), Ballast and Atlas. Dead Reckoning, Bigger? and Logbook live on as Daily Voyage stops.</p>
+<p class="lede">Mapelago is five free daily geography games made in Nashville, Tennessee: the Daily Voyage, Crossings, Mystery, Ballast and Atlas. Everyone gets the same puzzles.</p>
 
 <h2>The idea</h2>
-<p>Small games, one idea: geography you work out, not look up. In Mystery you earn each clue by sliding tiles, so every round is a small decision: one more clue, or pin now. The others each take one question and turn it into a few minutes of play: which is bigger, what borders what, how do you get from one country to another overland, where on a blank map is this place, when did the map change, and how high can you load real country outlines before the stack tips.</p>
-<p>Everyone in the world gets the same puzzles each day, so they're made for comparing notes. Nothing needs an account, and your streaks stay on your own device.</p>
-<p>The name is map plus archipelago. The look is a hand-inked graphic novel read by lantern light: cream panels on a dark page, captions in hand lettering, maps on old chart paper with ochre land and a sea-green wash, and rust for the one thing to press. Each day is an episode.</p>
+<p>Small games, one idea: geography you work out, not look up. Each takes one question and turns it into a few minutes of play. Where on the map is this city? How do you get from one country to another overland? What fits the prompt that nobody else would think of? How high can you stack real country outlines before the ship tips?</p>
+<p>The same puzzles for everyone each day means they're made for comparing notes. Nothing needs an account, and your streaks stay on your own device.</p>
+<p>The name is map plus archipelago. The look is a hand-inked graphic novel read by lantern light: cream panels on a dark page, captions in hand lettering, maps on old chart paper with ochre land and a sea-green wash, and rust for the one thing to press.</p>
 <p>That's the standard look, called Ink &amp; Lantern. The game has five other looks you can switch to, from the same chart at night to a transit map.</p>
 
 <h2>How it was made</h2>
@@ -65,9 +65,10 @@
   <li>Coastlines and country shapes: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain.</li>
   <li>Lettering: Anton and Patrick Hand SC (SIL Open Font License; the licences are in fonts/).</li>
   <li>Flags in Ballast: <a href="https://github.com/lipis/flag-icons">flag-icons</a> by Panayiotis Lipiridis, MIT licence (the licence is in ballast/flags/LICENSE.txt). Every Ballast country has a matching flag.</li>
-  <li>Country areas in Bigger? (from No. 14) and the Daily Voyage: UN Statistics Division, Demographic Yearbook 2023, as below. On No. 14 Bigger city? and Bigger country? became one game, Bigger?; Mystery city and Mystery country became Mystery, with a City and a Country switch; and Voyage retired, its best question becoming a Daily Voyage stop. Every old address still works.</li>
-  <li>City populations (in Bigger? from No. 14; in the Daily Voyage and Mystery from No. 17): UN DESA, <a href="https://population.un.org/wup/downloads">World Urbanization Prospects 2025</a>, WUP2025-F21-DEGURBA-Cities_Pop.xlsx, Cities tab, 2025 estimates. Each figure is the urban centre (Degree of Urbanisation: the built-up urban area, not city limits), so every comparison uses one definition. Bigger? plays only the cities in that table. Mystery keeps its earlier figure for a city the table does not list.</li>
-  <li>Country areas (from No. 17): UN Statistics Division, Demographic Yearbook 2023, Table 3, surface area in km². Sudan, Kosovo and Taiwan are not in that table and keep an earlier figure.</li>
+  <li>City populations: UN DESA, <a href="https://population.un.org/wup/downloads">World Urbanization Prospects 2025</a>, WUP2025-F21-DEGURBA-Cities_Pop.xlsx, Cities tab, 2025 estimates. Each figure is the urban centre (Degree of Urbanisation: the built-up urban area, not city limits), so every comparison uses one definition. Mystery keeps its earlier figure for a city the table does not list. Puzzles from before No. 17 used other figures.</li>
+  <li>Country areas: UN Statistics Division, Demographic Yearbook 2023, Table 3, surface area in km². Sudan, Kosovo and Taiwan are not in that table and use another figure. Puzzles from before No. 17 measured areas from the map.</li>
+  <li>Coastlines in Atlas: the CIA World Factbook. Different sources measure coasts very differently, so Atlas uses this one throughout.</li>
+  <li>Kosovo in Atlas: area from Britannica, and the population of Pristina from the Kosovo Agency of Statistics, 2024 census.</li>
   <li>The maps of 1914, 1950 and 1980 are Mapelago's own: a table of who ruled each of today's countries in those years, drawn on the same Natural Earth shapes. They are a simplification.</li>
   <li>Country facts: the countries-list project, MIT license.</li>
   <li>Map labels: Overpass by Delve Withrington, SIL Open Font License. It's modeled on the lettering of US road signs.</li> <!-- style-ok: Delve is the type designer's first name -->
@@ -75,7 +76,7 @@
   <li>Map drawing: D3, ISC license.</li>
 </ul>
 
-<a class="play" href="../">Play today's city</a>
+<a class="play" href="../daily.html">Play today's Daily Voyage</a>
   </main>
   <nav class="foot" aria-label="Site">
     <a href="../daily.html">Daily Voyage</a> <a href="../crossings.html">Crossings</a> <a href="../city.html">Mystery</a>
@@ -89,6 +90,6 @@
     <a href="../privacy/">Privacy</a>
   </nav>
 </div>
-<script src="../analytics.js?v=0.15.88" defer></script>
+<script src="../analytics.js?v=0.15.89" defer></script>
 </body>
 </html>

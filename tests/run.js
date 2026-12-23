@@ -1,12 +1,14 @@
 // Mapelago browser tests. Run: cd tests && npm install && npx playwright install chromium && npm test
 // They use the games' localhost-only test hooks (#day-N, window.__lf and friends), which do nothing on the live site.
+process.env.TZ = "UTC"; // the tests count days in UTC, whatever the machine's own timezone (set before the browser starts)
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const start = require("./server.js");
 const UPDATE = process.argv.includes("--update-golden");
 const GOLDEN = path.join(__dirname, "golden.json");
-const GAMES = { city: "city.html", country: "country.html", bigger: "bigger-city.html", biggercountry: "bigger-country.html", voyage: "voyage.html", fathoms: "fathoms.html", stamps: "stamps.html", crossings: "crossings.html" };
-const DAYS = [...Array(30).keys()].map((i) => i + 1).concat([60, 100, 200, 365]);
+const GAMES = { city: "city.html", country: "country.html", bigger: "bigger-city.html", biggercountry: "bigger-country.html", voyage: "voyage.html", fathoms: "fathoms.html", stamps: "stamps.html", crossings: "crossings.html", daily: "daily.html", ballast: "ballast.html" };
+// every day before the steeper week (it starts at No. 45) is frozen, and a few after it
+const DAYS = [...Array(44).keys()].map((i) => i + 1).concat([45, 46, 50, 60, 100, 200, 365]);
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 let passed = 0; const failed = [];
@@ -21,6 +23,8 @@ const PUZZLE = {
   voyage: () => __voy.S().qs.map((q) => q.ask + " = " + q.options[q.answer]),
   fathoms: () => __fath.S().prompts.map((p) => p.ask + " = " + p.answers.join(",")),
   stamps: () => Object.entries(__stamp.S().q).map(([k, qs]) => k + ": " + qs.map((q) => q.ask + " = " + q.options[q.answer]).join(" / ")),
+  daily: () => __dv.LEGS.map((l) => [l.kind, l.ask, l.place && l.place[0], l.pair && l.pair.map((c) => c.name).join(" | "), l.cross && l.cross.opts.join(), l.opts && l.opts.map((o) => o[0]).join(), l.answers && l.answers.join(), l.ev && l.ev.map((x) => x[0] + x[1]).join(" | ")]),
+  ballast: () => { const n = +location.hash.slice(5); return [1, 2, 3, 4, 5, 6, 7, 8].map((l) => { const L = __ballast.dailyLevel(n, l); return [L.list.join(), L.deck, L.lineKm, L.swell, L.wind, L.spare]; }); },
   crossings: () => { const P = __cross.P(); return __cross.name(P.from) + " > " + __cross.name(P.to) + " par " + P.par; },
 };
 
@@ -38,7 +42,7 @@ async function page(b, url, opts = {}) {
 
 (async () => {
   const srv = await start(); const U = srv.url;
-  const b = require("./stay.js")(await chromium.launch());
+  const b = require("./stay.js")(await chromium.launch(), { stall: 240 });
   try {
     // 1. every page loads cleanly at phone and desktop size
     for (const f of ["city.html", "country.html", "bigger.html", "bigger-city.html", "bigger-country.html", "voyage.html", "fathoms.html", "stamps.html", "crossings.html", "history.html", "dead-reckoning.html", "ballast.html", "hints.html", "about/", "how-to-play/", "privacy/", "games/", "offline.html", "404.html"])
@@ -253,7 +257,7 @@ async function page(b, url, opts = {}) {
       for (const d of DAYS) {
         if (g === "voyage" && d >= 14) continue; // Voyage retired on No. 14
         await p.goto(`${U}${file}?t=${d}#day-${d}`, { waitUntil: "domcontentloaded" });
-        await p.waitForFunction((g) => (g === "city" || g === "country" ? window.__lf : g.startsWith("bigger") ? window.__big : window[{ voyage: "__voy", fathoms: "__fath", stamps: "__stamp", crossings: "__cross" }[g]]), g);
+        await p.waitForFunction((g) => (g === "city" || g === "country" ? window.__lf : g.startsWith("bigger") ? window.__big : window[{ voyage: "__voy", fathoms: "__fath", stamps: "__stamp", crossings: "__cross", daily: "__dv", ballast: "__ballast" }[g]]), g);
         now[g][d] = await p.evaluate(PUZZLE[g]);
       }
     }
@@ -404,10 +408,10 @@ async function page(b, url, opts = {}) {
     {
       const { ctx, p } = await page(b, U + "hints.html", { wait: 600 });
       const t = await p.textContent("body");
-      check(/Each move costs 6 points/.test(t) && !/costs 8 points/.test(t), "hints page: city moves cost 6");
+      check(/You get five pins/.test(t) && /The answer is never shown/.test(t) && !/costs 8 points/.test(t), "hints page: says how Mystery works now (five pins, tiles if you like)");
       await ctx.close();
       const ab = fs.readFileSync(path.join(__dirname, "../about/index.html"), "utf8");
-      check(!/One mystery city a day/.test(ab) && ["Daily Voyage", "Crossings", "Mystery", "Ballast", "Atlas"].every((g) => (/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1].includes(g)) && /four more games a day/.test(ab) && !/Stamps/.test((/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1]), "about page: names the Daily Voyage and the four other games (0.15.78)");
+      check(!/One mystery city a day/.test(ab) && ["Daily Voyage", "Crossings", "Mystery", "Ballast", "Atlas"].every((g) => (/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1].includes(g)) && /five free daily geography games/.test(ab) && !/Stamps/.test((/<p class="lede">(.*?)<\/p>/.exec(ab) || ["", ""])[1]), "about page: names the Daily Voyage and the four other games (0.15.78)");
     }
     // ---- end mx-country-rules ----
 
@@ -497,8 +501,8 @@ async function page(b, url, opts = {}) {
       // the rules page and each game's own explainer describe the new scoring
       {
         const htp = fs.readFileSync(path.join(__dirname, "../how-to-play/index.html"), "utf8"), cj = JSON.parse(fs.readFileSync(path.join(__dirname, "../copy/copy.json"), "utf8"));
-        check(/From No\. 14 \(27 November 2026\)/.test(htp) && /adds half its value/.test(htp) && /50 points if it lands within 250 km/.test(htp), "scoring: how-to-play explains the new scoring and when it starts");
-        check(["city", "country"].every((g) => /50 to 150 points/.test(cj.games[g].explainer) && cj.games[g].howto.some((x) => /adds half its value/.test(x))), "scoring: both games' copy explains it");
+        check(/adds half its value/.test(htp) && /A miss costs 50 if you land within 250 km, rising to 150/.test(htp), "scoring: how-to-play explains the Tiles scoring");
+        check(["city", "country"].every((g) => cj.games[g].howto.some((x) => /adds half its value/.test(x) && /a miss 50 to 150/.test(x))), "scoring: both games' copy explains it");
       }
     }
     // ---- end mx-scoring ----
@@ -1241,9 +1245,10 @@ async function page(b, url, opts = {}) {
     {
       const C = JSON.parse(fs.readFileSync(path.join(__dirname, "../copy/copy.json"), "utf8")).games;
       const how = fs.readFileSync(path.join(__dirname, "../how-to-play/index.html"), "utf8"), strip = (t) => t.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim();
-      const bad = ["fathoms", "crossings", "ballast"].filter((id) => { const m = new RegExp("<!-- rules:" + id + " -->([\\s\\S]*?)<!-- /rules:" + id + " -->").exec(how); return !m || strip(m[1]) !== C[id].explainer; });
-      check(!bad.length, "how to play: each game's rules are the same text as its footer and All games (copy.json)", bad.join(" "));
-      check(/<h2 id="crossings">/.test(how) && /all five daily games/.test(how) && !/rules:(stamps|history|bigger)/.test(how) && how.indexOf("From No. 14, on 27 November 2026") < how.indexOf("plays by the same rules as Mystery city"), "how to play: Crossings has its own heading; the title covers every game; Mystery country's date comes first");
+      const undated = (t) => t.replace(/\[\[from (?:steep|\d+)\|([\s\S]*?)\]\]/g, "$1").replace(/\[\[until \d+\|[\s\S]*?\]\]/g, "");
+      const bad = ["city", "country", "fathoms", "crossings", "ballast"].filter((id) => { const m = new RegExp("<!-- rules:" + id + " -->([\\s\\S]*?)<!-- /rules:" + id + " -->").exec(how); return !m || [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => strip(x[1])).join("|") !== C[id].howto.map((x) => undated(x).trim()).join("|"); });
+      check(!bad.length, "how to play: each game's steps are the same text as at the foot of its own page (copy.json)", bad.join(" "));
+      check(["daily", "crossings", "mystery", "ballast", "fathoms", "streaks"].every((id) => new RegExp('<h2 id="' + id + '">').test(how) && how.includes('<a href="#' + id + '">')) && !/rules:(stamps|history|bigger)/.test(how), "how to play: a heading for each of the five games and the streaks, each one tap from the top");
       const { ctx, p } = await page(b, U + "city.html#day-12", { storage: { "dailycity:v2": '{"games":{},"results":{},"seenHelp":true}', "dailycity:coach": "1" } });
       await p.waitForFunction(() => window.__WORLD);
       const s0 = await p.textContent("#score");
@@ -1584,15 +1589,14 @@ async function page(b, url, opts = {}) {
       await t.ctx.close();
       const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
       const g = fs.readFileSync(path.join(root, "games/index.html"), "utf8"), h = fs.readFileSync(path.join(root, "how-to-play/index.html"), "utf8");
-      const atlas = (s) => (/from No\. 27 the ten smallest countries by area always score 625, halfway \(500 on Saturdays, from No\. 29\)/i.test(s));
-      check(atlas(g) && atlas(h), "atlas: All games and How to play agree that the flat 625 (500 on Saturdays) starts at No. 27");
+      check(/The ten tiniest countries count about halfway/.test(h) && !/625/.test(g + h), "atlas: How to play says the ten tiniest countries count about halfway");
       for (const u of ["deadreckoning.html", "logbook.html"]) { const r = await fetch(U + u, { redirect: "manual" }); check(r.status === 301 && r.headers.get("location") === "/daily.html", "redirects: /" + u + " goes to /daily.html with a 301", r.status + " " + r.headers.get("location")); }
       const s2 = await start({ noRedirects: true }), ctx = await b.newContext(PHONE), p = await ctx.newPage();
       await p.goto(s2.url + "logbook.html"); await p.waitForTimeout(600);
       check(/\/daily\.html$/.test(new URL(p.url()).pathname), "redirects: the 404 page's script sends /logbook.html to /daily.html too", p.url());
       await p.goto(s2.url + "no/such/page.html"); await p.waitForTimeout(400);
       const f = await p.evaluate(() => { const a = document.querySelector("a.play"); return { txt: a.textContent, bg: getComputedStyle(a).backgroundColor, home: [...document.querySelectorAll("nav.foot a")].some((x) => x.textContent === "Home" && /mapelago\.com\/$/.test(x.href)) }; });
-      check(f.txt === "Play today's games" && f.bg === "rgb(180, 35, 125)" && f.home, "404 page: the standard button colour, 'Play today's games', and a footer link home", JSON.stringify(f));
+      check(f.txt === "Play today's games" && f.bg === "rgb(168, 68, 46)" && f.home, "404 page: the standard button colour, 'Play today's games', and a footer link home", JSON.stringify(f));
       await ctx.close(); s2.close();
     }
     // ---- W11 (scorecard 6, phone and copy): Atlas name and share, Mystery map after a miss, every clue, Quick layout,
@@ -1602,8 +1606,8 @@ async function page(b, url, opts = {}) {
       const rd = (f) => fs.readFileSync(path.join(root, f), "utf8");
       const fa = rd("fathoms.html"), ga = rd("games/index.html"), ht = rd("how-to-play/index.html");
       check(/<title>Atlas: /.test(fa) && /How to play Atlas/.test(fa) && /Atlas No\. \$\{k\}/.test(fa) && />Atlas<\/a><\/h2>/.test(ga) && !/Play Fathoms|>Atlas: Fathoms</.test(ga + ht), "atlas: the game is called Atlas wherever players see it, its share line included");
-      check(/five daily games: the <a href="#daily">Daily Voyage<\/a>.*Mystery.*Atlas.*Crossings.*Ballast/.test(ht) && /<h2 id="mystery">/.test(ht) && !/every missed pin costs 150/.test(ht), "how to play: the intro names the five games, Mystery has its own section, no flat 150 a miss");
-      check(!/costs 150 and opens/.test(rd("country.html")) && /Quick mode gives five/.test(rd("city.html")) && /Quick mode gives five/.test(rd("country.html")) && !/200 a miss\. 5 pins, |5 pins, 200 a miss\. 5 pins/.test(rd("city.html")), "mystery: the copy matches Quick (five pins, 200 a miss) and drops 'every missed pin costs 150'");
+      check(/Five short games a day/.test(ht) && /<h2 id="mystery">/.test(ht) && !/every missed pin costs 150/.test(ht), "how to play: five games, Mystery has its own section, no flat 150 a miss");
+      check(["city.html", "country.html"].every((f) => { const t = rd(f); return !/costs 150 and opens/.test(t) && /You have five/.test(t) && /Each miss costs 200/.test(t) && !/5 pins, 200 a miss\. 5 pins/.test(t); }), "mystery: the copy matches Quick (five pins, 200 a miss) and drops 'every missed pin costs 150'");
       const at = await page(b, U + "fathoms.html#day-26", { ctx: { viewport: { width: 375, height: 667 } }, wait: 1000 });
       await at.p.click("#fpass"); await at.p.waitForTimeout(400);
       const a1 = await at.p.evaluate(() => ({ dots: [...document.querySelectorAll("#dots li")].map((l) => l.getBoundingClientRect().right), mini: (document.querySelector("canvas.mx-mini") || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height }));
@@ -1636,9 +1640,9 @@ async function page(b, url, opts = {}) {
       check(qw[0] > 900 && qw[1], "mystery: Quick keeps the wide layout and the sound button at desktop", JSON.stringify(qw));
       await q.ctx.close();
       const near = async (d) => { const t = await page(b, U + "city.html#day-" + d, { ctx: { viewport: { width: 390, height: 844 } }, wait: 1300 }); await t.p.evaluate(() => __lf.confirmAt([__lf.P.lon, __lf.P.lat + 0.58])); await t.p.waitForTimeout(1600); const r = await t.p.evaluate(() => __lf.S().won); await t.ctx.close(); return r; };
-      const r27 = await near(27), r28 = await near(28);
-      check(!r27 && r28, "mystery: from No. 28 a pin 64 km off finds the city on a phone-sized screen (75 km), not before", JSON.stringify([r27, r28]));
-      const dn = await page(b, U + "index.html", { storage: { "dailycity:v2": JSON.stringify({ games: {}, results: { 26: { won: true, score: 800, pins: 1 } } }) }, wait: 900 });
+      const r44 = await near(44), r45 = await near(45);
+      check(!r44 && r45, "mystery: from No. 45 a pin 64 km off finds the city on a phone-sized screen (75 km), not before", JSON.stringify([r44, r45]));
+      const dn = await page(b, U + "index.html", { storage: { "dailycity:v2": JSON.stringify({ games: {}, results: { 26: { won: true, score: 800, pins: 1 } } }) }, clock: new Date("2026-12-09T12:00:00Z"), wait: 900 });
       const d1 = await dn.p.evaluate(() => { const c = MXS.info().find((s) => s.game.id === "city"); return [c.doneToday, document.body.innerText.includes("To be continued"), (document.querySelector(".mx-site") || {}).textContent || "", c.playedToday, MXS.siteStreak().doneToday]; });
       check(d1[0] === false && !d1[1] && !/of today.s \d+ played/.test(d1[2]), "home: Mystery is done today only with both modes; one streak sentence; a plain count of games left", JSON.stringify(d1));
       check(d1[3] === true && d1[4] === 1, "home: one Mystery mode still counts as played today for the streak warning and the played-today count", JSON.stringify(d1));
@@ -1652,14 +1656,18 @@ async function page(b, url, opts = {}) {
       check(lk <= 720, "daily voyage: Lock in my pin is above the fold at 1280 x 720", String(lk));
       await dv.ctx.close();
     }
-    // ---- W12 (scorecard 6, difficulty from No. 28): Mystery country follows the week, Quick opens two clues on Monday
-    // and Tuesday, the map says where the last pin was, Crossings par by weekday with the hint cap, Atlas takes Kosovo,
-    // Daily Ballast's Saturday overboard limit, and How to play states it all
+    // ---- W12 (scorecard 6): the steeper week, from No. 45 (MXS.steep, Monday 28 December 2026): Mystery country follows the
+    // week, Quick opens two clues on Monday and Tuesday, the map says where the last pin was, Crossings par by weekday with
+    // the hint cap, Atlas takes Kosovo, Daily Ballast's Saturday overboard limit, and How to play states it all
     {
-      const pick = async (n) => { const x = await page(b, U + "country.html?w12=" + n + "#day-" + n, { wait: 900, storage: { "dailycity:country:mode": "quick" } }); const r = await x.p.evaluate(() => [__lf.P.city, document.querySelectorAll("#clues > .clue.open, .clues > .clue.open").length]); await x.ctx.close(); return r; };
-      const c27 = await pick(27), c31 = await pick(31), c33 = await pick(33), c36 = await pick(36);
-      check(c27[0] === "Bahrain" && c31[0] === "Venezuela" && c36[0] === "Qatar", "mystery country: No. 27 is unchanged; from No. 28 Monday has the largest country of its week and Saturday the smallest", JSON.stringify([c27, c31, c36]));
-      check(c27[1] === 1 && c31[1] === 2 && c33[1] === 1, "mystery quick: Monday and Tuesday open with two clues from No. 28, other days with one", JSON.stringify([c27, c31, c33]));
+      const start0 = +/var STEEP = (\d+);/.exec(fs.readFileSync(path.join(__dirname, "../site.js"), "utf8"))[1];
+      check(start0 === 45 && (start0 - 1) % 7 === 2, "steeper week: starts at No. 45, a Monday", String(start0));
+      const pick = async (n) => { const x = await page(b, U + "country.html?w12=" + n + "#day-" + n, { wait: 900, storage: { "dailycity:country:mode": "quick" } }); const r = await x.p.evaluate(() => [__lf.P.city, __lf.P.cid, document.querySelectorAll("#clues > .clue.open, .clues > .clue.open").length]); await x.ctx.close(); return r; };
+      const c = {}; for (let n = 44; n <= 51; n++) c[n] = await pick(n);
+      const vm0 = require("vm"), dvBox = { window: {} }; for (const f of ["daily-data.js", "daily-plan.js"]) vm0.runInNewContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), dvBox);
+      const areaOf = (id) => (dvBox.window.DV.C.concat(dvBox.window.DVPLAN.C).find((x) => x[2] === id) || [])[3], wk = [45, 46, 47, 48, 49, 50, 51].map((n) => areaOf(c[n][1]));
+      check(wk.every(Boolean) && wk[0] === Math.max(...wk) && wk[5] === Math.min(...wk), "mystery country: from No. 45 Monday has the largest country of its week and Saturday the smallest", JSON.stringify([c, wk]));
+      check(c[44][2] === 1 && c[45][2] === 2 && c[46][2] === 2 && [47, 48, 49, 50, 51].every((n) => c[n][2] === 1), "mystery quick: Monday and Tuesday open with two clues from No. 45, other days with one", JSON.stringify(c));
       const mm = await page(b, U + "city.html#day-26", { wait: 900 });
       await mm.p.evaluate(() => { const o = document.querySelector("#pinBtn"); o && o.click(); }); await mm.p.waitForTimeout(400);
       await mm.p.evaluate(() => __lf.confirmAt([0, -80])); await mm.p.waitForTimeout(1800);
@@ -1667,35 +1675,95 @@ async function page(b, url, opts = {}) {
       check(mh[0] === false && /^Last pin: [\d,]+ km off, head (north|south|east|west|northeast|northwest|southeast|southwest)\. /.test(mh[1]), "mystery: after a miss the open map says how far off the last pin was and which way to head", JSON.stringify(mh));
       await mm.ctx.close();
       const cr = await page(b, U + "crossings.html", { wait: 500 });
-      const pars = await cr.p.evaluate(() => [27, 28, 29, 31, 32, 33, 34, 35, 36, 37].map((n) => { const d = __cross.daily(n); return [n, __cross.dist[d.from][d.to] - 1, !!d.cap]; }));
-      check(pars.filter((x) => x[0] >= 28).every((x) => x[2] && x[1] === [3, 2, 2, 3, 3, 4, 4][(x[0] + 5) % 7]) && !pars[0][2], "crossings: from No. 28 par is 2 on Monday and Tuesday, 3 midweek and Sunday, 4 on Friday and Saturday, with the hint cap", JSON.stringify(pars));
+      const pars = await cr.p.evaluate(() => [44, 45, 46, 47, 48, 49, 50, 51, 52, 57, 58].map((n) => { const d = __cross.daily(n); return [n, __cross.dist[d.from][d.to] - 1, !!d.cap]; }));
+      check(pars.filter((x) => x[0] >= 45).every((x) => x[2] && x[1] === [3, 2, 2, 3, 3, 4, 4][(x[0] + 5) % 7]) && !pars[0][2], "crossings: from No. 45 par is 2 on Monday and Tuesday, 3 midweek and Sunday, 4 on Friday and Saturday, with the hint cap", JSON.stringify(pars));
       await cr.ctx.close();
       const fk = async (n) => { const x = await page(b, U + "fathoms.html?w12=" + n + "#day-" + n, { wait: 600 }); const r = await x.p.evaluate(() => { try { return __fath.cap("XK"); } catch (e) { return null; } }); await x.ctx.close(); return r; };
-      check(await fk(27) === null && await fk(28) === "Pristina", "atlas: Kosovo (capital Pristina) is an answer from No. 28, not before");
+      check(await fk(44) === null && await fk(45) === "Pristina", "atlas: Kosovo (capital Pristina) is an answer from No. 45, not before");
       const bl = await page(b, U + "ballast.html", { wait: 500 });
-      const sp = await bl.p.evaluate(() => [__ballast.dailyLevel(29, 3).spare, __ballast.dailyLevel(33, 3).spare, __ballast.dailyLevel(28, 1).deck < __ballast.dailyLevel(27, 1).deck]);
-      check(sp[0] === 1 && sp[1] == null && sp[2], "ballast: from No. 29 Saturday allows one overboard; weekdays keep the default; the No. 28 deck is narrower", JSON.stringify(sp));
-      await bl.ctx.close();
-      const ht = require("fs").readFileSync(require("path").join(__dirname, "../how-to-play/index.html"), "utf8");
-      check(/<h2 id="from-28">What changes from No\. 28<\/h2>/.test(ht) && /Friday 11 December 2026/.test(ht) && /caps your score at 600/.test(ht) && /200 km off scores about half/.test(ht) && /scores 0 every day/.test(ht) && /six choices/.test(ht) && /three tries at each level/.test(ht), "how to play: the No. 28 rules are stated, with the date");
+      const sp = await bl.p.evaluate(() => [__ballast.dailyLevel(50, 3).spare, __ballast.dailyLevel(47, 3).spare, __ballast.dailyLevel(43, 3).spare, [45, 46, 47, 48, 49, 50].map((n) => __ballast.dailyLevel(n, 1).deck).join(), [45, 47, 50].map((n) => [3, 5, 7].reduce((s, l) => { const L = __ballast.dailyLevel(n, l); return s + L.lineKm / L.list.reduce((x, cc) => x + Math.sqrt(__ballast.area(cc)), 0); }, 0))]);
+      check(sp[0] === 1 && sp[1] == null && sp[2] == null && sp[3] === "227,220,213,205,198,191" && sp[4][0] < sp[4][1] && sp[4][1] < sp[4][2], "ballast: from No. 45 Saturday allows one overboard; through the week the deck narrows and the line rises", JSON.stringify(sp));
+      await bl.p.evaluate(() => { const B = __ballast; B.startDaily(); }); await bl.ctx.close();
+      const six = await page(b, U + "ballast.html#day-45", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, ctx: { viewport: { width: 375, height: 667 } }, wait: 900 });
+      const sx = await six.p.evaluate(() => { const B = __ballast; B.startDaily(); B.run().lvl = 3; B.start(B.dailyLevel(45, 3)); B.drop(); B.tick(150); const o = [...document.querySelectorAll("#nameOpts .opt")]; return [o.length, document.querySelector("#dropBtn").getBoundingClientRect().bottom <= innerHeight, o.every((x) => x.scrollWidth <= x.clientWidth + 1)]; });
+      check(sx[0] === 6 && sx[1] && sx[2], "ballast: from No. 45 naming has six choices from level 3, and the whole game still fits a 375 x 667 phone", JSON.stringify(sx));
+      await six.ctx.close();
+      // the rules pages: from No. 45 they show the steeper week's rules, and until then only the ones in force
+      const rules = async (hash, date) => { const x = await page(b, U + "how-to-play/" + hash, { clock: new Date(date), wait: 700 }); const r = await x.p.evaluate(() => document.querySelector("main").innerText); await x.ctx.close(); return r; };
+      const now = await rules("", "2026-12-23T12:00:00Z"), then = await rules("", "2026-12-28T12:00:00Z");
+      const NEW = [/can't go above 600/, /within 75 km on a phone/, /on a Saturday, two/, /A wrong name costs 5/, /Quick starts with two/, /half marks at 350 km/, /Monday's prompts are the easiest/];
+      check(NEW.every((r) => !r.test(now)) && NEW.every((r) => r.test(then)) && /28 December 2026/.test(then), "how to play: the steeper week's rules show from No. 45 and not before", JSON.stringify(NEW.map((r) => [r.test(now), r.test(then)])));
     }
-    // ---- W13 (scorecard 6): Atlas depth rotates over three days from No. 28 (area, coastline, largest city)
+    // ---- W13 (scorecard 6): from No. 45 Atlas's depth takes turns over three days (largest city, area, coastline)
     {
       const at = async (n) => { const x = await page(b, U + "fathoms.html?w13=" + n + "#day-" + n, { wait: 700 }); const r = await x.p.evaluate(() => { const S = __fath.S(), w = (cc) => __fath.why(cc);
-        const mono = S.prompts.every((q) => { const v = q.answers.map(w).filter((t) => /km of coastline|^landlocked$/.test(t)).map((t) => (t === "landlocked" ? 0 : +t.replace(/[^\d]/g, ""))); return v.every((x, i) => i === 0 || x <= v[i - 1]); });
-        return { fr: w("FR"), ch: w("CH"), mono, errs: 0 }; }); r.errs = x.p.errs.length; await x.ctx.close(); return r; };
-      const a27 = await at(27), a28 = await at(28), a29 = await at(29), a30 = await at(30);
-      check(a27.fr === "" && a28.fr === "" && a30.fr === "" && a29.fr === "4,853 km of coastline" && a29.ch === "landlocked" && a29.mono && !a29.errs, "atlas: No. 29 ranks by coastline (CIA figures, shorter = deeper, landlocked deepest); No. 27, 28 and 30 do not", JSON.stringify([a27, a28, a29, a30]));
-      const ht = require("fs").readFileSync(require("path").join(__dirname, "../how-to-play/index.html"), "utf8");
-      check(/takes turns over three days/.test(ht) && /runs by coastline/.test(ht) && /CIA World Factbook/.test(ht), "how to play: the three-day Atlas rotation is stated");
-      const z = await page(b, U + "fathoms.html?w13z#day-29", { wait: 700 });
+        const by = (re, num) => S.prompts.every((q, i) => { const v = q.answers.map(w).filter((t) => re.test(t)).map(num); return v.every((y, k) => k === 0 || y <= v[k - 1]); });
+        return { fr: w("FR"), ch: w("CH"), lede: (document.querySelector("#lede") || {}).innerText || "", coast: by(/km of coastline|^landlocked$/, (t) => (t === "landlocked" ? 0 : +t.replace(/[^\d]/g, ""))),
+          land: S.prompts.map((q, i) => [...new Set(q.answers.filter((cc) => w(cc) === "landlocked").map((cc) => __fath.depth(i, cc)))]).filter((a) => a.length) }; }); r.errs = x.p.errs.length; await x.ctx.close(); return r; };
+      const a44 = await at(44), a45 = await at(45), a46 = await at(46), a47 = await at(47), a48 = await at(48);
+      check(a44.fr === "" && a45.fr === "" && a48.fr === "" && /^[\d,]+ km²$/.test(a46.fr) && a47.fr === "4,853 km of coastline" && a47.ch === "landlocked" && a47.coast && ![a44, a45, a46, a47, a48].some((x) => x.errs), "atlas: No. 45 ranks by largest city, No. 46 by area, No. 47 by coastline (CIA figures), then round again; No. 44 is unchanged", JSON.stringify([a44, a45, a46, a47, a48]));
+      check(a47.land.length > 0 && a47.land.every((d) => d.length === 1 && d[0] === 1000), "atlas: on a coastline day every landlocked answer shares the top 1,000", JSON.stringify(a47.land));
+      check([a45, a46, a47].every((a) => a.lede.length > 10 && a.lede.split(/\s+/).length <= 20) && new Set([a45.lede, a46.lede, a47.lede]).size === 3, "atlas: the day's rule stands at the top, in 20 words or fewer", JSON.stringify([a45.lede, a46.lede, a47.lede]));
+      const z = await page(b, U + "fathoms.html?w13z#day-47", { wait: 700 });
       const first = await z.p.evaluate(() => { const q = __fath.S().prompts[0]; return __fath.name(0, q.answers[0]); });
       await z.p.fill("#fin", first); await z.p.waitForTimeout(300); await z.p.click("#fgo"); await z.p.waitForTimeout(400);
       const zt = await z.p.evaluate(() => document.querySelector("#shownTitle").textContent); await z.ctx.close();
-      check(/fits, but it's the shallowest answer: 0 fathoms\./.test(zt), "atlas: from No. 28 the shallowest right answer scores 0 and is still shown as right", zt);
-      const dv = await page(b, U + "daily.html?w13#day-89", { wait: 500 });
-      const mk = await dv.p.evaluate(() => { const L = __dv.LEGS[3]; return [L.kind, L.opts && L.opts.length, L.opts && L.opts.every(Boolean)]; }); await dv.ctx.close();
-      check(mk[0] === "mark" && mk[1] === 4 && mk[2], "daily voyage: No. 89's Voyage stop has four real choices (the window around Melbourne is filled from the nearest cities)", JSON.stringify(mk));
+      check(/fits, but it's the shallowest answer: 0 fathoms\./.test(zt), "atlas: from No. 45 the shallowest right answer scores 0 and is still shown as right", zt);
+      // right answers the fixed lists used to leave out, on whichever day of the next 60 each prompt falls; and each week runs from easy to hard
+      const x = await page(b, U + "fathoms.html#day-45", { wait: 700 });
+      const days = []; for (let n = 45; n <= 107; n++) { await x.p.goto(U + "fathoms.html?wk=" + n + "#day-" + n, { waitUntil: "domcontentloaded" }); await x.p.waitForFunction(() => !!window.__fath); days.push(await x.p.evaluate(() => __fath.S().prompts.map((q) => [q.ask, q.answers, q.ez]))); }
+      const lastOn = {}; let nearest = 99, five = 0; days.forEach((d, i) => { const g = {}; d.forEach((q) => { if (lastOn[q[0]] != null) nearest = Math.min(nearest, i - lastOn[q[0]]); lastOn[q[0]] = i; const k = q[0].replace(/[A-Z][\w' -]+\.$/, ""); g[k] = (g[k] || 0) + 1; }); five = Math.max(five, ...Object.values(g)); });
+      check(nearest >= 21 && days.every((d) => new Set(d.map((q) => q[0])).size === 7), "atlas: every day of nine weeks has seven different prompts, and none is back inside 21 days", nearest + " days");
+      const find = (ask) => (days.flat().find((q) => q[0] === ask) || [0, []])[1];
+      const must = [["Name a country that uses the euro.", ["VA", "ME", "XK"]], ["Name a country with exactly one land neighbour.", ["VA"]], ["Name a country with a land area under 1,000 km².", ["VA", "ST"]], ["Name a country that borders Zambia.", ["BW"]], ["Name a country that borders Somalia.", ["DJ"]]];
+      check(must.every(([ask, l]) => !find(ask).length || l.every((cc) => find(ask).includes(cc))) && must.filter(([ask]) => find(ask).length).length >= 3, "atlas: Vatican City, Montenegro, Kosovo and the two short borders are right answers from No. 45", JSON.stringify(must.map(([ask, l]) => [ask, find(ask).length, l.filter((cc) => !find(ask).includes(cc))])));
+      const ease = days.map((d) => d.reduce((s, q) => s + 1 - Math.exp(-q[2]), 0)), W = []; /* prompts of seven a typical player can answer */ for (let w = 0; w < 9; w++) W.push(ease.slice(w * 7, w * 7 + 7));
+      check(W.every((w) => Math.max(w[0], w[1]) === Math.max(...w) && w[5] === Math.min(...w) && w[0] > w[2] && w[2] > w[4] && w[5] >= 2.5 && w[0] >= 5.5), "atlas: every week runs from easy to hard, and a typical player can still answer some of Saturday's", JSON.stringify(W.map((w) => w.map((v) => +v.toFixed(1)))));
+      await x.ctx.close();
+    }
+    // ---- W13b (0.15.89): every country and city sits on its own shape. Australia's number on the map is also the Ashmore and
+    // Cartier Islands', which used to take its place: a pin in the middle of Australia read "1,841 km off", and it is No. 45
+    {
+      for (const [f, max, skip] of [["country.html", 50, []], ["city.html", 60, ["Sevastopol, Ukraine", "Berbera, Somalia"]]]) { // the map draws Crimea and Somaliland apart
+        const x = await page(b, U + f + "#day-45", { wait: 600 }); await x.p.waitForFunction(() => window.__lf && window.__WORLD);
+        const off = await x.p.evaluate(() => __lf.far()), odd = [...new Set(off.filter((c) => (c[1] < 0 || c[1] > max) && !skip.includes(c[0])).map((c) => c.join(" ")))];
+        check(off.length >= 195 && !odd.length && !x.p.errs.length, `mystery: every ${f === "city.html" ? "city" : "country"} in the list sits on its own shape on the map`, odd.join(" | "));
+        if (f === "country.html") { const won = await x.p.evaluate(() => { __lf.confirmAt([__lf.P.lon, __lf.P.lat]); return [__lf.P.city, __lf.S().won]; }); check(won[0] === "Australia" && won[1], "mystery country: a pin in the middle of Australia finds it (No. 45)", JSON.stringify(won)); }
+        await x.ctx.close();
+      }
+    }
+    // ---- W14 (0.15.89): the Daily Voyage's plan (daily-plan.js): every stop once in 60 weeks, on the map, answerable
+    {
+      const vm = require("vm"), box = { window: {} }; for (const f of ["daily-data.js", "daily-plan.js", "bigger-data.js"]) vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), box);
+      const D = box.window.DV, P = box.window.DVPLAN, S = P.S, C = D.C.concat(P.C), cc = new Set(C.map((c) => c[0])), CITY = box.window.BQ_DATA.city, twice = (a) => a.length - new Set(a).size;
+      const adj = {}; D.E.forEach(([x, y]) => { (adj[x] = adj[x] || new Set()).add(y); (adj[y] = adj[y] || new Set()).add(x); });
+      const kind = (t) => S.filter((r, i) => i % 3 === t), pr = (r) => [r[1], r[2]].sort().join();
+      check(S.length === 420 && !twice(S.map((r) => r[0])) && !twice(S.map(pr)) && !twice(S.map((r) => [r[3], r[4]].sort().join())) && !twice(kind(0).map((r) => r[5])) && !twice(kind(1).flatMap((r) => [r[5], r[6]])) && !twice(kind(2).map((r) => r[5])), "daily voyage: no place, pair, crossing, prompt, event or marked city comes back in 60 weeks");
+      check(S.every((r) => { const p = D.P[r[0]]; return p && p[2] < 80 && p[2] > -56; }), "daily voyage: every place to pin is on the map");
+      check(S.every((r, i) => { const v = i % 2 === 0 ? [r[1], r[2]].map((n) => (CITY.find((c) => c[0] === n) || [])[2]) : [r[1], r[2]].map((k) => (C.find((c) => c[0] === k) || [])[3]); const q = Math.max(...v) / Math.min(...v); return v.every(Boolean) && q >= 1.03 && q <= 1.5; }), "daily voyage: every Bigger pair is 3% to 50% apart");
+      check(S.every((r) => { const l = [...adj[r[3]]].filter((x) => adj[r[4]].has(x)); return !adj[r[3]].has(r[4]) && l.length >= 1 && l.length <= 2; }), "daily voyage: every crossing has one or two countries between its ends");
+      check(P.Q.every((q) => { const l = q[1].split(" "); return l.length >= 5 && !twice(l) && l.every((x) => cc.has(x)) && !/\\u/.test(q[0]); }) && ["CA", "NG", "NO", "IL", "IQ", "KP", "SD", "XK", "VA"].every((x) => cc.has(x)), "daily voyage: every naming prompt's answers are countries you can type, Canada, Nigeria, Norway and Kosovo among them");
+      check(kind(1).every((r) => { const g = Math.abs(D.F[r[5]][0] - D.F[r[6]][0]); return g >= 2 && g <= 60; }), "daily voyage: the two events are 2 to 60 years apart");
+      // the stops as the page builds them, for the first three weeks; then the naming stop's typing
+      const x = await page(b, U + "daily.html#day-45", { wait: 500 }); const odd = [];
+      for (let n = 45; n <= 65; n++) { await x.p.goto(U + "daily.html?w14=" + n + "#day-" + n, { waitUntil: "domcontentloaded" }); await x.p.waitForFunction(() => !!window.__dv); const r = await x.p.evaluate(() => { const L = __dv.LEGS, p = __dv.plan; return [L.map((l) => l.kind).join(), L[1].pair.length === 2 && L[1].pair.every((c) => c && c.area > 0), new Set(L[2].cross.opts).size === 4 && L[2].cross.opts.filter((o) => L[2].cross.links.includes(o)).length === 1, L[3].kind !== "mark" || (L[3].opts.length === 4 && L[3].opts.every(Boolean)), !!p]; }); if (r[0] !== "pin,pair,cross," + ["deep", "first", "mark"][(n - 45) % 3] || !r.slice(1).every(Boolean)) odd.push([n, r]); }
+      check(!odd.length && !x.p.errs.length, "daily voyage: Nos. 45 to 65 are built from the plan, with four real choices at every choice stop", JSON.stringify(odd) + x.p.errs.join(";"));
+      const typed = await x.p.evaluate(() => ["usa", "The Netherlands", "phillipines", "cote d'ivoire", "Turkey", "kosovo", "UK", "canada", "Burma", "zzz", "Ira"].map((t) => (__dv.find(t) || ["-"])[0]).join(" "));
+      check(typed === "US NL PH CI TR XK GB CA MM - -", "daily voyage: the naming stop takes other names, small slips and accents, and never guesses between two countries", typed);
+      await x.ctx.close();
+      const no = await page(b, U + "daily.html#day-45", { storage: { "dailycity:dailyvoyage:v1": JSON.stringify({ results: {}, game: { n: 45, at: 3, pts: [18, 25, 25], tries: 0 } }) }, ctx: { viewport: { width: 375, height: 667 } }, wait: 700 });
+      await no.p.fill("#din", "norway"); await no.p.keyboard.press("Enter"); await no.p.waitForTimeout(400);
+      const nr = await no.p.evaluate(() => [document.querySelector("#say").textContent, document.querySelector("#dgo").hidden, __dv.total()]);
+      check(/^Norway fits, deeper than \d+ of the other \d+\. The deepest was .+\. \+\d+$/.test(nr[0]) && nr[1] && nr[2] > 68, "daily voyage: Norway is a right answer, and the result says how deep it went", JSON.stringify(nr));
+      await no.ctx.close();
+      // the hints page follows the city game's own list, weekends included
+      for (const [n, date] of [[43, "2026-12-26"], [44, "2026-12-27"], [45, "2026-12-28"], [50, "2027-01-02"], [51, "2027-01-03"]]) {
+        const h = await page(b, U + "hints.html", { clock: new Date(date + "T12:00:00Z"), wait: 500 }), g = await page(b, U + "city.html", { clock: new Date(date + "T12:00:00Z"), wait: 900 });
+        const want = await g.p.evaluate(() => [__lf.P.city, __lf.P.country, __lf.P.pop]), got = await h.p.evaluate(() => { document.querySelectorAll("main button").forEach((x) => x.click()); return document.querySelector("main").innerText; });
+        const letter = want[0].normalize("NFD")[0].toUpperCase(), size = want[0].replace(/[^\p{L}]/gu, "").length;
+        check(new RegExp("\\b" + letter + "\\b").test(got) && !got.includes(want[0]) && !h.p.errs.length, `hints page: No. ${n} gives today's city's own hints and never its name`, JSON.stringify([want, letter, size, got.slice(0, 600)]));
+        await h.ctx.close(); await g.ctx.close();
+      }
     }
     // ---- R: the home page: Daily Voyage is the one big button; three featured games, then the other eight; old city links still work
     {
