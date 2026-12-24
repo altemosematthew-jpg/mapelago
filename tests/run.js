@@ -2192,6 +2192,25 @@ async function page(b, url, opts = {}) {
       const st = /var STEEP = (\d+);/.exec(fs.readFileSync(path.join(__dirname, "../site.js"), "utf8"))[1], loose = ["how-to-play/index.html"].flatMap((f) => [...fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/<!-- rules:[\s\S]*?<!-- \/rules:\w+ -->/g, "").matchAll(new RegExp('data-(?:from|until)="' + st + '"(?! data-steep)[^>]*>[^<]{0,40}', "g"))].map((m) => f + ": " + m[0]));
       check(!loose.length, "how to play: every passage that starts with the steeper week is marked to move with it", loose.slice(0, 6).join(" | "));
     }
+    // ---- W15q (0.15.90): what is marked hidden stays off the page (Ballast's board stood above its menu and its result on a desktop),
+    // and Crossings' finish keeps every name of the route on the map (on a phone 23 days of 60 had one cut off)
+    {
+      const seen = () => [...document.querySelectorAll("[hidden]")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > 1).map((e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "." + e.className)), shown = [];
+      for (const desktop of [false, true]) for (const f of ["index.html", "daily.html#day-47", "crossings.html#day-47", "city.html#day-47", "country.html#day-47", "fathoms.html#day-47"]) { const x = await page(b, U + f, { desktop, wait: 400 }); (await x.p.evaluate(seen)).forEach((e) => shown.push((desktop ? "desktop " : "phone ") + f + " " + e)); await x.ctx.close(); }
+      { const x = await page(b, U + "ballast.html#day-47", { desktop: true, storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, wait: 700 }), at = async (name) => (await x.p.evaluate(seen)).forEach((e) => shown.push("ballast " + name + " " + e));
+        await x.p.evaluate(() => { const B = __ballast; B.startDaily(); B.run().lives = 1; }); await x.p.waitForTimeout(200); await at("playing");
+        const end = await x.p.evaluate(async () => { const B = __ballast; let g = 0; while (g++ < 60 && document.querySelector("#done").hidden) { if (B.state() === "aim") { B.move(-400); B.drop(); } B.settle(); if (B.asked && B.asked()) B.answer(B.asked()); const c = document.querySelector("#contBtn"); if (c && !c.hidden) c.click(); await new Promise((r) => setTimeout(r, 120)); } const t = document.querySelector("#done").getBoundingClientRect(); return [!document.querySelector("#done").hidden, Math.round(t.top), innerHeight]; });
+        await at("result"); const menu = await x.p.evaluate(async () => { [...document.querySelectorAll("#done button, #done a")].find((e) => /Ballast home/.test(e.textContent)).click(); await new Promise((r) => setTimeout(r, 200)); scrollTo(0, 0); const c = document.querySelector("#chart"); return [!c.hidden, Math.round(c.getBoundingClientRect().top)]; }); await at("menu");
+        check(end[0] && end[1] < end[2] / 2 && menu[0] && menu[1] < end[2] / 2, "ballast: on a desktop the result of a run, and the menu after it, are at the top of the screen", JSON.stringify([end, menu])); check(!x.p.errs.length, "ballast: no errors", x.p.errs.join(";")); await x.ctx.close(); }
+      check(!shown.length, "nothing marked hidden is on the page all the same, on a phone or a desktop", shown.slice(0, 8).join("; "));
+      const x = await page(b, U + "crossings.html#day-47", { ctx: { viewport: { width: 375, height: 667 } }, wait: 600 }), cut = [];
+      for (const n of [47, 49, 54, 61, 79]) {
+        await x.p.evaluate(() => localStorage.clear()); await x.p.goto(U + "crossings.html?x=" + n + "#day-" + n, { waitUntil: "load" }); await x.p.waitForFunction(() => window.__cross && window.__WORLD && document.querySelector("#map svg"));
+        const r = await x.p.evaluate(async () => { const P = __cross.P(), d = __cross.dist; let at = P.from; while (d[at][P.to] > 1) { const nx = __cross.C.map((_, k) => k).find((k) => d[at][k] === 1 && d[k][P.to] === d[at][P.to] - 1); __cross.guess(nx); at = nx; } await new Promise((f) => setTimeout(f, 400)); const m = document.querySelector("#map").getBoundingClientRect(), T = [...document.querySelectorAll("#map text")]; return [__cross.G().over, T.length, T.filter((t) => { const q = t.getBoundingClientRect(); return (Math.min(q.bottom, m.bottom) - Math.max(q.top, m.top)) / q.height < 0.75 || (Math.min(q.right, m.right) - Math.max(q.left, m.left)) / q.width < 0.75; }).map((t) => t.textContent), Math.round(Math.max(...[...document.querySelectorAll("#done button")].filter((e) => e.offsetParent && /Copy|Share/.test(e.textContent)).map((e) => e.getBoundingClientRect().bottom + scrollY)))]; });
+        if (!r[0] || r[1] < 3 || r[2].length || r[3] > 667) cut.push([n, ...r]);
+      }
+      check(!cut.length, "crossings: the finish on a small phone shows every name of the route, and its share buttons", JSON.stringify(cut)); check(!x.p.errs.length, "crossings: no errors", x.p.errs.join(";")); await x.ctx.close();
+    }
     // ---- vx end ----
     // Dead Reckoning (tests/dead-reckoning.test.js)
     await require("./dead-reckoning.test.js")({ b, U, page, check });
