@@ -2137,6 +2137,17 @@ async function page(b, url, opts = {}) {
       for (const i of at) { const p = D.P[i], h = shapes.filter((s) => s[1].some((r) => inside(r, p[3], p[2]))).map((s) => full[s[0]] || s[0]); if (h.length) seen++; if (h.length && !SHARED.includes(p[0]) && !h.some((n) => n === p[1] || p[1].startsWith(n) || n.startsWith(p[1]) || (n === "Turkey" && p[1] === "T\u00fcrkiye"))) wrong.push([p[0], p[1], h.join()]); }
       check(seen >= 390 && !wrong.length, "daily voyage: every place the plan asks for lies in the country its label names", JSON.stringify([seen, wrong]));
     }
+    // ---- W15o (0.15.90): every page preloads the three fonts it opens with, and nothing it doesn't (it was the old look's Overpass, a
+    // quarter of a second on slow 4G, while the look's own fonts were only asked for once its stylesheet had arrived)
+    {
+      const PG = ["", "daily.html", "crossings.html", "city.html", "country.html", "ballast.html", "fathoms.html", "bigger.html", "how-to-play/", "games/", "about/", "teachers/", "privacy/", "offline.html"], off = [];
+      for (const pg of PG) {
+        const x = await page(b, U + pg, { wait: 300 }), r = await x.p.evaluate(async () => { await document.fonts.ready; const key = (t) => t.toLowerCase().replace(/[^a-z]+/g, "-");
+          return { pre: [...document.querySelectorAll('link[rel="preload"][as="font"]')].map((l) => l.href.replace(/^.*\/fonts\/|-latin-400-normal\.woff2$/g, "")).sort().join(), used: [...document.fonts].filter((f) => f.status === "loaded").map((f) => key(f.family.replace(/["']/g, ""))) }; });
+        if (r.pre !== "anton,patrick-hand,patrick-hand-sc" || r.pre.split(",").some((f) => !r.used.includes(f))) off.push(`${pg || "home"}: preloads ${r.pre}, uses ${[...new Set(r.used)].join()}`); await x.ctx.close();
+      }
+      check(!off.length, "fonts: every page preloads the look's own three fonts and uses all three", off.join("; "));
+    }
     // ---- vx end ----
     // Dead Reckoning (tests/dead-reckoning.test.js)
     await require("./dead-reckoning.test.js")({ b, U, page, check });

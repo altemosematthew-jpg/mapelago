@@ -34,7 +34,9 @@ const first = (p, g) => p.evaluate(([g, H]) => {
   if (g.strict) { if (!vis(document.querySelector("[data-first], .mx-first")) && !(g.hint && eval(g.hint))) o.why.push("first action not marked"); if (!vis(document.querySelector("[data-help], #helpBtn"))) o.why.push("no ? for the rules"); }
   return o;
 }, [plain(g), H]);
-const ready = (p, g) => p.waitForFunction((g) => { const e = document.querySelector(g.first); if (!e || !e.getBoundingClientRect().height || e.disabled) return false; return g.ready ? eval(g.ready) : true; }, plain(g), { timeout: 20000, polling: 50 });
+// The script's own sign first, the element's size only after it: asking for a size forces a layout, and before the look's
+// stylesheet has arrived that made the browser fetch the old look's four fonts, which no player's browser does (0.15.90).
+const ready = (p, g) => p.waitForFunction((g) => { if (g.ready && !eval(g.ready)) return false; const e = document.querySelector(g.first); return !!e && !!e.getBoundingClientRect().height && !e.disabled; }, plain(g), { timeout: 20000, polling: 50 });
 
 const plain = (g) => ({ first: g.first, read: g.read, strict: !!g.strict, hint: g.hint || "", ready: g.ready || "" });
 
