@@ -123,6 +123,9 @@ html:not([data-look]) main,html:not([data-look]) .page{color:var(--ink)}
 :is(html[data-look="chart"],html:not([data-look])) .pick.wrong .nm{text-decoration:line-through;text-decoration-thickness:2px}
 :is(html[data-look="chart"],html:not([data-look])) .pick.wrong .fig{color:#F6EEDC!important}
 :is(html[data-look="chart"],html:not([data-look])) .pick.wrong .sb{color:#b9ae94!important}
+/* Daily Voyage, Bigger: both figures can be read after the answer (the wrong one was dark brown on dark, and struck through) */
+:is(html[data-look="chart"],html:not([data-look])) #leg .opt.wrong{opacity:1}:is(html[data-look="chart"],html:not([data-look])) #leg .opt.big.wrong{text-decoration:none!important}
+:is(html[data-look="chart"],html:not([data-look])) #leg .opt.big.wrong span{color:#F6EEDC!important}:is(html[data-look="chart"],html:not([data-look])) #leg .opt.big.right span{color:#14110d!important}
 
 /* 9. (0.15.71) the home page: game cards are comic panels (each game's drawing across the top, its name in the title
    face, a short line in the hand face), the Daily Voyage hero sits on chart paper with its own drawing, and on a desktop
