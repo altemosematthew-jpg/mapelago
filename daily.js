@@ -36,7 +36,7 @@
   // multiple-choice stop (no second try for 12), the pin is scored more strictly (650 km, was 900), the Bigger pair is
   // closer (6% to 18% apart), the mark's wrong cities are nearer, and the Logbook dates are 5 to 15 years apart.
   var SAT = N >= 29 && N < 1e5 && W.day === "Sat";
-  // In the steeper week (scorecard 6, from MXS.steep) the last stop is the hardest of the four: a notch harder than the day itself
+  // In the steeper week (from MXS.steep) the stop that changes (a prompt, two events or a marked city) is a notch harder than the day itself
   var H4 = STEEP ? Math.min(1, H + 0.35) : H;
   // 1. a place: well known on Monday, less so later in the week
   var places = D.P.filter(function (p) { return W.f >= 1.1 ? p[4] === "city" : true; }), place;
@@ -108,6 +108,9 @@
     for (t = 0; t < 2000 && !e2; t++) { e1 = pick(F); var c2 = pick(F), gap = Math.abs(e1[0] - c2[0]); if (SAT ? (STEEP ? gap >= 2 && gap <= 8 : gap >= 5 && gap <= 15) /* in the steeper week Saturday's pair is the closest of the week */ : STEEP ? gap >= Math.round(12 - 8 * H4) && gap <= Math.round(60 - 48 * H4) : TUNE && N >= 27 ? gap >= Math.round(20 - 14 * H) && gap <= Math.round(90 - 70 * H) : TUNE ? gap >= Math.round(25 - 17 * H) && gap <= Math.round(120 - 90 * H) : gap >= (e1[2] || c2[2] ? 25 : 18) && gap <= 120) e2 = c2; }
     LEGS.push({ kind: "first", name: "Logbook", ask: "Which came first?", ev: r() < 0.5 ? [e1, e2] : [e2, e1] });
   }
+  // Scorecard 6: "the last stop is the hardest". That is the pin, on 402 of the plan's 420 days (tools/difficulty.js), so from
+  // MXS.steep the voyage opens with a choice of two and ends on the map. Moved after every draw, so no stop's puzzle changes.
+  if (STEEP) LEGS.push(LEGS.shift());
 
   // ---------- state ----------
   // A voyage counts from its fourth answer, even if the page is closed before "See the voyage" (0.15.90; it used to be lost,
@@ -309,5 +312,7 @@
   $("#num").textContent = "No. " + N + (W.word ? " · " + W.day + " · " + W.word : "");
   if (SAT) { var ld = document.querySelector(".lede"); if (ld) ld.textContent = "Saturday's voyage is the hardest: one try at each choice" + (STEEP ? "." : ", a stricter pin."); }
   show();
+  // the map of the last stop (and of the reveals) is fetched while the first stop is on screen, so the pin never waits for it
+  if (STEEP && !save.results[N]) setTimeout(function () { if (window.__WORLD || document.querySelector('script[src*="world-lite.js"]')) return; var wl = document.createElement("script"); wl.async = true; wl.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); document.head.appendChild(wl); }, 1200);
   if (LOCAL) window.__dv = { N: N, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
 })();

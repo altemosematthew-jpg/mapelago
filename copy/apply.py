@@ -22,6 +22,9 @@ def dated(t):
 # the pages without site.js (How to play, All games) pick today's passages with this
 DATED = ('<script>/* today\'s rules only (copy/apply.py) */(function(){var d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,10,14))/864e5)+1;'
          'document.querySelectorAll("[data-from],[data-until]").forEach(function(e){var f=+e.getAttribute("data-from"),u=+e.getAttribute("data-until");e.hidden=!!(f&&n<f||u&&n>=u)})})()</script>')
+def restep(s):
+    """hand-written passages marked data-steep carry STEEP's number"""
+    return re.sub(r'data-(from|until)="[^"]*" data-steep', lambda m: f'data-{m.group(1)}="{STEEP}" data-steep', s)
 def with_dated(s):
     s = re.sub(r'<script>/\* today\'s rules only.*?</script>\n?', '', s, flags=re.S)
     return s.replace('</body>', DATED + '\n</body>', 1)
@@ -63,7 +66,7 @@ for gid, g in C['games'].items():
     sec_id = 'mystery-city' if g['file'] == 'city.html' else g['file'].replace('.html', '')
     s = re.sub(r'(<section id="' + re.escape(sec_id) + r'">(?:<span id="[^"]*"></span>)*\n<h2><a href="[^"]*">[^<]*</a></h2>\n).*?(?=<p><a class="play")',
                lambda m: m.group(1) + f'<p>{dated(g["explainer"])}</p>\n', s, count=1, flags=re.S)
-s = with_dated(s)
+s = with_dated(restep(s))
 open(p, 'w', encoding='utf8').write(s); print('updated games/index.html')
 
 # How to play: each <!-- rules:ID --> block is that game's steps, the same as at the foot of the game's page
@@ -76,7 +79,7 @@ for gid, g in C['games'].items():
 # the hand-written lines that wait for the steeper week carry its number and date
 import datetime
 _d = datetime.date(2026, 11, 14) + datetime.timedelta(STEEP - 1)
-s = re.sub(r'data-from="[^"]*" data-steep', f'data-from="{STEEP}" data-steep', s)
+s = restep(s)
 s = re.sub(r'(<span data-steep-n>)[^<]*', lambda m: m.group(1) + str(STEEP), s)
 s = re.sub(r'(<span data-steep-date>)[^<]*', lambda m: m.group(1) + _d.strftime('%A ') + str(_d.day) + _d.strftime(' %B %Y'), s)
 s = with_dated(s)

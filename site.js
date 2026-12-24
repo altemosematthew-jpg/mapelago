@@ -225,7 +225,7 @@
     return n >= 22 && w < 2 ? (w ? n - 1 : n + 1) : n;
   }
   // Copy that is true only on some days: data-from="45" shows from that number on, data-until="45" before it. "steep"
-  // stands for STEEP. Pages without this script show the newest rules (site.css and ink.css hide data-until).
+  // stands for STEEP. Without a script a page shows the newest rules (the data-until half carries "hidden" in the page itself).
   function datedCopy(root) {
     // an archive puzzle's page says the rules of that puzzle's day, not today's
     // (the Mystery games write the number on the page; a finished #yesterday, for one, opens today's puzzle)
