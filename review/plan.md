@@ -5,17 +5,43 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## State at 0.15.89 (23 December 2026): start here
-- Live is 0.15.87 (main 3aebc6b). 0.15.88 was never released; 0.15.89 replaces it. Merging to `main` = going live (GitHub
-  Pages). Never do that without Matthew's OK, given in the chat for that release.
+## State at 0.15.90 (24 December 2026): start here
+- Live is 0.15.87 (main 3aebc6b). 0.15.88 and 0.15.89 were never merged; 0.15.90 replaces both. Merging to `main` = going
+  live (GitHub Pages). Never do that without Matthew's OK, given in the chat for that release.
 - **The steeper week starts at one number: `STEEP` in site.js (No. 45, Monday 28 December 2026).** Every page reads it as
-  `MXS.steep`; the wording reads it too (`[[from steep|...]]` in copy/copy.json, `data-from="45" data-steep` in the pages).
-  0.15.88 had the rules start at No. 28, which was already in the past: releasing it would have changed days people had
-  played. If 0.15.89 goes live after 26 December, set STEEP to the next Monday (No. 52, 4 January 2027), run
-  `python3 copy/apply.py`, `node tools/daily-plan-build.js`, change 45 in tests/run.js (DAYS, W11 to W14), then
-  `node tests/run.js --update-golden` and check that no day before the new start changed.
-- Days 1 to 44 are frozen: tests/golden.json holds a fingerprint of each one for all five games, and they match the live
-  site's (compared on 23 December).
+  `MXS.steep`; the wording reads it too (`[[from steep|...]]` and `[[until steep|...]]` in copy/copy.json, `data-from="45"
+  data-steep` in the pages). To keep two days' notice the release must be live by Saturday 26 December. If it is later, set
+  STEEP to the next Monday (No. 52, 4 January 2027), run `python3 copy/apply.py`, `node tools/daily-plan-build.js` and
+  `node tools/hints-build.js`, change 45 in tests/run.js (DAYS, W11 to W15), then `node tests/run.js --update-golden` and
+  check that no day before the new start changed.
+- Days 1 to 44 are frozen: tests/golden.json holds a fingerprint of each one, and Nos. 14 to 44 were played on the live site
+  and on this release with the same moves (24 December): the same puzzles, points and saves in all five games. The only
+  differences are labels ("Episode 30" is "No. 30") and three corrected sentences.
+- **What 0.15.90 changes** (0.15.89's list is below it):
+  - Atlas: no trick prompts (review/atlas-prompts.md): no prompt whose answers mislead, no two prompts in a day with the same
+    answers, every prompt has a 1,000-point answer, and days ranked by area use the UN's figures (`MXAREA`).
+  - Daily Voyage: the pin follows Matthew's rule again: 200 km off is about half marks, stricter on Saturday. 0.15.89 had
+    one rule all week (half marks at 350 km). The plan's 420 pins were checked against GeoNames: Zhongshan and Exuma were
+    in the wrong place.
+  - Mystery: a round in either mode counts as today's game everywhere; Saturday's Quick miss costs 225 from No. 45, so a find
+    on the fifth pin still beats a loss; the climate clue says the latitude band, which is what it always measured; the city
+    list was checked from No. 46 (continents, coast, languages, sizes, eight entries that were not cities: see
+    review/data-changes.md); no country comes back within 95 days (it was 59) from No. 214.
+  - Ballast: a run is about half as long (loads of 4, 5 from level 5, 6 from level 9; the line climbs faster and stops at 65%
+    of a load's size, because near 100% no load can be cleared at all); each country waits beside the ship, so level 1 needs aiming; two
+    lost to the sea no longer make a small load impossible; a full name typed counts on Continue.
+  - Crossings and Ballast: the country typed in full comes first in the list.
+  - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" on every page.
+- `node tools/playthrough.js` plays a Monday, a Wednesday and a Saturday of every game on the real pages with modelled players
+  (review/playthrough.md); `node tools/difficulty.js` measures twelve weeks (review/difficulty.md).
+- hints.html is generated: `node tools/hints-build.js` after any change to city.html's list or picker.
+- WebKit check without Playwright's build (its download hosts are blocked here): `apt-get install webkit2gtk-driver xvfb`,
+  then drive MiniBrowser through WebKitWebDriver.
+- Left over, none of it urgent: Mystery city's Mondays turn hard from No. 605 (July 2028), when the list runs short of easy
+  cities; five coastal questions in facts-to-check.md (Rotterdam, Hamburg, Guangzhou, Jiangmen, Foshan); Ballast's tilt on
+  hard levels is drawn, not physical.
+
+### 0.15.89 (never merged; all of it is in 0.15.90)
 - Fixed in 0.15.89: the share picture (a stray comment in 0.15.88's site.js broke it in every game, and made the test suite
   hang; tests/stay.js now stops a stuck page and names it); the hints page (it had shown the wrong city every Saturday and
   Sunday since No. 22, live too); the Daily Voyage's naming stop refused Canada, Nigeria, Norway and ten more; Enter on
@@ -32,12 +58,9 @@ number at least two days ahead; saves, streaks and past days from every release 
 - The steeper week is now measured, not just set: `node tools/difficulty.js`. Ballast had been flat (a test bot cleared as
   many levels on Friday as on Monday); its deck, line, sea and wind now follow the day (`bite` in ballast.js). Atlas mixes
   easy and hard prompts every day and shifts the mix through the week (`MxMix`), deals each kind evenly, and keeps a prompt
-  away for at least 25 days. The Daily Voyage's pin has one rule all week (half marks at 350 km): the places get harder.
+  away for 23 days or more (Nos. 45 to 600).
 - City names: 27 gazetteer spellings show their common English form from No. 45 (Helwan, Izmir, Hodeidah), with the letter
   clue to match (`MxE2` in city.html, read by tools/hints-build.js).
-- WebKit check without Playwright's build (its download hosts are blocked here): `apt-get install webkit2gtk-driver xvfb`,
-  then drive MiniBrowser through WebKitWebDriver. All ten pages passed in WebKitGTK 2.52 on 23 December.
-- hints.html is generated: `node tools/hints-build.js` after any change to city.html's list or picker.
 
 ## State when this was written
 - 0.15.76 (78ec9b4): animated result reveals (Dead Reckoning, Daily Voyage, Crossings), one Atlas result card, feel

@@ -2038,6 +2038,15 @@ async function page(b, url, opts = {}) {
       const z = await start(44), was = await z.p.evaluate((name) => { const B = __ballast; B.startDaily(); let l = 1; while (l < 14 && (B.run().lvl = l, B.start(B.dailyLevel(44, l)), B.L().name !== "type")) l++; let g = 0; while (g++ < 40 && ["aim", "fall", "wait"].includes(B.state())) { if (B.state() === "aim") { B.flat(); if (B.asked()) B.answer(B.asked()); B.drop(); } B.settle(); } const cc = B.asked(); if (!cc) return [B.state(), "no question"]; const i = document.querySelector("#nin"); i.value = new Intl.DisplayNames(["en"], { type: "region" }).of(cc); document.querySelector("#contBtn").click(); return [B.state(), document.querySelector("#nameSay").textContent]; });
       check(/^Unnamed: /.test(was[1]), "ballast: on No. 44 it still doesn't, as on the live site", JSON.stringify(was)); await z.ctx.close();
     }
+    // ---- W15l (0.15.90): Ballast's shorter run: from No. 45 a load is four countries, five from level 5, six from level 9, and its line
+    // climbs with every level and with the week; a day before that keeps its loads
+    {
+      const y = await page(b, U + "ballast.html#day-45", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, wait: 700 });
+      const v = await y.p.evaluate(() => { const B = __ballast, size = (lv) => lv.list.reduce((s, cc) => s + Math.sqrt(B.area(cc)), 0), rows = [], share = {}; B.startDaily(); for (let d = 45; d <= 72; d++) for (let l = 1; l <= 12; l++) { const lv = B.dailyLevel(d, l); rows.push([d, l, lv.list.length, new Set(lv.list).size, lv.lineKm >= B.tallest(lv) && lv.lineKm <= Math.max(0.65 * size(lv), 1.05 * B.tallest(lv)) + 1]); const w = (d + 5) % 7; (share[w] = share[w] || {})[l] = ((share[w] || {})[l] || 0) + lv.lineKm / size(lv) / 4; } return { rows, share, was: [1, 5, 9].map((l) => B.dailyLevel(44, l).list.length) }; });
+      check(v.rows.length === 336 && v.rows.every(([, l, n, own, ok]) => n === 4 + Math.floor((l - 1) / 4) && own === n && ok) && v.was.join() === "4,7,9", "ballast: from No. 45 a load is 4 countries, 5 from level 5, 6 from level 9, none of them taller than the line, and the line is never out of reach; No. 44 keeps its own", JSON.stringify([v.was, v.rows.filter(([, l, n, own, ok]) => n !== 4 + Math.floor((l - 1) / 4) || own !== n || !ok).slice(0, 4)]));
+      const up = [1, 2, 3, 4, 5, 6].every((w) => [6, 8].every((l) => v.share[w][l] > v.share[w][l - 4])), week = [3, 5].every((l) => v.share[6][l] > v.share[1][l] * 1.15); // (on level 1 the tallest country sets the line on every day)
+      check(up && week, "ballast: the line takes more of the load as the levels go up, and more on a Saturday than on a Monday", JSON.stringify([up, week])); check(!y.p.errs.length, "ballast: no errors", y.p.errs.join(";")); await y.ctx.close();
+    }
     // ---- W15h (0.15.90): typing a full name never sends another country that contains it (Congo, Guinea, Niger), in every game you type in
     {
       const x = await page(b, U + "crossings.html#day-47", { storage: { "dailycity:crossings:v1": '{"results":{},"seenHelp":true}' }, wait: 700 }), top = {};

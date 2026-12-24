@@ -164,24 +164,28 @@
     var f = a ? a.f : 1;
     if (f <= 0.8) { lv.swell = Math.max(lv.swell, 2); lv.wind = Math.max(lv.wind, 1); }
     else if (f <= 1) lv.swell = Math.max(lv.swell, 1);
-    // From the steeper week (scorecard 6): the deck goes from 12 px wider on Monday to 24 px narrower on Saturday, each load
-    // carries one country fewer from five up (a slightly shorter run; the line drops in step), Monday's sea and Monday's and
-    // Tuesday's wind are a step calmer, and Saturday allows only one overboard.
+    // From the steeper week (scorecard 6): the deck goes from 12 px wider on Monday to 24 px narrower on Saturday, a load is
+    // four countries, five from level 5 and six from level 9 (it went from four up to ten, and an ordinary run took seven
+    // minutes or more; the line drops in step), Monday's sea and Monday's and Tuesday's wind are a step calmer, and Saturday
+    // allows only one overboard.
     if (day >= STEEP) {
       var hard = Math.max(0, Math.min(1, (1.3 - f) / 0.5)); // 0 on Monday to 1 on Saturday
       lv.deck = Math.max(150, lv.deck + Math.round(12 - 36 * hard));
       if (hard < 0.3) lv.wind = Math.max(0, lv.wind - 1); if (hard < 0.1) lv.swell = Math.max(0, lv.swell - 1);
-      if (lv.list.length > 4) { var e0 = 0, e1 = 0, keep = null; lv.list.forEach(function (cc) { e0 += Math.sqrt(byCC[cc].a); });
-        // the last piece goes, or the latest one whose going leaves a set no earlier day had
+      var want = 4 + Math.floor((lv.climb - 1) / 4), bulk = function () { return lv.list.reduce(function (t, cc) { return t + Math.sqrt(byCC[cc].a); }, 0); };
+      if (lv.list.length > want) { var e0 = bulk(), keep = null;
+        lv.list = lv.list.slice(0, want + 1);
+        // of these the last goes, or the latest one whose going leaves a set no earlier day had
         for (var j = lv.list.length - 1; j >= 0 && !keep; j--) { var t = lv.list.slice(0, j).concat(lv.list.slice(j + 1)); if (!setUsed[setKey(t)]) keep = t; }
-        lv.list = keep || lv.list.slice(0, -1); lv.list.forEach(function (cc) { e1 += Math.sqrt(byCC[cc].a); });
+        lv.list = keep || lv.list.slice(0, -1);
         // and the line stays above every piece left, so no single country reaches it
-        lv.lineKm = Math.max(Math.round(lv.lineKm * e1 / e0), Math.round(tallest(lv) * 1.05)); }
+        lv.lineKm = Math.max(Math.round(lv.lineKm * bulk() / e0), Math.round(tallest(lv) * 1.05)); }
       // and the line itself climbs with the week, a fifth lower on Monday to three tenths higher on Saturday, though never below
       // the tallest piece. (With the few percent it had before, a plain test bot cleared as many levels on a Friday as on a
-      // Monday; now, of levels 1 to 8, it clears 96% on Monday, 86% on Wednesday, 69% on Friday and 64% on Saturday.)
-      // On the easy days it climbs a little faster after level 5, or an easy run would also be the longest of the week.
-      lv.lineKm = Math.max(Math.round(lv.lineKm * (0.8 + 0.5 * hard + 0.08 * (1 - hard) * Math.max(0, lv.climb - 5))), Math.round(tallest(lv) * 1.05));
+      // Monday.) From level 3 it climbs by another 14% of that a level, so a run is about half as long as it was: a test player
+      // who drops within a few px of the middle places 40 countries on a Monday and 27 on a Saturday (it was 61 and 59). It
+      // stops at 65% of the load's size: much above that no load can be cleared at all (none of 28 at 100%, in 24 tries each).
+      lv.lineKm = Math.max(Math.min(Math.round(lv.lineKm * (0.8 + 0.5 * hard + 0.14 * Math.max(0, lv.climb - 2))), Math.round(bulk() * 0.65)), Math.round(tallest(lv) * 1.05));
       if (f <= 0.8) lv.spare = Math.min(lv.spare == null ? 2 : lv.spare, 1);
     }
     return lv;

@@ -118,6 +118,6 @@ Two UN figures will surprise players. Both are held out of Bigger city? pairs, V
 | Hamburg (No. 119) | The North Sea island Neuwerk belongs to Hamburg; the city itself is on the Elbe estuary |
 | Guangzhou (No. 600) | Nansha district fronts the Pearl River estuary (Lingdingyang); whether that counts as coast |
 | Jiangmen (No. 726) | The prefecture-level city reaches the South China Sea (Taishan); the urban core is inland |
-| Yangon (No. 47) | Yangon Region reaches the Gulf of Martaban; the city itself is on the river |
-| Guayaquil (No. 161) | The canton reaches the Gulf of Guayaquil through the estuary |
+| Yangon (No. 47) | Decided in 0.15.90: inland. The city is on the river, about 30 km from the gulf (source in data-changes.md) |
+| Guayaquil (No. 161) | Decided in 0.15.90: coastal. The canton reaches the gulf and includes Puná Island (source in data-changes.md) |
 | Foshan (No. 144) | Probably not: no coastline, listed only because it sits on the Pearl River delta |

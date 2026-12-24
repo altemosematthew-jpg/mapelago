@@ -9,9 +9,9 @@ const FIRST = +process.argv[2] || 20, DAYS = +process.argv[3] || 365;
 // how each game's content for one day is read: an array of keys (one per question, pair, place, route or piece set)
 const GAMES = [
   { id: "city", name: "Mystery city", page: "city.html", unit: "city", hook: "__lf", key: () => [__lf.P.city + ", " + __lf.P.country] },
-  { id: "country", name: "Mystery country", page: "country.html", unit: "country", gap: 45, why: "about 195 countries: one full cycle, then a reshuffle", hook: "__lf", key: () => [__lf.P.city] },
+  { id: "country", name: "Mystery country", page: "country.html", unit: "country", gap: 90, why: "193 countries: one full cycle, then a reshuffle that holds the last 95 back", hook: "__lf", key: () => [__lf.P.city] },
   { id: "bigger", name: "Bigger? (cities and countries)", page: "bigger.html", unit: "pair", hook: "__big", key: () => __big.S().pairs.map((p) => p.map((c) => c.name + "," + (c.country || "")).sort().join(" | ")) },
-  { id: "fathoms", name: "Fathoms", page: "fathoms.html", unit: "prompt", gap: 20, why: "329 prompts at seven a day last 47 days; from No. 45 at least 25 days apart", hook: "__fath", key: () => __fath.S().prompts.map((q) => q.ask) },
+  { id: "fathoms", name: "Fathoms", page: "fathoms.html", unit: "prompt", gap: 20, why: "329 prompts at seven a day last 47 days; from No. 45 to No. 600 the soonest return is 23 days", hook: "__fath", key: () => __fath.S().prompts.map((q) => q.ask) },
   { id: "stamps", name: "Stamps", page: "stamps.html", unit: "question", gap: 30, why: "six wedges, two questions each, from pools of 100 to 200", hook: "__stamp", key: () => { const q = __stamp.S().q, out = []; Object.keys(q).forEach((c) => q[c].forEach((x) => out.push(x.ask + " [" + x.options[x.answer] + (/Which of these|Three of these|largest|smallest/.test(x.ask) ? "; " + x.options.slice().sort().join(", ") : "") + "]"))); return out; } },
   { id: "history", name: "Logbook", page: "history.html", unit: "question", hook: "__hist", key: () => __hist.QS.map((q) => q.k === "m" ? "m:" + q.q : q.k + ":" + q.f.slice().sort((a, c) => a - c).join(",")) },
   { id: "crossings", name: "Crossings", page: "crossings.html", unit: "route", hook: "__cross", inPage: (n) => { const d = __cross.daily(n); return [[__cross.name(d.from), __cross.name(d.to)].sort().join(" | ")]; } },

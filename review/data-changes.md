@@ -224,7 +224,7 @@ The clue names the main languages spoken. Every Indian city said "Hindi and Engl
 | 627 | Bhatpara | Bengali / Hindi | 2011 census, city: Bengali 45.5%, Hindi 41.2%, Urdu 11.7%. No language has a majority. | https://en.wikipedia.org/wiki/Bhatpara |
 | 657 | Durgapur | Bengali / Hindi | 2011 census, city: Bengali 83.0%, Hindi 11.2%, Santali 1.8%. | https://en.wikipedia.org/wiki/Durgapur |
 | 266 | Visakhapatnam | Telugu | 2011 census, city: Telugu 92.1%, Urdu 2.8%, Hindi 2.2%. | https://en.wikipedia.org/wiki/Visakhapatnam |
-|  | Hyderabad | Telugu / Urdu | Both are official. Wikipedia's city figures are Telugu 58.2% and Urdu 29.5%. | https://en.wikipedia.org/wiki/Hyderabad |
+| 341 | Hyderabad | Telugu / Urdu | Both are official. Wikipedia's city figures are Telugu 58.2% and Urdu 29.5%. | https://en.wikipedia.org/wiki/Hyderabad |
 | 284 | Bengaluru | Kannada / Tamil | 2011 census: Kannada about 42%, Tamil about 16%, Telugu about 14%, Urdu about 13%. | https://en.wikipedia.org/wiki/Bengaluru |
 | 505 | Belgaum | Kannada / Marathi | 2011 census, city corporation area: Kannada 37.5%, Marathi 32.9%, Urdu 19.8%. | https://en.wikipedia.org/wiki/Belgaum |
 | 708 | Davangere | Kannada / Urdu | 2011 census, city: Kannada 66.4%, Urdu 23.8%, Telugu 2.8%. | https://en.wikipedia.org/wiki/Davanagere |
@@ -343,7 +343,9 @@ Left as they are: Lekki and the real districts of large cities (Queens, Kowloon,
 
 ## Names
 
-- Shown under today's English name from No. 45: Nizhny Novgorod, Gothenburg, Prayagraj (Allahabad), Astana (Nur-Sultan). The first-letter clue follows the name shown.
+- Shown under today's name from No. 45: Astana (Nur-Sultan in the list) and Prayagraj (Allahabad).
+- Nizhny Novgorod and Gothenburg already had their English names; from No. 45 their first-letter clue follows the name shown
+  ("Nizhniy" and "Göteborg" had set it). The full list is `MxE2` in city.html, 30 names.
 
 ## The third clue
 

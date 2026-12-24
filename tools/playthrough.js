@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Plays a Monday, a Wednesday and a Saturday of every game on its real page and prints score, guesses and time:
-//   node tools/playthrough.js [45,47,50] [players] [game]        (nine players by default; under two minutes; review/playthrough.md)
+//   node tools/playthrough.js [45,47,50] [players] [game]        (nine players by default; about three minutes; review/playthrough.md)
 // The players are modelled, not real people. What they know and how long they think is a stated guess, written out below and
 // under the tables; what the game answers, scores and makes them wait for is read from the page. Needs Playwright, like the tests.
 process.env.TZ = "UTC";
@@ -18,6 +18,9 @@ const tier = (n) => new Set(new RegExp(n + '=new Set\\("([A-Z ]+)"').exec(atlas)
 const setOf = (n) => new Set((0, eval)(new RegExp("const " + n + " = new Set\\((\\[[^\\]]+\\])").exec(plan)[1])), SURE = setOf("SURE"), ROUGHLY = setOf("ROUGHLY");
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 const chance = (cc) => (K1.has(cc) ? 0.9 : K2.has(cc) ? 0.6 : 0.3), draw = (who, cc) => hash("player " + who + " knows " + cc), knows = (who, cc) => draw(who, cc) < chance(cc);
+// A known country that fits a prompt comes to mind only some of the time: Atlas's own estimate, the one tools/difficulty.js uses
+// (0.6, 0.3 and 0.1 by tier, times how easy it is to tell that a country fits such a prompt)
+const recall = (cc) => (K1.has(cc) ? 0.6 : K2.has(cc) ? 0.3 : 0.1), comes = (who, cc, ease, r) => knows(who, cc) && r() < (1 - Math.exp(-ease * recall(cc))) / chance(cc);
 // seconds to do each thing, the reading of it included; the game's own waits are measured and added
 const TAKES = { pick: 7, type: 11, pin: 11, read: 3, pass: 4, hint: 2, slide: 0.7, drop: 4, name: 3 };
 const ALL = D.C.concat(P.C), by = {}; ALL.forEach((c) => { by[c[0]] = c; });
@@ -45,8 +48,8 @@ const GAMES = {
         const cross = L.kind === "cross", cc = cross ? L.opts : L.opts.map((o) => ccOf(o[1])), good = cc.map((c, i) => (cross ? L.links.includes(c) : L.opts[i][0] === L.at[0])), end = !cross || L.ends.some((c) => knows(who, c)), left = new Set(cc.map((_, i) => i));
         cc.forEach((c, i) => { if (!good[i] && end && knows(who, c)) left.delete(i); });
         while (await p.evaluate(() => document.querySelector("#next").hidden)) { const sure = [...left].find((i) => good[i] && end && knows(who, cc[i])), i = sure != null ? sure : r.one([...left]); left.delete(i); await tap(cross ? `.opt[data-cc="${cc[i]}"]` : `.opt[data-i="${i}"]`); T.pick++; guesses++; }
-      } else { // the naming stop: a right answer the player knows, of middling depth; with none, a wrong one
-        const mine = L.answers.filter((c) => knows(who, c)), c = mine.length ? mine[Math.floor(mine.length / 2)] : ALL.map((x) => x[0]).find((x) => knows(who, x) && !L.answers.includes(x)); await p.evaluate((t) => { document.querySelector("#din").value = t; document.querySelector("#dgo").click(); }, by[c][1]); T.type++; guesses++;
+      } else { // the naming stop: of the right answers that come to mind, one of middling depth; with none, a wrong one
+        const mine = L.answers.filter((c) => comes(who, c, 0.9, r)), c = mine.length ? mine[Math.floor(mine.length / 2)] : ALL.map((x) => x[0]).find((x) => knows(who, x) && !L.answers.includes(x)); await p.evaluate((t) => { document.querySelector("#din").value = t; document.querySelector("#dgo").click(); }, by[c][1]); T.type++; guesses++;
         if (await p.evaluate(() => document.querySelector("#next").hidden)) { await p.evaluate((t) => { document.querySelector("#din").value = t; document.querySelector("#dgo").click(); }, "Brazil"); T.type++; guesses++; } }
       T.read++; await p.wait(() => !document.querySelector("#next").hidden); await tap("#next");
     }
@@ -69,16 +72,17 @@ const GAMES = {
   "Mystery city, Tiles": { file: "city.html", hook: "__lf", max: 1000, unit: "pins", store: { "dailycity:mode": "tiles" }, play: (p, who, n, r, T) => mystery(p, who, r, T, false, true) },
   "Mystery country, Tiles": { file: "country.html", hook: "__lf", max: 1000, unit: "pins", store: { "dailycity:country:mode": "tiles" }, play: (p, who, n, r, T) => mystery(p, who, r, T, true, true) },
   "Atlas": { file: "fathoms.html", hook: "__fath", max: 7000, unit: "answers", async play(p, who, n, r, T) {
-    let guesses = 0; // the middle one, by depth, of the right answers the player knows; none known: a pass
+    let guesses = 0; // of the right answers that come to mind, the deepest two times in three (the day's rule is on the page), else any of them; with none, a pass
     for (let i = 0; i < 7; i++) {
-      const q = await p.evaluate((i) => __fath.S().prompts[i].answers.map((c) => [c, __fath.name(i, c), __fath.depth(i, c)]), i), mine = q.filter((a) => knows(who, a[0])).sort((a, b) => a[2] - b[2]);
-      if (mine.length) { await p.evaluate((t) => { const e = document.querySelector("#fin"); e.value = t; e.dispatchEvent(new Event("input", { bubbles: true })); document.querySelector("#fgo").click(); }, mine[Math.floor(mine.length / 2)][1]); T.type++; guesses++; } else { await p.evaluate(() => document.querySelector("#fpass").click()); T.pass++; }
+      const { q, ez } = await p.evaluate((i) => { const P = __fath.S().prompts[i]; return { q: P.answers.map((c) => [c, __fath.name(i, c), __fath.depth(i, c)]), ez: P.ez }; }, i), ease = ez / q.reduce((s, a) => s + recall(a[0]), 0);
+      const mine = q.filter((a) => comes(who, a[0], ease, r)).sort((a, b) => b[2] - a[2]), pick = mine[r() < 2 / 3 ? 0 : Math.floor(r() * mine.length)];
+      if (mine.length) { await p.evaluate((t) => { const e = document.querySelector("#fin"); e.value = t; e.dispatchEvent(new Event("input", { bubbles: true })); document.querySelector("#fgo").click(); }, pick[1]); T.type++; guesses++; } else { await p.evaluate(() => document.querySelector("#fpass").click()); T.pass++; }
       T.read++; await p.wait(() => { const b = document.querySelector("#fnext"); return b && b.offsetParent !== null; }); await p.evaluate(() => document.querySelector("#fnext").click());
     }
     return { score: await p.evaluate(() => __fath.S().total), guesses };
   } },
   "Ballast": { file: "ballast.html", hook: "__ballast", max: 0, unit: "countries", store: { "dailycity:ballast:v1": '{"tut":1,"results":{},"levels":{}}' }, async play(p, who, n, r, T) {
-    // each country laid flat over the middle of the deck, give or take 11 of the deck's 190 to 230 units, turned round half the time;
+    // each country laid flat over the middle of the deck, give or take 11 units (level 1's deck is 190 to 230 wide), turned round half the time;
     // named when the player knows it, guessed when the choice is down to two, else skipped
     const known = ALL.map((c) => c[0]).filter((c) => knows(who, c)); let steps = 0, drops = 0, names = 0;
     await p.evaluate(() => { if (!__ballast.run()) __ballast.startDaily(); });
@@ -94,7 +98,8 @@ const GAMES = {
     return { score: NaN, guesses: drops };
   } },
 };
-// Mystery. The first pin goes on a known country that fits the open clues, larger ones more often. After a miss the player goes the
+// Mystery. The first pin goes on a known country that fits the open clues, larger ones more often; a player who knows none that
+// fits guesses among all those in the right quarter, continent and coast (what a map shows). After a miss the player goes the
 // way and distance the game says, 12% out, and settles on a known country near there that fits the clues so far. With the
 // outline open, a player who knows the country pins inside it.
 let WORLD = null;
@@ -102,9 +107,9 @@ async function mystery(p, who, r, T, isCountry, tiles) {
   const ans = await p.evaluate(() => { const P = __lf.P; return { lat: P.lat, lon: P.lon, cid: P.cid }; }), home = WORLD.find((c) => c.cid === ans.cid), T0 = await p.evaluate(() => __lf.S().pins.length); let at = null, pins = T0, slides = 0;
   if (tiles) { const dir = ["left", "up", "right", "down"]; for (let i = 0; i < 160; i++) { const s = await p.evaluate((d) => { const a = __lf.S().swipes; __lf.move(d); const s = __lf.S(); return { moved: s.swipes > a, clues: document.querySelectorAll("#clues .clue").length, storm: s.storm, n: s.swipes }; }, dir[i % 4]); slides = s.n; if (s.clues >= 4 || s.storm) break; if (i % 8 === 7) await p.clock.runFor(200); } }
   for (let k = 0; k < 5; k++) {
-    const clues = await p.evaluate(() => document.querySelectorAll("#clues .clue").length), fits = (c) => Math.sign(c.lat) === Math.sign(ans.lat) && Math.sign(c.lon) === Math.sign(ans.lon) && (clues < 2 || c.continent === home.continent) && (!isCountry || clues < 3 || (c.coast === "landlocked") === (home.coast === "landlocked")) && (clues < 4 || c.langs.some((l) => home.langs.includes(l)));
+    const clues = await p.evaluate(() => document.querySelectorAll("#clues .clue").length), lies = (c) => Math.sign(c.lat) === Math.sign(ans.lat) && Math.sign(c.lon) === Math.sign(ans.lon) && (clues < 2 || c.continent === home.continent) && (!isCountry || clues < 3 || (c.coast === "landlocked") === (home.coast === "landlocked")), fits = (c) => lies(c) && (clues < 4 || c.langs.some((l) => home.langs.includes(l)));
     const mine = WORLD.filter((c) => knows(who, c.cc) && fits(c));
-    if (!at) { let w = r() * mine.reduce((s, c) => s + Math.sqrt(c.area), 0); const c = mine.find((c) => (w -= Math.sqrt(c.area)) < 0) || home; at = [c.lon, c.lat]; }
+    if (!at) { const from = mine.length ? mine : WORLD.filter(lies); let w = r() * from.reduce((s, c) => s + Math.sqrt(c.area), 0); const c = from.find((c) => (w -= Math.sqrt(c.area)) < 0) || from[0]; at = [c.lon, c.lat]; }
     else {
       const m = /([\d,]+) km off, head (\w+)/.exec(await p.evaluate(() => document.querySelector("#mapHint").textContent + " " + document.querySelector("#toast").textContent)), d = m ? +m[1].replace(/,/g, "") : 500, brg = m ? WIND[m[2]] : 0;
       let to = go(at, brg + 6 * r.norm(), d * Math.exp(0.12 * r.norm()));
@@ -126,7 +131,8 @@ async function mystery(p, who, r, T, isCountry, tiles) {
   const open = async (g, n) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript((s) => { window.__mxStay = 1; if (sessionStorage.__t) return; sessionStorage.__t = 1; for (const k in s) localStorage.setItem(k, s[k]); }, { "dailycity:coach": "1", "dailycity:v2": '{"games":{},"results":{},"seenHelp":true}', "dailycity:country:v1": '{"games":{},"results":{},"seenHelp":true}', "dailycity:crossings:v1": '{"results":{},"seenHelp":true}', ...(g.store || {}) });
     const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(g.file + " No. " + n + ": " + e.message)); await p.route(/analytics|woff/, (q) => q.abort()); await p.clock.install({ time: new Date(Date.UTC(2026, 10, 13 + n, 12)) });
-    await p.goto(srv.url + g.file + "#day-" + n, { waitUntil: "load" }); await p.waitForFunction((h) => !!window[h], g.hook, { polling: 50 }); await p.clock.runFor(600); p.own = 0;
+    await p.goto(srv.url + g.file + "#day-" + n, { waitUntil: "load" }); await p.waitForFunction((h) => !!window[h], g.hook, { polling: 50 });
+    await p.clock.pauseAt(new Date(Date.UTC(2026, 10, 13 + n, 12, 1))); await p.clock.runFor(600); p.own = 0; // from here time moves only when the player lets it, so a run repeats exactly
     p.wait = async (ready, arg) => { for (let t = 0; t < 8000; t += 100) { if (await p.evaluate(ready, arg)) return; await p.clock.runFor(100); p.own += 100; } throw new Error(g.file + " No. " + n + ": the page never got ready"); };
     return { ctx, p };
   };
