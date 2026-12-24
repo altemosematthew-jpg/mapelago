@@ -71,3 +71,15 @@ Real players' scores are the test of all of these.
 | Ballast | 8.6 | 8.9 | a shorter run, a first level that needs aiming, two lost no longer dooms a small load; the tilt on hard levels is still drawn, not physical |
 
 Real players' scores are the test of all of these.
+
+## 0.15.91: the last points of Item W (my own judgement; no player data). No score moves: these are finishing touches
+| Game | 0.15.90 | 0.15.91 | What is new |
+|---|---|---|---|
+| Home page | 9.0 | 9.0 | nothing |
+| Daily Voyage | 9.1 | 9.1 | the Logbook's first 22 days can be reached from its foot |
+| Crossings | 9.1 | 9.1 | every name on the map can be read; on one finish in four, one had covered another (live too) |
+| Mystery | 9.1 | 9.1 | a share picture a phone sends quickly (0.9 MB before, about 0.12 MB now); Bahrain and Micronesia look like themselves |
+| Atlas | 9.1 | 9.1 | each right answer says whether it was a common, less common or rare pick; it is still a typing game |
+| Ballast | 8.9 | 8.9 | nothing |
+
+Real players' scores are the test of all of these.

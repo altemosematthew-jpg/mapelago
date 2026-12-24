@@ -4,7 +4,7 @@
 #   tools/build.sh 0.15.90 0.15.91     the same, with a new version number everywhere first
 # Afterwards `git status` shows what changed; nothing should when nothing was edited.
 set -e; cd "$(dirname "$0")/.."
-if [ -n "$2" ]; then git ls-files '*.html' '*.js' '*.css' | grep -v '^review/\|^tests/' | xargs grep -l "$1" | xargs sed -i "s/${1//./\\.}/$2/g"; fi
+if [ -n "$2" ]; then git ls-files '*.html' '*.js' '*.css' | grep -v '^review/\|^tests/' | xargs grep -l "$1" | xargs sed -i "s/\(v=\|mapelago-\)${1//./\\.}/\1$2/g"; fi # not the notes that say when a thing came in
 set -o pipefail # a builder that fails stops the build here
 for f in tools/bigger-build.py copy/apply.py review/teachers-menu-patch.py tools/ink-link.py tools/lineup.py; do python3 "$f" | tail -1; done
 node tools/daily-plan-build.js | tail -1; node tools/hints-build.js | tail -1

@@ -2258,6 +2258,8 @@ async function page(b, url, opts = {}) {
     await require("./dead-reckoning.test.js")({ b, U, page, check });
     // Ballast (tests/ballast.test.js)
     await require("./ballast.test.js")({ b, U, page, check });
+    // Item W's leftovers (tests/leftovers.test.js)
+    await require("./leftovers.test.js")({ b, U, page, check });
   } finally { await b.close(); srv.close(); }
   console.log(`\n${passed} passed, ${failed.length} failed`);
   failed.forEach((f) => console.log("  FAIL " + f));

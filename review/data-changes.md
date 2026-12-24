@@ -360,3 +360,15 @@ The climate word was worked out from the latitude alone (under 23.5°, 35° and 
 ## Areas
 
 On days ranked by area, Atlas orders and shows the UN's figures (`MXAREA` in site.js), and so does Mystery country's end card from No. 45. The rounder figures of stage 2 still choose Atlas's prompts; no prompt to No. 600 disagrees with the UN's order.
+
+# Two outlines redrawn in 0.15.91 (item W8)
+
+Source: Natural Earth's 1:10m map (public domain), from the npm package world-atlas 2.0.2. The rest of the site's map is the same
+maker's 1:50m version, and no other line of it changed. `tools/outlines.js` does it; running it again changes nothing.
+
+| Country | Points before | Points now | What a player sees |
+|---|---|---|---|
+| Bahrain | 13 | 46 | the bay in the north-east; the shape clue is no longer a plain strip |
+| Micronesia (Pohnpei, its largest island) | 11 | 49 | the harbours; the other islands stay as they were, because Kosrae is 550 km away and would shrink the clue to two specks |
+
+Played in Mystery country on No. 27 (Bahrain, past), No. 181 (Micronesia, 13 May 2027) and No. 288 (Bahrain, 28 August 2027).

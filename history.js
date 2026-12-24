@@ -196,7 +196,7 @@
     } else if (q.k === "t" || q.k === "g") {
       var gap = q.k === "g";
       ask.textContent = gap ? "Slide to the number of years between them" : "Slide to the year it happened";
-      var start = gap ? 50 : Math.round((q.lo + q.hi) / 2);
+      var start = q.lo; // the left end is never close enough to score, so "Lock in" pressed without sliding earns nothing (the middle was, on 4 of the 55)
       if (j.first) start = mine.a[i].g[0];
       body.innerHTML = (gap ? q.f.map(function (f) { return '<p class="ev">' + esc(F[f][1]) + "</p>"; }).join("") : '<p class="ev">' + esc(F[q.f[0]][1]) + "</p>")
         + '<p class="hint">Within ' + yrs(TOL) + ' counts. You get two tries.</p>'
@@ -356,7 +356,8 @@
     $("#shareText").textContent = shareText();
     $("#recap").innerHTML = QS.map(function (_, i) { return recapItem(i); }).join("");
     var past = MODE === "past";
-    ["#shareText", "#shareBtn", ".mx-img", "#streakNote"].forEach(function (sel) { var el = $(sel); if (el) el.hidden = past; });
+    ["#shareText", "#shareBtn", ".mx-img", "#streakNote", "#done .next"].forEach(function (sel) { var el = $(sel); if (el) el.hidden = past; }); // no countdown either: no new logbook comes
+    $("#recapH").textContent = past ? "This day's entries" : "Today's entries";
     $("#pastNote").hidden = !past;
     if (past) $("#pastNote").textContent = "No. " + dayNo + " from the archive. " + (home === save ? "You played it on the day, so this is your real result." : "Archive rounds don't count toward your streak or stats.");
     if (window.MXS && !past) {
@@ -397,7 +398,8 @@
   // ---------- past logbooks ----------
   function openPast() {
     var rows = [];
-    for (var n = today - 1; n >= 1; n--) {
+    // from No. 23 the Logbook is a stop of the Daily Voyage and its address leads there, so only the days that open here are listed
+    for (var n = window.__mxStay ? today - 1 : Math.min(today - 1, 22); n >= 1; n--) {
       var r = save.results[n] || arch.results[n], d = new Date(Date.UTC(2026, 10, 13 + n));
       rows.push('<li><a href="#past-' + n + '">No. ' + n + " \u00b7 " + WEEK[d.getUTCDay()] + " " + d.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]
         + "</a><span>" + (r ? r.score + " points" + (save.results[n] ? "" : " (archive)") : "not played") + "</span></li>");
@@ -422,8 +424,8 @@
         var x = [pickFact(wf), pickFact(wf), pickFact(wf)].sort(function (p, q) { return F[p][0] - F[q][0]; });
         if (okPair(x[0], x[1], 5) && okPair(x[1], x[2], 5) && okPair(x[0], x[2], 10)) return ["o"].concat(x.sort(function () { return Math.random() - 0.5; }));
       } else if (roll < 8) {
-        var f = pickFact(tl), y = F[f][0], w = 60 + rint(110), lo = Math.max(1800, Math.min(y - 4 - rint(Math.max(1, w - 8)), 2026 - w));
-        if (lo <= y - 4 || lo === 1800) return ["t", f, lo, Math.min(2026, lo + w)];
+        var f = pickFact(tl), y = F[f][0], w = 60 + rint(110), lo = Math.max(1800, Math.min(y - 6 - rint(Math.max(1, w - 10)), 2026 - w));
+        if (lo <= y - 6) return ["t", f, lo, Math.min(2026, lo + w)];
       } else if (roll < 9) { var g1 = pickFact(tl), g2 = pickFact(tl); if (okPair(g1, g2, 8) && !Z[g1] && !Z[g2]) return ["g", g1, g2]; }
       else {
         var qi = rint(Q.length), wrong = (D.qd[qi] || []).slice().sort(function () { return Math.random() - 0.5; }).slice(0, 3);
@@ -441,7 +443,7 @@
   function startPractice() {
     MODE = "practice"; QS = []; mine = { a: [] };
     $("#done").hidden = true; $("#dots").hidden = true; $("#lede").hidden = false; $("#tally").hidden = false; $("#quiz").hidden = false; $("#practiceBar").hidden = false;
-    $("#lede").textContent = "Practice: questions from the whole logbook, as many as you like. Nothing here is saved or shared, and today's result stays as it was.";
+    $("#lede").textContent = "Practice: questions from the whole logbook, as many as you like. Nothing here is saved or shared, and your results stay as they were.";
     $("#num").textContent = "Practice \u00b7 not saved";
     practiceNext();
   }
@@ -479,7 +481,7 @@
     ["#statsSheet", "#pastSheet"].forEach(function (id) { $(id).addEventListener("click", function (e) { if (e.target === $(id)) $(id).hidden = true; }); });
     $("#pastList").addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(function () { location.reload(); }, 0); });
     $("#moreBtn").onclick = startPractice;
-    $("#practiceDone").onclick = function () { location.hash = ""; location.reload(); };
+    $("#practiceDone").onclick = function () { if (!/^#past-/.test(location.hash)) location.hash = ""; location.reload(); }; // back to the day it was opened from
     $("#todayLink").hidden = MODE !== "past";
     window.addEventListener("hashchange", function () { if (/^#(past-\d+)?$/.test(location.hash) || location.hash === "") location.reload(); });
     drawMute();

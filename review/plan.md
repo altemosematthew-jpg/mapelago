@@ -5,7 +5,34 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## State at 0.15.90 (24 December 2026): start here
+## 0.15.91 (24 December 2026): the last points of Item W, on top of 0.15.90. Start here, then read "State at 0.15.90"
+Item W (below) was carried out in 0.15.78 to 0.15.86. Every point of it was checked again on the pages on 24 December, on
+phones from 320 px wide and on desktops. These were still open and are done here. No rule, puzzle or score changes, so
+nothing needs a start day, and 0.15.90's deadline (live by Saturday 26 December, or move `STEEP`) holds for this release too.
+Order of the releases: 0.15.90 is eb6851d; this one is a single commit on top of it; the visual pass is 0.15.92, by another
+session, on top of this commit. Merging this one puts 0.15.90 live with it.
+- **Atlas says how rare a pick is** ("A rare pick, by our estimate."): the fixed estimate Matthew called fine. It is worked out
+  from how well known each country is. Nobody's picks are counted, and the page says so. **For Matthew: the three lists of
+  countries in review/atlas-rarity.md are our own judgement; please look them over.**
+- **The Logbook's first 22 days can be reached again**, from a link at the foot of the Daily Voyage. The list there shows those 22
+  only (the later ones led straight back to the Daily Voyage), and the page no longer promises a new logbook every day.
+- **The old Logbook's year slider starts at its left end.** It started in the middle, where "Lock in" pressed without sliding
+  scored on 4 of the 55 slider questions of those days.
+- **Mystery's share picture is a JPEG** of about 0.12 MB, as in the other games; it was a PNG of 0.9 MB.
+- **Bahrain and Micronesia have a finer outline** (tools/outlines.js, from the same map maker's detailed map). A pin on the archived
+  No. 27 (Bahrain) can read up to 4 km differently; of 6,000 pins tried, none changed between found and missed.
+- **Crossings: every name on the map can be read** (W3, "keep every route label"). On about one finish in four (live too) one name lay
+  on top of another, "Honduras" under "Nicaragua": widths were measured in the page's font, not the map's, a third too narrow, and
+  a name without a free place was printed small on top. Each name now takes the nearest free place, tied to its country by a short
+  line if it had to move; names keep their places while you play. Nos. 41 to 120 on four screen sizes: no overlap, nothing cut.
+- Tarnovo stays off the Logbook's map: neither the 22 old days nor the stop up to No. 200 ever asks it.
+- `tools/build.sh OLD NEW` no longer rewrites the notes that say in which release a thing came in.
+- Tests: tests/leftovers.test.js, called from run.js.
+- **Ballast's frame-rate check is noisy, not the page:** one 3-second reading of the same page ranges from 37 to 54 on a quiet machine,
+  and the floor is 45. If it fails, run live and the new version in turn and compare the medians (24 December: 54 to 55 for both).
+  Taking the best of three is no fix: a page a third slower passes too.
+
+## State at 0.15.90 (24 December 2026)
 - Live is 0.15.87 (main 3aebc6b). 0.15.88 and 0.15.89 were never merged; 0.15.90 replaces both. Merging to `main` = going
   live (GitHub Pages). Never do that without Matthew's OK, given in the chat for that release.
 - **The steeper week starts at one number: `STEEP` in site.js (No. 45, Monday 28 December 2026).** Every page reads it as
@@ -197,6 +224,8 @@ Then report SCORECARD READY.
   anyone who has played keeps Tiles; tests set window.__mxTiles in tests/stay.js to keep Tiles first). Ballast's
   share picture is now the tallest stack of the run, not the last one. Help text says new players start in Quick.
   Still open, for Matthew: Kosovo in Fathoms (needs sourced data), Ballast "one fail system".
+- Since then both came with 0.15.88: Kosovo is in Atlas, and Ballast has one fail system, hearts everywhere. 0.15.91 closes the
+  last open points; see the top of this file.
 
 ## Open for Matthew (8 Dec 2026; scorecard 6 running, no site changes until it returns)
 Ballast "one fail system". Today a load fails two ways (3 overboard, or the stack below the line when cargo runs out),
