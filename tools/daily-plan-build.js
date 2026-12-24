@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds daily-plan.js: the Daily Voyage's stops for 60 weeks from MXS.steep (0.15.89).
+// Builds daily-plan.js: the Daily Voyage's stops for 60 weeks from MXS.steep (0.15.90).
 // Until then each stop was drawn at random every day with nothing to stop a repeat: over a year the same place came back
 // 121 times (twice on consecutive days), "Name a country that borders China" fell on Nos. 45, 54 and 57, and one Saturday
 // asked for Lake Vostok, which is south of the map's edge. The naming stop also refused Canada, Nigeria, Norway and ten

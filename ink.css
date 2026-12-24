@@ -265,7 +265,7 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 .more-link{margin:14px 0 6px;font-family:var(--hand,inherit);font-size:16px}
 .more-link a{color:#F0B070}
 .mx-four{display:inline-block;margin-left:4px;padding:1px 8px;background:#7d9a5a;color:#14110d;border:2px solid #14110d;box-shadow:2px 2px 0 #000;font-weight:800}
-/* 18. (0.15.89) the pages around the games (How to play, All games, hints, About ...): the one big link is the rust button
+/* 18. (0.15.90) the pages around the games (How to play, All games, hints, About ...): the one big link is the rust button
    the games use (it was plum with orange letters), and the clue tiles' numbers are dark on their pale tiles */
 :is(html[data-look="chart"],html:not([data-look])) a.play{background:#A8442E;color:#F6EEDC;border:2px solid #000;box-shadow:4px 4px 0 #000;border-radius:3px;font-family:var(--title);font-weight:400;font-size:20px;letter-spacing:.05em;border-image:none}
 :is(html[data-look="chart"],html:not([data-look])) a.play:hover{color:#F6EEDC;background:#8f3825}

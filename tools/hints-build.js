@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds hints.html from Mystery city's own list (0.15.89). The page used to carry its own copy of the list and its own
+// Builds hints.html from Mystery city's own list (0.15.90). The page used to carry its own copy of the list and its own
 // order, so from No. 22, when Saturday and Sunday traded places in the game, it gave weekend players the hints for the
 // other day's city, with older population figures. Now the list comes from city.html each time this runs, the order from
 // site.js (MXS.cityIndex) and the figures from un-cities.js, as in the game; tests/run.js compares the two pages.

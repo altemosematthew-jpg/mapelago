@@ -414,7 +414,7 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}</style>
 /* in view after every answer on a laptop too: the bigger answer map (0.15.88) had pushed it off the window */
 #fnext{position:sticky;bottom:10px;z-index:2}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.89">
+<link rel="stylesheet" href="ink.css?v=0.15.90">
 </head>
 <body>
 <div class="app">
@@ -511,8 +511,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 <style>.mx-practicing .mx-daily,.mx-practicing .mx-today{display:none}</style>
-<script src="copy.js?v=0.15.89"></script>
-<script src="site.js?v=0.15.89"></script>
+<script src="copy.js?v=0.15.90"></script>
+<script src="site.js?v=0.15.90"></script>
 <script>"use strict";(()=>{var Ma=[[900,"Legend"],[750,"Voyager"],[550,"Navigator"],[300,"Paddler"],[0,"Hatchling"]];function q(a){let n=Ma.find(([e])=>a>=e);return n?n[1]:"Hatchling"}function G(a){let n=a+1831565813|0,e=Math.imul(n^n>>>15,1|n);return e=e+Math.imul(e^e>>>7,61|e)^e,[((e^e>>>14)>>>0)/4294967296,n]}var Ua=Math.PI/180;function aa(a,n){return Math.round((Date.UTC(a.y,a.m-1,a.d)-Date.UTC(n.y,n.m-1,n.d))/864e5)+1}function na(a=new Date){return{y:a.getFullYear(),m:a.getMonth()+1,d:a.getDate()}}var ea=new Map;function N(a,n,e,c,r={}){let s=r.spread!==!1,f=Math.floor(a/3),g=`${a}|${n}|${s}|${!!r.inOrderFirst}`,A=ea.get(g);A||ea.set(g,A=[]);let S=A,t=m=>{for(let u=S.length;u<=m;u++){let h=Array.from({length:a},(V,w)=>w);if(u>0||!r.inOrderFirst){let V=n+u*7919;for(let w=a-1;w>0;w--){let[K,H]=G(V);V=H;let R=Math.floor(K*(w+1));[h[w],h[R]]=[h[R],h[w]]}if(s&&u>0&&f>0){let w=new Set(S[u-1].slice(a-f)),K=h.filter(R=>!w.has(R)).slice(0,f),H=new Set(K);h=[...K,...h.filter(R=>!H.has(R))]}}S.push(h)}return S[m]},o=[];for(let m=e;o.length<Math.min(c,a);m++){let u=t(Math.floor(m/a))[m%a];o.includes(u)||o.push(u)}return o}var b={version:2,prompts:7,dealFrom:10,deepest:1e3,shallowest:250};function Sa(a){let n=ta.get(a);return n||ta.set(a,n=wa(a)),n}var ta=new WeakMap;/* Kosovo (from MXS.steep) makes no new prompt and drops none: the deck is built from the list without it, exactly as before,
    and only each prompt's answers are worked out again with Kosovo in. (A deck built with it would gain and lose prompts,
    and the dealer, which replays earlier days, would deal some again early: 0.15.88 review.) */
@@ -627,7 +627,7 @@ var MxBy=()=>MxNew()?["city","area","coast"][k%3]:"city",MxSrt=(t,o)=>MxBy()==="
 /* Why an answer is deep: the figure the day ranks by, its area or its coastline (city sizes come from two sources, so they are not shown). */
 function MxPop(n){return n>=1e6?(n>=1e7?Math.round(n/1e6):Math.round(n/1e5)/10)+" million":n>=1e4?(Math.round(n/1e3)*1e3).toLocaleString("en-US"):n.toLocaleString("en-US")}
 function MxWhy(cc,q){let c=Na.get(cc);return!c?"":MxTiny.has(cc)&&MxTinyOn()&&!(q&&MxAllT(q))?"one of the ten smallest countries: halfway down":MxBy()==="coast"?(MxCoast[cc]?MxCoast[cc].toLocaleString("en-US")+" km of coastline":"landlocked"):MxBy()==="area"?Math.round(MxKm(c)).toLocaleString("en-US")+" km\u00B2":""}
-/* The day's rule, said before the first answer (0.15.89: it was only shown after one). */
+/* The day's rule, said before the first answer (0.15.90: it was only shown after one). */
 function MxRule(){return"Any right answer counts. Today, "+(MxBy()==="area"?"the smaller the country, the deeper":MxBy()==="coast"?"the shorter the coastline, the deeper (landlocked is deepest)":"the smaller the country's biggest city, the deeper")+", but the ten tiniest count halfway"+(E.some(MxAllT)?" unless only they fit":"")+"."}
 /* "borders the Democratic Republic of the Congo": names that take "the", in the prompt as shown. */
 function MxThe(t){return String(t).replace(/\b(borders|than) (Bahamas|Central African Republic|Comoros|Democratic Republic of the Congo|Dominican Republic|Gambia|Maldives|Marshall Islands|Netherlands|Philippines|Republic of the Congo|Seychelles|Solomon Islands|United Arab Emirates|United Kingdom|United States)\b/g,"$1 the $2")}
@@ -647,6 +647,6 @@ ${d.map((a,n)=>a?({landed:"\u{1F419}",close:"\u{1F41F}",mid:"\u{1F30A}",far:"\u2
 ${q(Math.round(T()/b.prompts))} \u00B7 \u{1F419} 750+ \u{1F41F} 400+ ${MxNew()?"\u{1F30A} under 400 \u274C wrong":"\u{1F30A} 1+ \u274C 0"} \u23ED\uFE0F pass
 ${p.site}/fathoms.html#c-${k}-${T()}`;function La(){i("#play").hidden=!0,i("#shown").hidden=!0,i("#lede").hidden=!0,i("#done").hidden=!1,i("#doneTitle").textContent=T()===b.prompts*b.deepest?"The very bottom. Seven deepest answers.":"Back at the surface.",i("#bigScore").textContent=F(T()),i("#bigRank").textContent=q(Math.round(T()/b.prompts)),i("#shareText").textContent=ba(),i("#recap").innerHTML=E.map((n,e)=>{let c=d[e],r=$(e),s=c?r||MxFit(e)?`${L(C(n,c))}: ${F(r)} fathoms.`:`${L(C(n,c))} didn't fit.`:"You passed.";return`<li>${Y(MxJ(e),16)}<span>${L(MxThe(n.ask))}<br><b>${s}</b> Deepest: ${L(C(n,n.answers[n.answers.length-1]))}.</span></li>`}).join("");let a=Ba();i("#streakNote").hidden=a<2,i("#streakNote").textContent=`You've played ${a} days in a row.`,ka()}async function Da(){try{await navigator.clipboard.writeText(ba()),ua("Copied. Paste it in your group chat.")}catch{ua("Select the text above to copy it.")}}var da;function ua(a){let n=i("#toast");n.textContent=a,n.classList.add("show"),clearTimeout(da),da=setTimeout(()=>n.classList.remove("show"),1900)}function MxNx(){document.querySelectorAll(".countdown").forEach(e=>{let p=e.closest("p");p&&(p.hidden=!0)})}function MxMid(f){MxMid.d||(MxMid.d=1,f("A new day has started. Finish this one first: it still counts for your streak."))}function xa(){W||Z()<=k||(!d.length?location.reload():P()?(i("#fresh").hidden=!1,MxNx()):MxMid(ua))}function ka(){xa();let a=new Date,n=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1),e=Math.max(0,Math.floor((n-a)/1e3)),c=[Math.floor(e/3600),Math.floor(e%3600/60),e%60].map(r=>String(r).padStart(2,"0")).join(":");document.querySelectorAll(".countdown").forEach(r=>r.textContent=c)}setInterval(ka,1e3);document.addEventListener("visibilitychange",()=>{document.hidden||xa()});var Aa=null;try{Aa=localStorage.getItem(sa)}catch{}var ya=ma(Aa);document.documentElement.setAttribute("data-look",ya.id);var pa=document.querySelector('meta[name="theme-color"]');pa&&pa.setAttribute("content",ya.vars.ground);i("#num").textContent=`No. ${k}`;i("#lede").textContent=MxRule();i("#logoMascot").innerHTML=ra({size:38,live:!0});i("#fin").addEventListener("input",()=>{MxTy=i("#fin").value;J()});i("#fin").addEventListener("keydown",a=>{a.key==="Enter"&&M&&_(M)});i("#sugs").onclick=a=>{let n=a.target.closest(".sug");n&&(M=n.dataset.cc,i("#fin").value=n.textContent,J())};i("#fgo").onclick=()=>{M&&_(M)};i("#fpass").onclick=()=>_("");i("#fnext").onclick=()=>{y=!1,x.game&&(x.game.show=0,ha(x)),Q()};i("#shareBtn").onclick=Da;window.addEventListener("hashchange",()=>location.reload());Q();z&&(window.__fath={S:()=>({n:k,prompts:E,picks:d,total:T()}),name:(a,n)=>C(E[a],n),the:MxThe,why:MxWhy,cap:cc=>Na.get(cc).capital,depth:(a,cc)=>ca(E[a],cc),U:U});!z&&"serviceWorker"in navigator&&navigator.serviceWorker.register("sw.js").catch(()=>{});})();
 </script>
-<script src="analytics.js?v=0.15.89" defer></script>
+<script src="analytics.js?v=0.15.90" defer></script>
 </body>
 </html>

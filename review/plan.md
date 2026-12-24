@@ -9,10 +9,10 @@ number at least two days ahead; saves, streaks and past days from every release 
 - Live is 0.15.87 (main 3aebc6b). 0.15.88 and 0.15.89 were never merged; 0.15.90 replaces both. Merging to `main` = going
   live (GitHub Pages). Never do that without Matthew's OK, given in the chat for that release.
 - **The steeper week starts at one number: `STEEP` in site.js (No. 45, Monday 28 December 2026).** Every page reads it as
-  `MXS.steep`; the wording reads it too (`[[from steep|...]]` and `[[until steep|...]]` in copy/copy.json, `data-from="45"
-  data-steep` in the pages). To keep two days' notice the release must be live by Saturday 26 December. If it is later, set
+  `MXS.steep`; the wording reads it too (`[[from steep|...]]` and `[[until steep|...]]` in copy/copy.json; `data-from="45"
+  data-steep` and its `data-until` half in the pages, which copy/apply.py renumbers). To keep two days' notice the release must be live by Saturday 26 December. If it is later, set
   STEEP to the next Monday (No. 52, 4 January 2027), run `python3 copy/apply.py`, `node tools/daily-plan-build.js` and
-  `node tools/hints-build.js`, change 45 in tests/run.js (DAYS, W11 to W15), then `node tests/run.js --update-golden` and
+  `node tools/hints-build.js`, change 45 in tests/run.js (DAYS, W11 to W15, and the dates in W15m), then `node tests/run.js --update-golden` and
   check that no day before the new start changed.
 - Days 1 to 44 are frozen: tests/golden.json holds a fingerprint of each one, and Nos. 14 to 44 were played on the live site
   and on this release with the same moves (24 December): the same puzzles, points and saves in all five games. The only
@@ -21,15 +21,17 @@ number at least two days ahead; saves, streaks and past days from every release 
   - Atlas: no trick prompts (review/atlas-prompts.md): no prompt whose answers mislead, no two prompts in a day with the same
     answers, every prompt has a 1,000-point answer, and days ranked by area use the UN's figures (`MXAREA`).
   - Daily Voyage: the pin follows Matthew's rule again: 200 km off is about half marks, stricter on Saturday. 0.15.89 had
-    one rule all week (half marks at 350 km). The plan's 420 pins were checked against GeoNames: Zhongshan and Exuma were
-    in the wrong place.
+    one rule all week (half marks at 350 km). The plan's 420 pins were checked against GeoNames (Zhongshan and
+    Exuma were in the wrong place) and against the site's own shapes (Panmunjom's label named the wrong Korea). From No. 45 the
+    voyage opens with Bigger and ends on the pin, its hardest stop on 402 of 420 days (scorecard 6: "the last stop is the hardest").
   - Mystery: a round in either mode counts as today's game everywhere; Saturday's Quick miss costs 225 from No. 45, so a find
     on the fifth pin still beats a loss; the climate clue says the latitude band, which is what it always measured; the city
     list was checked from No. 46 (continents, coast, languages, sizes, eight entries that were not cities: see
     review/data-changes.md); no country comes back within 95 days (it was 59) from No. 214.
-  - Ballast: a run is about half as long (loads of 4, 5 from level 5, 6 from level 9; the line climbs faster and stops at 65%
-    of a load's size, because near 100% no load can be cleared at all); each country waits beside the ship, so level 1 needs aiming; two
-    lost to the sea no longer make a small load impossible; a full name typed counts on Continue.
+  - Ballast: a run is shorter, 33 countries over an average week against 59 for the same test player (loads of 4, 5 from level 5,
+    6 from level 9; the line climbs faster and stops at 65% of a load's size, because without a stop no load at level 10 could be
+    cleared); each country waits beside the ship, so level 1 needs aiming; two lost to the sea no longer make a small load
+    impossible; a full name typed counts on Continue.
   - Crossings and Ballast: the country typed in full comes first in the list.
   - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" on every page.
 - `node tools/playthrough.js` plays a Monday, a Wednesday and a Saturday of every game on the real pages with modelled players
