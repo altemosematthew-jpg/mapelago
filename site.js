@@ -1072,15 +1072,16 @@
         var f = { id: +g.id, name: (g.properties && g.properties.name) || "", polys: polys, draw: wrap180(polys) }; if (!byName[f.name.toLowerCase()]) byName[f.name.toLowerCase()] = f; return f;
       });
     }
-    // a shape across the 180th meridian (Russia's far east, Fiji) is drawn unwrapped and once more a world to the west,
-    // not as a band across the map at about 70 N (scorecard 6); its bounds still come from the plain outline
+    // a shape across the 180th meridian (Russia's far east, Fiji) is drawn unwrapped, not as a band across the map at about 70 N
+    // (scorecard 6). Each shape keeps its box: west, east, south, north
     function wrap180(polys) {
       var out = [];
       polys.forEach(function (p) {
         // a shape that reaches the pole (Antarctica) already closes round the map and is drawn as it is
-        if (p.some(function (rg) { return rg.some(function (q) { return q[1] < -85; }); }) || !p.some(function (rg) { return rg.some(function (q, i) { return i && Math.abs(q[0] - rg[i - 1][0]) > 180; }); })) { out.push(p); return; }
-        var east = p.map(function (rg) { return rg.map(function (q) { return [q[0] < 0 ? q[0] + 360 : q[0], q[1]]; }); });
-        out.push(east, east.map(function (rg) { return rg.map(function (q) { return [q[0] - 360, q[1]]; }); }));
+        var whole = p.some(function (rg) { return rg.some(function (q) { return q[1] < -85; }); }) || !p.some(function (rg) { return rg.some(function (q, i) { return i && Math.abs(q[0] - rg[i - 1][0]) > 180; }); });
+        var s = whole ? p.slice() : p.map(function (rg) { return rg.map(function (q) { return [q[0] < 0 ? q[0] + 360 : q[0], q[1]]; }); }), b = s.box = [1e9, -1e9, 1e9, -1e9];
+        s[0].forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.max(b[1], q[0]); b[2] = Math.min(b[2], q[1]); b[3] = Math.max(b[3], q[1]); });
+        out.push(s);
       });
       return out;
     }
@@ -1107,25 +1108,33 @@
       dots = dots || [];
       var w = cv.clientWidth || 300, h = cv.clientHeight || 72, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); cv.width = w * dpr; cv.height = h * dpr;
       var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return (cs.getPropertyValue(v) || "").trim() || d; };
-      var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
-      hi.forEach(function (f) { f.polys.forEach(function (p) { p[0].forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); }); });
       // with places named, the frame is the places (a big country like Russia would otherwise shrink them to a speck)
-      if (dots.length) { x0 = 180; x1 = -180; y0 = 90; y1 = -90; dots.forEach(function (d) { x0 = Math.min(x0, d[2] - 6); x1 = Math.max(x1, d[2] + 6); y0 = Math.min(y0, d[1] - 4); y1 = Math.max(y1, d[1] + 4); }); }
-      if (x1 - x0 > 200) { x0 = -170; x1 = 190; } // across the date line: show the world
-      var mx = (x0 + x1) / 2, my = (y0 + y1) / 2, span = Math.max(x1 - x0, (y1 - y0) * 1.6, 14) * 1.8, cos = Math.cos(my * Math.PI / 180), k = w / (span * cos);
-      if ((y1 - y0) * 1.8 * k > h) k = h / ((y1 - y0) * 1.8);
+      var boxes = dots.length ? dots.map(function (d) { return [d[2] - 6, d[2] + 6, d[1] - 4, d[1] + 4]; }) : [].concat.apply([], hi.map(function (f) { return f.draw.map(function (p) { return p.box; }); }));
+      // The shortest stretch of the globe that holds them all: it starts after the widest empty gap, so it crosses the date line where
+      // that is shorter (Russia, Fiji, New Zealand, the United States with Alaska). From 200 degrees on, the world, once (0.15.90:
+      // Russia stood on the map twice, small, with the world between).
+      boxes.sort(function (a, b) { return a[0] - b[0]; });
+      var x0 = boxes[0][0], x1 = boxes[0][1], y0 = 90, y1 = -90, gap = 0, from = x0, to;
+      boxes.forEach(function (b) { if (b[0] - x1 > gap) { gap = b[0] - x1; from = b[0]; to = x1 + 360; } x1 = Math.max(x1, b[1]); y0 = Math.min(y0, b[2]); y1 = Math.max(y1, b[3]); });
+      if (x0 + 360 - x1 < gap) { x0 = from; x1 = to; }
+      if (x1 - x0 > 200) { x0 = -170; x1 = 190; }
+      var pad = x1 - x0 > 200 ? 1 : x1 - x0 > 90 ? 1.25 : 1.8, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, span = Math.max(x1 - x0, (y1 - y0) * 1.6, 14) * pad, cos = Math.cos(my * Math.PI / 180), k = w / (span * cos);
+      if ((y1 - y0) * pad * k > h) k = h / ((y1 - y0) * pad);
       var P = function (q) { return [w / 2 + (q[0] - mx) * cos * k, h / 2 - (q[1] - my) * k]; };
+      // where a shape or a place lies in this frame: moved by whole turns of the globe to every spot in view, or, when the frame is
+      // wider than the globe, to the one nearest its middle
+      var half = w / (cos * k) / 2, turns = function (a, b) { return [-360, 0, 360].filter(function (t) { var m = (a + b) / 2 + t - mx; return half > 175 ? m >= -180 && m < 180 : b + t > mx - half && a + t < mx + half; }); }, near = function (a, b) { var m = (a + b) / 2 - mx; return m < -180 ? 360 : m >= 180 ? -360 : 0; };
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = col("--sea", "#dcedf5"); g.fillRect(0, 0, w, h); g.lineJoin = "round";
-      var path = function (f) { g.beginPath(); (f.draw || f.polys).forEach(function (p) { p.forEach(function (r) { r.forEach(function (q, i) { var s = P(q); if (i) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); }); }); };
+      var path = function (f) { g.beginPath(); f.draw.forEach(function (p) { turns(p.box[0], p.box[1]).forEach(function (t) { p.forEach(function (r) { r.forEach(function (q, i) { var s = P([q[0] + t, q[1]]); if (i) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); }); }); }); };
       feats.forEach(function (f) { path(f); g.fillStyle = col("--land", "#f3d98a"); g.fill(); g.strokeStyle = col("--land-line", "#6f5d22"); g.lineWidth = 0.6; g.stroke(); });
       hi.forEach(function (f) {
         path(f); g.fillStyle = col("--accent", "#b4237d"); g.fill(); g.strokeStyle = col("--ink", "#000"); g.lineWidth = 1.2; g.stroke();
         // a country too small to see gets a marked dot of its own
-        var bx = [1e9, 1e9, -1e9, -1e9]; f.polys.forEach(function (p) { p[0].forEach(function (q) { var v = P(q); bx[0] = Math.min(bx[0], v[0]); bx[1] = Math.min(bx[1], v[1]); bx[2] = Math.max(bx[2], v[0]); bx[3] = Math.max(bx[3], v[1]); }); });
+        var bx = [1e9, 1e9, -1e9, -1e9]; f.draw.forEach(function (p) { var b = p.box, t = near(b[0], b[1]), u = P([b[0] + t, b[3]]), v = P([b[1] + t, b[2]]); bx[0] = Math.min(bx[0], u[0]); bx[1] = Math.min(bx[1], u[1]); bx[2] = Math.max(bx[2], v[0]); bx[3] = Math.max(bx[3], v[1]); });
         if (bx[2] - bx[0] < 8 && bx[3] - bx[1] < 8) { g.beginPath(); g.arc((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, 6, 0, 6.2832); g.fillStyle = col("--accent", "#b4237d"); g.fill(); g.lineWidth = 1.5; g.stroke(); }
       });
       // each named place: a ringed dot
-      dots.forEach(function (d) { var s = P([d[2], d[1]]); g.beginPath(); g.arc(s[0], s[1], 4.5, 0, 6.2832); g.fillStyle = col("--paper", "#fff"); g.fill(); g.lineWidth = 2; g.strokeStyle = col("--ink", "#000"); g.stroke(); });
+      dots.forEach(function (d) { var s = P([d[2] + near(d[2], d[2]), d[1]]); g.beginPath(); g.arc(s[0], s[1], 4.5, 0, 6.2832); g.fillStyle = col("--paper", "#fff"); g.fill(); g.lineWidth = 2; g.strokeStyle = col("--ink", "#000"); g.stroke(); });
       g.strokeStyle = col("--ink", "#000"); g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
     }
     function show(after, text, label) {

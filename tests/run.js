@@ -2211,6 +2211,37 @@ async function page(b, url, opts = {}) {
       }
       check(!cut.length, "crossings: the finish on a small phone shows every name of the route, and its share buttons", JSON.stringify(cut)); check(!x.p.errs.length, "crossings: no errors", x.p.errs.join(";")); await x.ctx.close();
     }
+    // ---- W15r (0.15.90): the reveal's map across the date line, Mystery's tiles after a change of size, the offline page's links, a voyage left open overnight
+    {
+      { // a country that crosses the date line stands on the map once and fills it (Russia was drawn twice, small; Fiji's mark stood in the wrong ocean)
+        const x = await page(b, U + "daily.html#day-45", { wait: 700 }), seen = {};
+        for (const [set, least] of [["Russia Thailand", 0.7], ["Russia", 0.8], ["Fiji", 0.05], ["New Zealand", 0.03], ["United States Mexico", 0.3], ["France Spain", 0.2]]) {
+          const r = await x.p.evaluate(async (t) => { const s = document.querySelector("#say"); s.hidden = false; s.textContent = "Test: " + t; MXMAP.show(s, t); await new Promise((f) => setTimeout(f, 350));
+            const cv = document.querySelector("canvas.mx-mini"), g = cv.getContext("2d"), a = (getComputedStyle(document.documentElement).getPropertyValue("--accent") || "").trim(), q = document.createElement("canvas").getContext("2d"); q.fillStyle = a; q.fillRect(0, 0, 1, 1); const c = q.getImageData(0, 0, 1, 1).data, d = g.getImageData(0, 0, cv.width, cv.height).data, col = [];
+            for (let i = 0; i < cv.width; i++) { let n = 0; for (let j = 0; j < cv.height; j++) { const o = 4 * (j * cv.width + i); if (Math.abs(d[o] - c[0]) + Math.abs(d[o + 1] - c[1]) + Math.abs(d[o + 2] - c[2]) < 12) n++; } if (n) col.push(i); }
+            return col.length ? [(col[col.length - 1] - col[0]) / cv.width, col[0] / cv.width, col[col.length - 1] / cv.width] : null; }, set);
+          if (!r || r[1] < 0.02 || r[2] > 0.98 || r[0] < Math.min(least, 0.02 + least * 0.6)) seen[set] = r && r.map((v) => +v.toFixed(2));
+        }
+        check(!Object.keys(seen).length, "daily voyage: the answer map shows a country across the date line once, whole and large", JSON.stringify(seen)); check(!x.p.errs.length, "daily voyage: no errors", x.p.errs.join(";")); await x.ctx.close();
+      }
+      for (const f of ["city", "country"]) { // the window changes while the tiles are hidden (a phone's address bar, a turned phone): they kept no size at all
+        const x = await page(b, U + f + ".html#day-41", { ctx: { viewport: { width: 375, height: 667 } }, wait: 700 }), r = await x.p.evaluate(async () => { const go = (m) => { const e = document.querySelector('#mxMode button[data-m="' + m + '"]'); if (e) e.click(); }; go("quick"); await new Promise((r) => setTimeout(r, 150)); return document.documentElement.classList.contains("mx-quick"); });
+        await x.p.setViewportSize({ width: 375, height: 610 }); await x.p.waitForTimeout(150);
+        const t = await x.p.evaluate(async () => { document.querySelector('#mxMode button[data-m="tiles"]').click(); await new Promise((r) => setTimeout(r, 250)); const b = document.querySelector("#board"); return [b.clientWidth, Math.min(...[...document.querySelectorAll("#tiles > *")].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize)))), parseFloat(getComputedStyle(document.querySelector("#board")).getPropertyValue("--cell"))]; });
+        check(r && t[0] > 150 && t[1] >= 14 && Math.abs(t[2] - t[0] * 0.2125) < 1, "mystery " + f + ": the tiles keep their size when the window changes while they are hidden", JSON.stringify([r, t])); check(!x.p.errs.length, "mystery " + f + ": no errors", x.p.errs.join(";")); await x.ctx.close();
+      }
+      { // the offline page is shown at any address, so its links must not depend on it; and each game is there once
+        const x = await page(b, U + "games/", { wait: 300 }), html = await (await x.ctx.request.get(U + "offline.html")).text();
+        const r = await x.p.evaluate((html) => { document.open(); document.write(html); document.close(); return [...document.querySelectorAll("a[href]")].map((a) => new URL(a.href).pathname); }, html), nav = r.filter((h) => /\.html$/.test(h));
+        check(r.length > 8 && r.every((h) => !/^\/games\/.+/.test(h)) && new Set(nav).size === nav.length, "offline page: its links work from any address, each game once", JSON.stringify(r)); await x.ctx.close();
+      }
+      { // a finished voyage, the tab left open past midnight: back at it, today's is there; one under way is left alone
+        const x = await page(b, U + "daily.html", { clock: new Date("2026-12-28T23:50:00"), wait: 900 }), num = () => x.p.evaluate(() => [document.querySelector("#num").textContent, document.querySelector("#done").hidden]);
+        const back = async () => { await x.p.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange")); }).catch(() => {}); await x.p.waitForTimeout(900); };
+        const a = await num(); await back(); const same = await num(); await x.p.evaluate(() => { __dv.G().pts.push(25); }); await x.p.clock.runFor(20 * 60000); await back(); const mid = await num(); await x.p.evaluate(() => { __dv.G().pts.pop(); }); await back(); await x.p.waitForFunction(() => window.__dv).catch(() => {}); const next = await num();
+        check(/No\. 45/.test(a[0]) && /No\. 45/.test(same[0]) && /No\. 45/.test(mid[0]) && /No\. 46/.test(next[0]), "daily voyage: left open overnight, it opens the new day's voyage, but never in the middle of one", JSON.stringify([a, same, mid, next])); check(!x.p.errs.length, "daily voyage: no errors", x.p.errs.join(";")); await x.ctx.close();
+      }
+    }
     // ---- vx end ----
     // Dead Reckoning (tests/dead-reckoning.test.js)
     await require("./dead-reckoning.test.js")({ b, U, page, check });

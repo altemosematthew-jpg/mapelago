@@ -317,5 +317,9 @@
   show();
   // the map of the last stop (and of the reveals) is fetched while the first stop is on screen, so the pin never waits for it
   if (STEEP && !save.results[N]) setTimeout(function () { if (window.__WORLD || document.querySelector('script[src*="world-lite.js"]')) return; var wl = document.createElement("script"); wl.async = true; wl.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); document.head.appendChild(wl); }, 1200);
+  // Left open overnight: back at the page on a new day, today's voyage loads, unless one is under way (0.15.90; Mystery does the same)
+  if (!m && window.MXS) document.addEventListener("visibilitychange", function () { if (!document.hidden && MXS.today() !== N && (save.results[N] || !G.pts.length)) location.reload(); });
+  // kept for offline play like the other games, once the page itself has loaded
+  if (location.protocol !== "file:" && "serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   if (LOCAL) window.__dv = { N: N, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
 })();

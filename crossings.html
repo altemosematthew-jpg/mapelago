@@ -434,7 +434,7 @@ a.act{text-decoration:none}
 #say{margin:4px 0 0;min-height:20px;font-size:14px;line-height:1.25}
 #steps{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:4px}#steps li{padding:1px 4px 1px 8px;gap:4px;font-size:13px;border-radius:999px}#steps .chip{font-size:0;width:14px;height:14px;padding:0;border-radius:50%}
 /* the result takes the screen: the map stays, the input makes way */
-.app:has(#done:not([hidden])) :is(.lede,.endpoints,#play,#steps,.status,#say){display:none}.app:has(#done:not([hidden])) #map{height:clamp(200px,31vh,280px);height:clamp(200px,31svh,280px)}
+.app:has(#done:not([hidden])) :is(.lede,.endpoints,#play,#steps,.status,#say){display:none}.app:has(#done:not([hidden])) #map{height:clamp(180px,28.5vh,280px);height:clamp(180px,28.5svh,280px)}
 #done .panel{padding:10px 14px}#done h2{font-size:21px;margin:0 0 4px}#done .score{margin:2px 0 6px}#done .score b{font-size:40px}#done .share{padding:8px 10px;font-size:13px;line-height:1.3;margin:0 0 8px}#done .row2{margin:0 0 6px;gap:8px}#done .act{min-height:46px;font-size:15px}#done .note,#done .next,#done p{font-size:13px;margin:4px 0}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -855,7 +855,8 @@ a.act{text-decoration:none}
     }
     // Labels never collide: each tries its own spot, then just above or below it; if all three are taken it is
     // left off (the list under the map names every country). The two ends of the crossing go first.
-    var placed = [], fs = w / 26;
+    // A box lower than 4:3 shows only the middle of the frame (preserveAspectRatio "slice"): names stay inside that part (0.15.90).
+    var placed = [], fs = w / 26, cw = box.clientWidth, off = cw ? Math.max(0, h - w * box.clientHeight / cw) / 2 : 0;
     function textWidth(t, cls) {
       try { var cv = textWidth.c || (textWidth.c = document.createElement("canvas").getContext("2d")); cv.font = (/end/.test(cls) ? 800 : 700) + " 100px " + getComputedStyle(document.body).fontFamily; return cv.measureText(t).width; } catch (e) { return t.length * 60; }
     }
@@ -864,7 +865,7 @@ a.act{text-decoration:none}
       // every name on the route keeps a label (scorecard 5: Guinea vanished after Mali): more places to try, then smaller
       var spots = [[0, 0], [0, -1.25], [0, 1.25], [-0.6, -0.65], [0.6, -0.65], [-0.6, 0.65], [0.6, 0.65], [0, -2.5], [0, 2.5]].map(function (k) { return [c[0] + k[0] * bw, c[1] + k[1] * fs]; });
       for (var k = 0; k < spots.length; k++) {
-        var x = Math.min(w - bw / 2, Math.max(bw / 2, spots[k][0])), y = Math.min(h - bh / 2, Math.max(bh / 2, spots[k][1]));
+        var x = Math.min(w - bw / 2, Math.max(bw / 2, spots[k][0])), y = Math.min(h - off - bh / 2, Math.max(off + bh / 2, spots[k][1]));
         var r = [x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2];
         if (placed.some(function (q) { return r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]; })) continue;
         placed.push(r);
@@ -872,7 +873,7 @@ a.act{text-decoration:none}
         return;
       }
       // no free place: still label it, smaller, at the country itself
-      if (cls !== "lb end") labels += '<text x="' + Math.min(w - bw / 3, Math.max(bw / 3, c[0])).toFixed(2) + '" y="' + c[1].toFixed(2) + '" font-size="' + (fs * 0.7).toFixed(2) + '" class="' + cls + '">' + name.replace(/&/g, "&amp;") + "</text>";
+      if (cls !== "lb end") labels += '<text x="' + Math.min(w - bw / 3, Math.max(bw / 3, c[0])).toFixed(2) + '" y="' + Math.min(h - off - bh / 3, Math.max(off + bh / 3, c[1])).toFixed(2) + '" font-size="' + (fs * 0.7).toFixed(2) + '" class="' + cls + '">' + name.replace(/&/g, "&amp;") + "</text>";
     }
     label(P.from, "lb end"); label(P.to, "lb end");
     var onRoute = function (i) { return heat(i) === 0; };
@@ -904,8 +905,8 @@ a.act{text-decoration:none}
     list.hidden = !G.steps.length;
     $("#hintBtn").disabled = G.over; $("#hintBtn").textContent = P.cap ? "Hint −150, max 600" : "Hint −150";
     $("#play").hidden = G.over;
+    if (G.over) showDone(); // first, so that the map is drawn for the size it has on the finish
     drawMap();
-    if (G.over) showDone();
   }
   var toastT = 0;
   function say(t) { $("#say").textContent = t; }
