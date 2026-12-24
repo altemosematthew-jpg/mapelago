@@ -126,7 +126,7 @@
 
   // ---------- the chart: four stops on a short voyage ----------
   function chart() {
-    var svg = '<svg viewBox="0 0 320 54" aria-hidden="true"><path d="M20 34 C70 8 110 46 160 26 S250 10 300 30" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>';
+    var svg = '<svg viewBox="0 0 320 56" aria-hidden="true"><path d="M20 34 C70 8 110 46 160 26 S250 10 300 30" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>';
     [[20, 34], [113, 31], [207, 20], [300, 30]].forEach(function (p, i) {
       var done = i < G.pts.length, now = i === G.at && !save.results[N];
       svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (now ? 11 : 9) + '" class="' + (done ? "done" : now ? "now" : "") + '"/>';

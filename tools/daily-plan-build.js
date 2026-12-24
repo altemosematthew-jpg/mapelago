@@ -159,7 +159,8 @@ const KINDS = [
   { cols: [5, 6], every: 21, names: (r, t) => (t % 3 === 0 ? ["deep " + Q[r[5]][0]] : t % 3 === 1 ? ["first " + D.F[r[5]][1], "first " + D.F[r[6]][1]] : ["mark " + D.P[r[5]][0]]) },
 ];
 const around = (t, d, hit, ahead = d) => { for (let q = Math.max(0, t - d); q <= Math.min(DAYS - 1, t + ahead); q++) if (q !== t && hit(S[q].row, S[t].row)) return true; return false; };
-const again = (k, t) => k.names(S[t].row, t).some((x) => asked[plainN(x)] && t + START - asked[plainN(x)] < 365);
+const other = (x) => x.replace(/^(pin|mark) /, (m) => (m === "pin " ? "mark " : "pin ")), since = (x, t) => t + START - (asked[plainN(x)] || -365); // a city pinned before the seam is not the marked one within 45 days, or the other way round
+const again = (k, t) => k.names(S[t].row, t).some((x) => since(x, t) < 365 || (other(x) !== x && since(other(x), t) < 45));
 const nextDoor = (t, ahead) => around(t, 120, (a, b) => kmOf(D.P[a[0]], D.P[b[0]]) < 25, ahead), nearAsked = (t) => askedPins.some(([n, p]) => t + START - n < 120 && kmOf(p, D.P[S[t].row[0]]) < 25);
 // what the draw above keeps apart must stay apart: a pin's country, a crossing's ends, a pair's names, a marked city and the pin, a pair and the day's city
 const crowded = (t) => around(t, 5, (a, b) => D.P[a[0]][1] === D.P[b[0]][1]) + around(t, 7, (a, b) => [3, 4].some((i) => [b[3], b[4]].includes(a[i]))) + around(t, 9, (a, b) => [1, 2].some((i) => [b[1], b[2]].includes(a[i])))

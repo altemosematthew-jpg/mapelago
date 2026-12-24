@@ -9,7 +9,7 @@ guesses and times, see review/playthrough.md.
 |---|---|---|---|---|---|---|---|
 | Daily Voyage: Bigger, of 25 | 17.1 | 16.5 | 15.8 | 15.2 | 14.2 | 13.7 | 15.2 |
 | Daily Voyage: Crossing, of 25 | 21.5 | 19.2 | 18.2 | 16.6 | 15.9 | 12.3 | 17.9 |
-| Daily Voyage: the stop that changes, of 25 | 17.9 | 16.6 | 16.3 | 16.5 | 15.9 | 11.9 | 16.6 |
+| Daily Voyage: the stop that changes, of 25 | 17.9 | 16.6 | 16.3 | 16.5 | 15.9 | 12.3 | 16.6 |
 | Daily Voyage: Pin, the last stop, of 25 | 16.1 | 12.5 | 11.1 | 7.4 | 5.1 | 2.6 | 9.3 |
 | Daily Voyage: days on which the last stop is the hardest, % | 67 | 100 | 100 | 100 | 100 | 100 | 100 |
 | Daily Voyage: total, of 100 | 73 | 65 | 61 | 56 | 51 | 41 | 59 |

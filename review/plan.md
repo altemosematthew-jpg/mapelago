@@ -32,7 +32,7 @@ number at least two days ahead; saves, streaks and past days from every release 
     review/data-changes.md); no country comes back within 95 days (it was 59) from No. 214.
   - Ballast: a run is shorter, 33 countries over an average week against 59 for the same test player (loads of 4, 5 from level 5,
     6 from level 9; the line climbs faster and stops at 65% of a load's size, because without a stop no load at level 10 could be
-    cleared); each country waits beside the ship, so level 1 needs aiming; two lost to the sea no longer make a small load
+    cleared, and at half of it on level 1, where Chile or Argentina had pushed it to 73% on a dozen days a year); each country waits beside the ship, so level 1 needs aiming; two lost to the sea no longer make a small load
     impossible; a full name typed counts on Continue.
   - Crossings and Ballast: the country typed in full comes first in the list.
   - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" at the foot of every game.
@@ -42,8 +42,11 @@ number at least two days ahead; saves, streaks and past days from every release 
 - WebKit check without Playwright's build (its download hosts are blocked here): `apt-get install webkit2gtk-driver xvfb`,
   then drive MiniBrowser through WebKitWebDriver.
 - Left over, none of it urgent: Mystery city's Mondays turn hard from No. 605 (July 2028), when the list runs short of easy
-  cities; five coastal questions in facts-to-check.md (Rotterdam, Hamburg, Guangzhou, Jiangmen, Foshan); Ballast's tilt on
-  hard levels is drawn, not physical.
+  cities; five coastal questions in facts-to-check.md (Rotterdam, Hamburg, Guangzhou, Jiangmen, Foshan); six
+  districts in the city list to swap for cities (data-changes.md; the first is played in June 2027); Ballast's tilt on hard
+  levels is drawn, not physical; and Ballast opens a little slower every day, live too, because each opening deals every day
+  since No. 1 again (measured with the processor slowed four times: a freeze of 0.45 s on No. 45, 1.5 s on No. 172 in May 2027,
+  3.6 s on No. 420 in January 2028). A stored list of the cargo already dealt, like daily-plan.js, would end that.
 
 ### 0.15.89 (never merged; all of it is in 0.15.90)
 - Fixed in 0.15.89: the share picture (a stray comment in 0.15.88's site.js broke it in every game, and made the test suite
