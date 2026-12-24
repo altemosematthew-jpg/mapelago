@@ -5,8 +5,8 @@ the real pages. It pins, taps, types, slides and drops as a player does, and rea
 this file.
 
 **The nine players are modelled, not real people.** What they know and how long they think is a stated guess, written out below.
-What the game asks, accepts, scores and makes them wait for is its own. A run repeats exactly, except that Ballast's lowest,
-highest and time move a little. Real players' scores are the test of all of this.
+What the game asks, accepts, scores and makes them wait for is its own. A run repeats exactly, except that Ballast's figures
+move a little (its Saturday median came out at 415 four times and at 430 once). Real players' scores are the test of all of this.
 
 Score: the median of the nine players, then the lowest and the highest. Played: the median number of answers, guesses, pins,
 slides or countries. Time: the median, in minutes and seconds.

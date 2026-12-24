@@ -20,7 +20,7 @@ guesses and times, see review/playthrough.md.
 | Mystery country: area, thousand km² | 4,139 | 1,098 | 547 | 93 | 28 | 2 | 198 |
 | Mystery country: how well known, % | 75 | 68 | 68 | 60 | 45 | 38 | 63 |
 | Mystery city: its difficulty rating in the list | 1.0 | 2.0 | 2.0 | 3.0 | 4.0 | 5.0 | 3.0 |
-| Ballast: levels 1 to 8 a plain test bot clears, % | 69 | 75 | 60 | 53 | 51 | 50 | 55 |
+| Ballast: levels 1 to 8 a plain test bot clears, % | 75 | 78 | 60 | 53 | 51 | 50 | 55 |
 
 The Ballast row covers the first six weeks (Nos. 45 to 86).
 
@@ -130,7 +130,7 @@ Target: a simple player's median between 60 and 80% of the top score, with Frida
 | Logbook | the closest-dates tolerance narrows by weekday: 3, 5, 4, 4, 3, 3, 2 years (Sun to Sat) | 630 → 620 of 800 (78%); Mon 645, Sat 550. The event schedule itself is fixed, so this is as far as it goes without new content |
 | Stamps | the wheel's order depends on the day: Monday to Wednesday best-known first, Thursday to Sunday least-known first | median 4 of 6 (67%) either way; Mon and Wed 5, Thu, Sat and Sun 3 |
 | Bigger? | every pair's gap is cut by the day's share (Mon 0.9 down to Sat 0.24), and the closest pairs may be 6% apart (was 15%) | expected right of 10: 8.2 → 7.4 median; Mon 8.1, Sat 6.3 |
-| Ballast | from level 2 no single piece is as tall as the load line (a too-long piece is swapped for the country nearest its size that fits under it, in the same region; where the region has no such country the line goes just above it); the line is a share of the cargo that grows 7% a level | a plain bot (drop from the middle, flat or not) still clears 70 of 72 levels on days 16–24, so most of the challenge is now in the naming questions and the hold |
+| Ballast | from level 2 no single piece is as tall as the load line, going by its area and shape (a drawn outline can be taller, so what stops one country clearing a load is that three must be aboard) (a too-long piece is swapped for the country nearest its size that fits under it, in the same region; where the region has no such country the line goes just above it); the line is a share of the cargo that grows 7% a level | a plain bot (drop from the middle, flat or not) still clears 70 of 72 levels on days 16–24, so most of the challenge is now in the naming questions and the hold |
 | Daily Voyage | every stop is tuned to the day (H = 0 on Monday to 1 on Saturday): Pin from better-known cities early in the week to less-known places later, scored on 1,380 km down to 900 km; Bigger pairs 1.56× down to 1.06× apart; Crossing between top-70 countries on Monday, ranks 90–160 on Saturday; the mark's wrong cities nearer (600–3,000 km on Saturday); Logbook dates 25–120 years apart on Monday, 8–30 on Saturday; the Fathoms stop uses Fathoms' rule for the smallest countries | not measured with a bot |
 | Dead Reckoning | the five cities come from less-known tiers later in the week: Monday to Wednesday tiers 1–5 (one per round), Thursday 1,3,3,4,5, Friday 2,3,4,4,5, Saturday 3,4,4,5,5, Sunday 2,3,3,4,5 (tier 5 is used at most eight times a week, so its 83 places still rest 60 days) | not measured with a bot (scoring by distance needs a model of where people tap) |
 | Fathoms | depth is still each answer's place in that prompt's own list; the ten smallest countries by area (Vatican City, Monaco, Nauru, Tuvalu, San Marino, Liechtenstein, Marshall Islands, Saint Kitts and Nevis, Maldives, Malta) now sit halfway down instead of at the bottom | naming the tiniest country no longer wins every prompt it fits |

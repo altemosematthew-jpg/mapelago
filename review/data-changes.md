@@ -339,7 +339,13 @@ Each was a village, a beach or a neighbourhood carrying the population of its pr
 | 700 | Guli (a town in Pujiang county) | Hohhot, China | 2,350,000 |
 | 709 | Chakwama (village) | Katsina, Nigeria | 670,000 |
 
-Left as they are: Lekki and the real districts of large cities (Queens, Kowloon, Çankaya and others). They are places a player can find, and the clue gives their own size.
+Left as they are: Lekki and the real districts of large cities (Queens, Kowloon, Çankaya and others). They are places a player can find.
+Most show their own size, but a few show the size of the whole municipality or subdivision they stand for (see
+review/bigger-city-data.md): Yono (1,077,730, about all of Saitama; first played on No. 223, June 2027), Dombivli (1,193,000), Najafgarh
+(1,365,000), Duc Trong (161,232, a rural district) and Mansilingan (454,150, a barangay of Bacolod City). Worth swapping in a later release.
+
+Two entries keep their name and size but have a corrected position: Zhongshan (No. 250 in the list, from 21.3199, 110.5723 to 22.5231,
+113.3791) and Lekki (No. 684, from 6.4095, 4.0915 to 6.4463, 3.4772).
 
 ## Names
 

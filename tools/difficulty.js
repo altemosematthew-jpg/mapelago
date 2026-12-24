@@ -44,7 +44,7 @@ function voyage(r, t) {
   }), [0, 1].map(async (k) => {
   // Ballast: the tests' plain bot (each piece laid flat, dropped in the middle or to alternate sides) on levels 1 to 8
   const x = await page("ballast.html", "__ballast"); await x.go(STEEP);
-  for (const n of half(k).filter((n) => n < STEEP + Math.min(WEEKS, 6) * 7)) { const v = await x.p.evaluate((n) => { const B = __ballast; let won = 0, tries = 0; for (let l = 1; l <= 8; l++) for (const f of [() => 0, (i) => (i % 2 ? 18 : -18)]) { tries++; const lv = B.dailyLevel(n, l); B.start(lv); for (let i = 0; i < lv.list.length && B.state() === "aim"; i++) { B.flat(); B.move(f(i)); B.drop(); B.settle(); if (B.asked()) B.answer(B.asked()); } if (B.S().cleared) won++; } return 100 * won / tries; }, n); put("Ballast: levels 1 to 8 a plain test bot clears, %", (n - STEEP) % 7, v); } await x.c.close();
+  for (const n of half(k).filter((n) => n < STEEP + Math.min(WEEKS, 6) * 7)) { const v = await x.p.evaluate((n) => { const B = __ballast; let won = 0, tries = 0; for (let l = 1; l <= 8; l++) for (const f of [() => 0, (i) => (i % 2 ? 18 : -18)]) { tries++; const lv = B.dailyLevel(n, l); B.start(lv); for (let i = 0; i < lv.list.length && B.state() === "aim"; i++) { B.flat(); B.aim(f(i)); B.drop(); B.settle(); if (B.asked()) B.answer(B.asked()); } if (B.S().cleared) won++; } return 100 * won / tries; }, n); put("Ballast: levels 1 to 8 a plain test bot clears, %", (n - STEEP) % 7, v); } await x.c.close();
   })));
   await b.close(); srv.close();
   const last = P.S.filter((r, t) => { const v = voyage(r, t); return v[0] <= Math.min(v[1], v[2], v[3]); }).length;

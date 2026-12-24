@@ -35,7 +35,7 @@ number at least two days ahead; saves, streaks and past days from every release 
     cleared); each country waits beside the ship, so level 1 needs aiming; two lost to the sea no longer make a small load
     impossible; a full name typed counts on Continue.
   - Crossings and Ballast: the country typed in full comes first in the list.
-  - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" on every page.
+  - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" at the foot of every game.
 - `node tools/playthrough.js` plays a Monday, a Wednesday and a Saturday of every game on the real pages with modelled players
   (review/playthrough.md); `node tools/difficulty.js` measures twelve weeks (review/difficulty.md).
 - Generated pages: `tools/build.sh` after any change to a list, a rule or a text; it runs every builder in the right order.

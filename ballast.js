@@ -178,14 +178,17 @@
         // of these the last goes, or the latest one whose going leaves a set no earlier day had
         for (var j = lv.list.length - 1; j >= 0 && !keep; j--) { var t = lv.list.slice(0, j).concat(lv.list.slice(j + 1)); if (!setUsed[setKey(t)]) keep = t; }
         lv.list = keep || lv.list.slice(0, -1);
-        // and the line stays above every piece left, so no single country reaches it
+        // and the line stays above each piece's long side as its area and shape suggest it (an outline can be drawn taller: it is
+        // need() that stops one country clearing a load)
         lv.lineKm = Math.max(Math.round(lv.lineKm * bulk() / e0), Math.round(tallest(lv) * 1.05)); }
       // and the line itself climbs with the week, a fifth lower on Monday to three tenths higher on Saturday, though never below
       // the tallest piece. (With the few percent it had before, a plain test bot cleared as many levels on a Friday as on a
       // Monday.) From level 3 it climbs by another 14% of that a level, so a run is about half as long as it was: a test player
       // who drops within a few px of the middle places 40 countries on a Monday and 27 on a Saturday (it was 61 and 59). It
       // stops at 65% of the load's size: much above that no load can be cleared at all (none of 28 at 100%, in 24 tries each).
-      lv.lineKm = Math.max(Math.min(Math.round(lv.lineKm * (0.8 + 0.5 * hard + 0.14 * Math.max(0, lv.climb - 2))), Math.round(bulk() * 0.65)), Math.round(tallest(lv) * 1.05));
+      // The tallest piece can't push it past that either, nor past half the load on level 1: with Chile or Argentina aboard,
+      // a dozen first levels a year asked for up to 73% of the load, and a careful player lost all three lives there.
+      lv.lineKm = Math.max(Math.min(Math.round(lv.lineKm * (0.8 + 0.5 * hard + 0.14 * Math.max(0, lv.climb - 2))), Math.round(bulk() * 0.65)), Math.min(Math.round(tallest(lv) * 1.05), Math.round(bulk() * (lv.climb === 1 ? 0.5 : 0.65))));
       if (f <= 0.8) lv.spare = Math.min(lv.spare == null ? 2 : lv.spare, 1);
     }
     return lv;
@@ -259,7 +262,7 @@
   // World units: the view is 360 wide and 520 tall at zoom 1; the deck top is y = 0 and the sea starts at y = 26.
   var VW = 360, VH = 520, WATER = 26, DECK_Y = 0, HOLD = 2000;
   var cv = $("#sea"), cx = cv.getContext("2d"), touched = false, listA = 0, sinkV = 0;
-  var dropping = null, engine, world, ship, pieces, hover, L, S, raf = 0, last = 0, acc = 0, time = 0, state = "idle";
+  var dropping = null, engine, world, ship, pieces, hover, lineEnd = 0, L, S, raf = 0, last = 0, acc = 0, time = 0, state = "idle";
   var zoom = 1, holdT = 0, fallT = 0, stillT = 0, cheerT = 0, lastBody = null;
 
   function deckW() { return L.deck * 1.28; }
@@ -358,6 +361,7 @@
     if (asked && asked.answer === null) { if (typed) answer(typed); else markName(false, true); cont.wait = true; cont.t = setTimeout(go, 1500); } else go();
   }
   function next() {
+    lineEnd = 0;
     if (S.i >= L.list.length) { hover = null; state = "wait"; renderHud(); return; } // all aboard: the stack must hold, or settle below the line
     hover = { s: byCC[L.list[S.i]], x: startX(), y: null, ang: 0, crate: false }; clampHover();
     if (L.name === "earn") { state = "earn"; renderEarn(); } else { state = "aim"; if (!asked) renderName(); }
@@ -560,7 +564,10 @@
     cx.setLineDash(over || cleared ? [] : [8 * k / 2, 6 * k / 2]);
     cx.beginPath(); cx.moveTo(0, Y(lineY)); cx.lineTo(W, Y(lineY)); cx.stroke(); cx.setLineDash([]);
     cx.fillStyle = accent; cx.font = "800 " + 12 * k + "px " + font;
-    cx.fillText("Load line · " + fmt(L.lineKm) + " km", 6 * k, Y(lineY) - 5 * k);
+    // a country waiting at the left, low over an empty deck, stood on this label (or its "Now" did): the label then sits at the right end until the
+    // next country (never while the stack is near the line, where the right end holds the stack's own figure)
+    if (!lineEnd && state === "aim" && hover && startX() < 0) { var hp = hoverPos(), hh = halfHeight(hover); if (X(hp.x - halfWidth(hover)) < 92 * k && Y(hp.y + hh) > Y(lineY) - 17 * k && Y(hp.y - hh) - 40 * k < Y(lineY) && Y(stackTop()) > Y(lineY) + 14 * k) lineEnd = 20; }
+    cx.textAlign = lineEnd ? "right" : "left"; cx.fillText("Load line · " + fmt(L.lineKm) + " km", lineEnd ? W - lineEnd * k : 6 * k, Y(lineY) - 5 * k); cx.textAlign = "left";
     // the sea
     seaFrame();
     var wave = reduce ? 0 : 3 * Math.sin(time / 600);

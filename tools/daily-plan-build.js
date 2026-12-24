@@ -169,8 +169,8 @@ const swap = (k, t, q) => k.cols.forEach((i) => { const x = S[t].row[i], y = S[q
 function move(k, t, ok) { // the same weekday first, then (marked cities and the like come only every third day) the weekday nearest in difficulty
   const all = S.map((s, q) => q).filter((q) => q !== t), days = all.filter((q) => q % k.every === t % k.every).concat(k.every === 21 ? all.filter((q) => q % 3 === t % 3 && q % 21 !== t % 21).sort((a, b) => Math.abs(WEEK[a % 7] - WEEK[t % 7]) - Math.abs(WEEK[b % 7] - WEEK[t % 7])) : []);
   for (const q of days) { const was = crowded(t) + crowded(q); swap(k, t, q); if (!again(k, t) && !again(k, q) && crowded(t) + crowded(q) <= was && ok(t, q)) return true; swap(k, t, q); }
-  // no day suits: a place of the same weekday that the plan had left over takes its turn
-  if (k === KINDS[0]) { const pile = pinPile[t % 7], old = S[t].row[0], was = crowded(t); for (let i = 0; i < pile.length; i++) { if (pile[i] === TWIN) continue; S[t].row[0] = pile[i]; if (!again(k, t) && crowded(t) <= was && ok(t, t)) { console.log("from the places left over: " + D.P[pile[i]][0] + ", No. " + (t + START) + ", for " + D.P[old][0]); pile[i] = old; return true; } S[t].row[0] = old; } }
+  // no day suits: a place (for a pin or a marked city) of the same weekday that the plan had left over takes its turn
+  if (k === KINDS[0] || (k === KINDS[3] && t % 3 === 2)) { const pile = (k === KINDS[0] ? pinPile : markPile)[t % 7], c = k.cols[0], old = S[t].row[c], was = crowded(t); for (let i = 0; i < pile.length; i++) { if (pile[i] === TWIN) continue; S[t].row[c] = pile[i]; if (!again(k, t) && crowded(t) <= was && ok(t, t)) { console.log("from the places left over: " + D.P[pile[i]][0] + ", No. " + (t + START) + ", for " + D.P[old][0]); pile[i] = old; return true; } S[t].row[c] = old; } }
   return false; }
 KINDS.forEach((k) => { for (let t = 0; t < DAYS; t++) if (again(k, t) && !move(k, t, () => true)) throw new Error("no day to move " + k.names(S[t].row, t) + " to, from No. " + (t + START)); });
 // this step leaves the first twelve weeks alone: they were measured and played for review/difficulty.md and review/playthrough.md

@@ -63,10 +63,10 @@ Real players' scores are the test of all of these.
 ## 0.15.90 (my own judgement again: a read-only review, tests, modelled play and measurements; no player data)
 | Game | 0.15.89 | 0.15.90 | What moved it, and what still holds it back |
 |---|---|---|---|
-| Home page | 9.0 | 9.0 | unchanged but for one "Your streaks" on every page |
+| Home page | 9.0 | 9.0 | unchanged |
 | Daily Voyage | 8.9 | 9.1 | ends on its hardest stop, 200 km off is half marks again, a reload or an early exit loses nothing; Thursday to Sunday sit below the 60% target |
 | Crossings | 9.0 | 9.1 | the country typed in full comes first; a full 1,000 is still common early in the week |
-| Mystery | 8.9 | 9.1 | no entry that isn't a city, continents and languages checked, a country never back within 95 days; hard city days still ask for places few people know |
+| Mystery | 8.9 | 9.1 | the eight entries that were not places of their own replaced (a few districts remain: Yono, Dombivli, Najafgarh, Duc Trong, Lekki, Mansilingan), continents and languages checked, a country never back within 95 days; hard city days still ask for places few people know |
 | Atlas | 8.9 | 9.1 | no trick prompts, UN areas on area days, a 1,000-point answer to every prompt; it is still a typing game |
 | Ballast | 8.6 | 8.9 | a shorter run, a first level that needs aiming, two lost no longer dooms a small load; the tilt on hard levels is still drawn, not physical |
 
