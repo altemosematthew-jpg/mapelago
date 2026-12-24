@@ -21,7 +21,7 @@ if (Object.keys(NAMES).some((k) => !list.some((c) => c.city === k && c.n > 46)))
 const rows = list.map((c) => [c.city, c.country, c.clues.hemi, c.clues.continent, c.clues.terrain, c.clues.people, NAMES[c.city] ? letters(NAMES[c.city]) : c.clues.letters]);
 const header = /<header><a class="top"[\s\S]*?<\/header>/.exec(info)[0].replace('href="../"', 'href="./"');
 const foot = /<nav class="foot"[\s\S]*?<\/nav>/.exec(info)[0].replace(/href="\.\.\//g, 'href="');
-const T = "Mystery city hints for today | Mapelago", D = "Stuck on today's Mystery city? Open one hint at a time: hemisphere, continent, climate, size and language, first letter. The answer is never shown.";
+const T = "Mystery city hints for today | Mapelago", D = "Stuck on today's Mystery city? Open one hint at a time: hemisphere, continent, coast, size and language, first letter. The answer is never shown.";
 const page = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,7 +91,7 @@ const page = `<!DOCTYPE html>
   var HINTS = [
     [2, "Hemisphere", hemi[0] + " and " + hemi[1].toLowerCase() + " hemispheres"],
     [4, "Continent", c[3]],
-    [8, "Climate and coast", terrain[0] + " climate, " + (terrain[1] === "Coastal" ? "on the coast" : "inland")],
+    n >= MXS.steep ? [8, "Latitude and coast", { Tropical: "In the tropics", Subtropical: "In the subtropics", Temperate: "In the temperate zone", Subarctic: "Above 55\u00b0 north" }[terrain[0]] + (terrain[1] === "Coastal" ? ", on the coast" : ", inland")] : [8, "Climate and coast", terrain[0] + " climate, " + (terrain[1] === "Coastal" ? "on the coast" : "inland")],
     [16, "City size and language", size + ". Main language" + (tongues.length > 1 ? "s" : "") + ": " + join(tongues)],
     [64, "First letter", "Starts with " + first + ", " + (words.length > 1 ? words.length + " words" : c[6].replace(/\\s/g, "").length + " letters")]
   ];

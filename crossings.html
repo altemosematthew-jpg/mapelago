@@ -505,7 +505,7 @@ a.act{text-decoration:none}
   <footer class="about">
     <!-- copy:start -->
     <h1 class="about-h">Cross the map, one border at a time.</h1>
-    <p>Two countries, joined by land. Name the ones in between until your chain links them, border to border. The colour of each guess shows how close it is to a shortest route, so the map warms up as you close in. Par is the fewest countries you need, and the routes get longer and less familiar toward Saturday. Only land borders count: no islands, and no borders that run through an exclave or an overseas territory, such as Kaliningrad or French Guiana.</p>
+    <p>Two countries, joined by land. Name the ones in between until your chain links them, border to border. The colour of each guess shows how close it is to a shortest route, so the map warms up as you close in. Par is the fewest countries you need, and the routes get longer and less familiar toward Saturday. Only land borders count: no sea crossings. The daily leaves out Kaliningrad, Ceuta and Melilla, French Guiana, Hans Island and the disputed Israel–Syria line.</p>
     <h2>How to play</h2>
     <ol class="howto"><li>Read today&#x27;s two countries and par, the fewest countries between them.</li><li>Type a country you&#x27;d pass through. Any order works.</li><li>The darker its colour, the closer it is to a shortest route.</li><li>Join the two at par for 1,000 points. Each extra guess costs 100, and after four extra the border stays shut.</li><li>A hint names a country on a shortest route. It costs 150<span data-from="45">, and your score can&#x27;t go above 600</span>.</li></ol>
     <!-- copy:end -->
@@ -649,7 +649,8 @@ a.act{text-decoration:none}
     var n = norm(t); if (!n) return [];
     var seen = {}, out = [];
     names.forEach(function (x) { if (!seen[x[1]] && (x[0].indexOf(n) === 0 || x[0].indexOf(" " + n) >= 0)) { seen[x[1]] = 1; out.push(x[1]); } });
-    out.sort(function (a, b) { var pa = norm(C[a][1]).indexOf(n) === 0 ? 0 : 1, pb = norm(C[b][1]).indexOf(n) === 0 ? 0 : 1; return pa - pb || (C[a][1] < C[b][1] ? -1 : 1); });
+    var ex = exact(t); // the country Enter would take ("Congo", "Korea") is the first in the list, so it is the one highlighted
+    out.sort(function (a, b) { var pa = norm(C[a][1]).indexOf(n) === 0 ? 0 : 1, pb = norm(C[b][1]).indexOf(n) === 0 ? 0 : 1; return (a === ex ? 0 : 1) - (b === ex ? 0 : 1) || pa - pb || (C[a][1] < C[b][1] ? -1 : 1); });
     return out.slice(0, 5);
   }
 
@@ -998,7 +999,7 @@ a.act{text-decoration:none}
     if (sel >= 0) $("#cin").setAttribute("aria-activedescendant", "opt" + sel);
   }
   function submit() {
-    var v = $("#cin").value, i = exact(v);
+    var v = $("#cin").value, i = sel > 0 ? opts[sel] : exact(v); // a suggestion picked with the arrow keys comes before what was typed
     if (i < 0 && sel >= 0) i = opts[sel];
     if (i < 0) { say(v.trim() ? "“" + v.trim() + "” isn't a country on the list. Try another spelling." : "Type a country."); return; }
     $("#cin").value = ""; showSugs(); guess(i); if (!G.over) $("#cin").focus();

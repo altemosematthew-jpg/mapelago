@@ -227,7 +227,9 @@
   // Copy that is true only on some days: data-from="45" shows from that number on, data-until="45" before it. "steep"
   // stands for STEEP. Pages without this script show the newest rules (site.css and ink.css hide data-until).
   function datedCopy(root) {
-    var n = puzzleDay(), num = function (v) { return v === "steep" ? STEEP : +v; };
+    // an archive puzzle's page says the rules of that puzzle's day, not today's
+    // (the Mystery games write the number on the page; a finished #yesterday, for one, opens today's puzzle)
+    var past = /^#past-(\d+)$/.exec(location.hash), own = document.getElementById("legend"), n = past ? +past[1] : +(own && own.getAttribute("data-no")) || puzzleDay() - (location.hash === "#yesterday" ? 1 : 0), num = function (v) { return v === "steep" ? STEEP : +v; };
     Array.prototype.forEach.call(root.querySelectorAll("[data-from],[data-until]"), function (e) {
       var f = e.getAttribute("data-from"), u = e.getAttribute("data-until");
       e.hidden = !!(f && n < num(f)) || !!(u && n >= num(u)); e.style.display = e.hidden ? "none" : "";
@@ -263,10 +265,12 @@
     return (st.today ? "Played today: day " + st.cur + " of your Mapelago streak." : st.cur ? "Your Mapelago streak: " + st.cur + (st.cur === 1 ? " day." : " days.") : "Finish any game to start a streak.") + " Next puzzles in " + untilNext() + ".";
   }
   function siteText(sst) { return sst.today ? "Played today: " + sst.doneToday + " of " + sst.total + " games. Day " + sst.cur + " of your streak." : sst.cur ? "Your streak is " + sst.cur + (sst.cur === 1 ? " day" : " days") + ": finish any game today to keep it." : "Finish any game today to start your streak."; }
+  // what today's list shows, game by game: not played, one Mystery mode played, all done
+  function daySig() { return info().map(function (x) { return x.doneToday ? 2 : x.playedToday ? 1 : 0; }).join(""); }
   function dailyLine() {
     // a game was just finished: the list of today's games is drawn again, so no card still says "You're here" or "last game left"
     var sec0 = document.querySelector(".mx-today"), app0 = document.querySelector(".app");
-    if (sec0 && app0 && sec0.getAttribute("data-sig") !== info().map(function (x) { return x.doneToday ? 1 : 0; }).join("")) { sec0.parentNode.removeChild(sec0); today_games(app0); }
+    if (sec0 && app0 && sec0.getAttribute("data-sig") !== daySig()) { sec0.parentNode.removeChild(sec0); today_games(app0); }
     var top = document.querySelector(".mx-site"); if (top) { var tmp = document.createElement("p"); siteLineInto(tmp); if (top.textContent !== tmp.textContent) siteLineInto(top); }
     markPlayed();
     var done = document.getElementById("done"), end = document.getElementById("endModal"), box = null, after = null;
@@ -476,7 +480,7 @@
   // Ballast's own stack. On aged chart paper, inked; false when a game has no picture of its own.
   var INK_MARK = { "⚓": "#9FB39A", "\u{1F9ED}": "#D9A55B", "\u{1F30A}": "#7E9C93", "\u{1F3AF}": "#A8442E", "\u{1F4CD}": "#D9A55B", "⛵": "#E3D3A8",
     "\u{1F7E9}": "#9FB39A", "\u{1F7E8}": "#D9A55B", "\u{1F7E7}": "#C9773A", "\u{1F7E5}": "#A8442E", "⬜": "#EFE6CF", "\u{1F7E6}": "#7E9C93", "\u{1F419}": "#3d5650",
-    "\u{1F41F}": "#7E9C93", "\u{1F4A1}": "#F3C46B", "\u{1F4E6}": "#C9A257", "\u{1F3D9}": "#D9A55B", "\u{1F5FA}": "#9FB39A", "✅": "#A8442E", "\u{1F97E}": "#C9A257", "❌": "#3a3530" };
+    "\u{1F41F}": "#7E9C93", "\u{1F4A1}": "#F3C46B", "\u{1F4E6}": "#C9A257", "\u{1F3D9}": "#D9A55B", "\u{1F5FA}": "#9FB39A", "✅": "#A8442E", "\u{1F97E}": "#C9A257", "❌": "#3a3530", "\u23ED": "#EFE6CF" };
   function inkMarks(line) { return Array.from(line || "").filter(function (c) { return /\S/.test(c) && c !== "️" && c !== "‍"; }); }
   function inkArtFor(id, x, W, H, lines, rnd) {
     var marks = inkMarks(lines[1]), col = function (m) { return INK_MARK[m] || "#C9A257"; };
@@ -499,12 +503,13 @@
       if (id === "crossings") {
         var ends = /^(.*) to (.*?) ·/.exec(lines[2] || "") || [];
         blob(pts[0][0], pts[0][1], 40, "#C9A257"); blob(pts[pts.length - 1][0], pts[pts.length - 1][1], 40, "#C9A257");
-        if (ends[1]) label(ends[1], pts[0][0] - 30, pts[0][1] - 60, 34, "left"); if (ends[2]) label(ends[2], pts[pts.length - 1][0] + 30, pts[pts.length - 1][1] - 60, 34, "right");
         // the route as dots only: no country names on the image (scorecard 5: the names gave the route away)
         // a guess on a shortest route sits on the path in sand; one off it steps off the path, orange (1 or 2 borders
         // off) or sea green (3 or more), so the route and the detours read apart at a glance
         var OFF = { "\u{1F9ED}": "#C9773A", "\u{1F30A}": "#7E9C93", "\u274C": "#3a3530" };
         marks.forEach(function (m, i) { var p = pts[i + 1]; if (OFF[m]) { p = [p[0], p[1] + 40]; x.setLineDash([6, 6]); x.lineWidth = 3; x.strokeStyle = "#14110d"; x.beginPath(); x.moveTo(pts[i + 1][0], pts[i + 1][1]); x.lineTo(p[0], p[1]); x.stroke(); x.setLineDash([]); } blob(p[0], p[1], 26, OFF[m] || col(m)); });
+        // last, so no stone covers them
+        if (ends[1]) label(ends[1], pts[0][0] - 30, pts[0][1] - 60, 34, "left"); if (ends[2]) label(ends[2], pts[pts.length - 1][0] + 30, pts[pts.length - 1][1] - 60, 34, "right");
       } else {
         // each stop: its name (from the share line, from No. 16) and how it went: a tick for full marks, a half for some, a cross for none
         var named = / \u00b7 /.test(lines[2] || "") ? lines[2].split(" \u00b7 ").map(function (w) { return w.replace(/[^A-Za-z ]/g, "").trim(); }) : null, names = named || ["PIN", "BIGGER", "CROSSING", "STOP 4"], how = { "\u2693": "\u2713", "\u{1F9ED}": "\u00bd", "\u{1F30A}": "\u2717" };
@@ -524,7 +529,7 @@
     }
     if (id === "fathoms") {
       // one line sounded per prompt: the deeper the answer, the longer the line
-      var deep = { "\u{1F7E9}": .25, "\u{1F7E8}": .45, "\u{1F7E7}": .6, "\u{1F7E5}": .75, "\u{1F41F}": .85, "\u{1F419}": 1, "\u{1F30A}": .15 };
+      var deep = { "\u{1F7E9}": .25, "\u{1F7E8}": .45, "\u{1F7E7}": .6, "\u{1F7E5}": .75, "\u{1F41F}": .85, "\u{1F419}": 1, "\u{1F30A}": .15, "\u274C": 0, "\u23ED": 0 }; // a wrong answer or a pass scores 0: it stays at the surface
       x.fillStyle = "rgba(126,156,147,.55)"; x.fillRect(0, H * .18, W, H * .82);
       marks.forEach(function (m, i) { var cx = 70 + i * ((W - 430) / Math.max(1, marks.length - 1)), d = (deep[m] != null ? deep[m] : .5) * H * .72; // clear of the score stamp
         x.strokeStyle = "#14110d"; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, H * .1); x.lineTo(cx, H * .18 + d); x.stroke(); blob(cx, H * .18 + d + 16, 18, col(m)); });
@@ -540,6 +545,8 @@
     var x = c.getContext("2d"), rnd = inkRand(1126);
     var head = lines[0].split(" \u{1F422} "), title = head[0].replace(/^Mapelago /, ""), score = head[1] || "";
     var no = (title.match(/No\. (\d+)/) || [0, ""])[1], game = title.replace(/ No\. \d+.*$/, "");
+    // Mystery in Quick mode: its first line ends "mystery city, quick mode" with no score, and the pins are on the next line
+    var quick = /mystery (city|country), quick mode/i.exec(title); if (quick) { game = "Mystery " + quick[1].toLowerCase(); score = ((/([1-5X]\/5)/.exec(lines[1] || "") || [])[1] || "") + " pins"; }
     var last = lines[lines.length - 1] || "", ask = last.replace(/\s*\S+$/, ""), url = (last.match(/\S+$/) || [""])[0].replace(/#.*$/, "");
     var wob = function (pts, w, col) { x.beginPath(); x.lineWidth = w; x.strokeStyle = col; x.lineCap = "round"; pts.forEach(function (p, i) { var px = p[0] + (rnd() - .5) * 5, py = p[1] + (rnd() - .5) * 5; if (i) x.quadraticCurveTo((px + p[0]) / 2 + (rnd() - .5) * 6, (py + p[1]) / 2 + (rnd() - .5) * 6, px, py); else x.moveTo(px, py); }); x.stroke(); };
     var draw = function (art) {
@@ -558,7 +565,7 @@
       if (!inkArtFor(id, x, 860, 602, lines, rnd) && art) x.drawImage(art, 0, 0, 860, 602);
       x.restore();
       // the score stamp: a rust ring, slightly out of round, set at an angle
-      var sm = /^([\d,.\/]+)\s*(.*)$/.exec(score) || [0, score, ""], sc = sm[1], sub = sm[2].toUpperCase();
+      var sm = /^([\d,.\/X]+)\s*(.*)$/.exec(score) || [0, score, ""], sc = sm[1], sub = sm[2].toUpperCase();
       x.save(); x.translate(800, 1000); x.rotate(-.2);
       x.fillStyle = "#A8442E"; x.strokeStyle = "#000"; x.lineWidth = 8; x.beginPath();
       for (var i = 0; i <= 24; i++) { var a = i / 24 * Math.PI * 2, r = 165 * (1 + (rnd() - .5) * .06); x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r * .92); } x.closePath(); x.fill(); x.stroke();
@@ -749,13 +756,13 @@
   // the one shared streak line, with how many of today's games are played and a medal for all of them
   function siteLineInto(sp) {
     sp.textContent = siteText(siteStreak());
-    var five = info().filter(function (x) { return !x.game.quiet; }), got = five.filter(function (x) { return x.doneToday; }).length;
+    var five = info().filter(function (x) { return !x.game.quiet; }), got = five.filter(function (x) { return x.playedToday; }).length; // either Mystery mode counts, as in the line above it
     if (got === five.length) { var bd = document.createElement("span"); bd.className = "mx-four"; bd.textContent = "\u{1F3C5} All " + five.length + " played today"; sp.appendChild(document.createTextNode(" ")); sp.appendChild(bd); }
     // (scorecard 6: one streak sentence; the count of today's games is already in it)
   }
   // every list of games marks the ones played today: the menus, the home page's list and the All games page (scorecard 5)
   function markPlayed() {
-    var done = {}; info().forEach(function (s) { if (s.doneToday) done[pageKey(s.game.url)] = s.game; });
+    var done = {}; info().forEach(function (s) { if (s.playedToday) done[pageKey(s.game.url)] = s.game; });
     Array.prototype.forEach.call(document.querySelectorAll("nav a[href], .feat a[href], section > h2 > a[href]"), function (a) {
       var f = (a.getAttribute("href") || "").split("#")[0].split("/").pop(), g = f && done[pageKey(f)];
       if (!g || a.classList.contains("mx-played") || a.closest(".feat")) return; // the home list marks its own
@@ -770,11 +777,11 @@
     var all = info().filter(function (s) { return !s.game.quiet || (me && topId(me) === s.game.id); });
     var sec = document.createElement("section");
     sec.className = "mx-today"; sec.setAttribute("aria-labelledby", "mxTodayH");
-    var next = nextUp(all, me), meLeft = me && all.some(function (s) { return s.game.id === topId(me) && !s.doneToday; });
+    var next = nextUp(all, me), meLeft = me && all.some(function (s) { return s.game.id === topId(me) && !s.playedToday; });
     var homeCopy = me && me.id === "city" && window.MXCOPY && MXCOPY.home;
     sec.innerHTML = (homeCopy ? '<h2 id="mxTodayH">' + esc(homeCopy.headline) + '</h2><p class="mx-next">' + esc(homeCopy.line) + "</p>" : '<h2 id="mxTodayH">Today\'s games</h2>') + '<ul class="mx-cards">' + all.map(function (s) {
       var g = s.game, isMe = me && g.id === topId(me);
-      var st = s.doneToday ? "\u2713 Done today" : isMe ? "You're here" : s.cur >= 2 ? s.cur + "-day streak: play today" : "Play";
+      var st = s.doneToday ? "\u2713 Done today" : isMe ? "You're here" : s.playedToday ? "Played today" : s.cur >= 2 ? s.cur + "-day streak: play today" : "Play";
       return '<li class="mx-card' + (s.doneToday ? " done" : "") + (isMe ? " here" : "") + '"><a href="' + g.url + '"' + (isMe ? ' aria-current="page"' : "") + '><span class="ic" aria-hidden="true">' + g.icon + "</span><b>" + esc(g.name) + '</b><span class="ab">' + esc((window.MXCOPY && MXCOPY.cards && MXCOPY.cards[g.id]) || g.about) + '</span>' + modeLine(g) + '<span class="st">' + st + "</span></a></li>";
     }).join("") + "</ul>" + (next ? '<p class="mx-next">Next up: <a href="' + next.game.url + '">' + esc(next.game.name) + "</a></p>" : '<p class="mx-next">' + (meLeft ? "This is the last game left today." : "Every game done today. See you tomorrow.") + '</p>');
     // the shared streak, under the heading
@@ -792,7 +799,7 @@
       };
     }
     var foot = app.querySelector("footer");
-    sec.setAttribute("data-sig", info().map(function (x) { return x.doneToday ? 1 : 0; }).join("")); // the same signature the redraw check reads (all games), or it redraws on every change to the page
+    sec.setAttribute("data-sig", daySig()); // the same signature the redraw check reads (all games), or it redraws on every change to the page
     if (foot && foot.parentNode === app) app.insertBefore(sec, foot); else app.appendChild(sec);
   }
 
@@ -835,7 +842,7 @@
   // ---------- Ballast: end ----------
 
   // The first game not yet played today, in menu order, leaving out the one you're on.
-  function nextUp(all, me) { return (all || info()).filter(function (s) { return !s.doneToday && !s.game.quiet && (!me || s.game.id !== topId(me)); })[0]; }
+  function nextUp(all, me) { return (all || info()).filter(function (s) { return !s.playedToday && !s.game.quiet && (!me || s.game.id !== topId(me)); })[0]; }
   // Every result's "play next" button goes to the first unplayed game (or to All games once everything is done).
   function nextButtons() {
     var me = here(); if (!me) return;
@@ -869,8 +876,14 @@
   };
   function gameByCode(c) { var id = Object.keys(BEAT).filter(function (k) { return BEAT[k].code === c; })[0]; return id ? GAMES.filter(function (g) { return g.id === id; })[0] : null; }
   function gameByPage(page) { var k = pageKey(page) || "city"; /* a link to the home page with a result on it is Mystery city's (it lived there) */ return GAMES.filter(function (g) { return pageKey(g.url) === k; })[0]; }
-  function said(id, mode, n) {
-    if (mode === 1) return n >= 200 && n % 200 === 0 ? "found it on pin " + ((1000 - n) / 200 + 1) + " of 5 in Quick mode" : "didn't find it in 5 pins in Quick mode";
+  // the pin a Quick result found it on, from its score, or 0 if it never did. A miss costs 200; on a Saturday 250 from No. 29
+  // and 225 from STEEP, where a find on the fifth pin (100) beats any loss (up to 99); before, it scored 0
+  function quickPin(day, score) {
+    var sat = day >= 29 && (day - 1) % 7 === 0, cost = !sat ? 200 : day >= STEEP ? 225 : 250, missed = (1000 - score) / cost;
+    return score >= 100 && missed === Math.floor(missed) && missed < 5 ? missed + 1 : 0;
+  }
+  function said(id, mode, n, day) {
+    if (mode === 1) { var pin = quickPin(day, n); return pin ? "found it on pin " + pin + " of 5 in Quick mode" : "didn't find it in 5 pins in Quick mode"; }
     if (id === "city" || id === "country" || id === "crossings") return Number(n).toLocaleString("en-US") + " points";
     if (UNIT[id]) return UNIT[id](n);
     return String(n);
@@ -920,7 +933,7 @@
     el.className = "mx-risk mx-beat"; el.setAttribute("role", "status");
     if (f.n === t) {
       friend = f;
-      el.textContent = "A friend " + (f.mode === 1 ? "" : "scored ") + said(me.id, f.mode, f.score) + " on today's " + me.name + ". Can you beat it?";
+      el.textContent = "A friend " + (f.mode === 1 ? "" : "scored ") + said(me.id, f.mode, f.score, f.n) + " on today's " + me.name + ". Can you beat it?";
     } else {
       el.appendChild(document.createTextNode("This challenge is for No. " + f.n + ", " + (f.n < t ? "an earlier puzzle" : "which is tomorrow's where you are (your friend is a day ahead)") + ". Today's " + me.name + " is No. " + t + ". "));
       var a = document.createElement("a"); a.href = me.url; a.textContent = "Play today's and send your score back";
@@ -938,7 +951,7 @@
     var cols = document.createElement("div"); cols.className = "mx-vs-cols";
     [["Your friend", friend], ["You", mine]].forEach(function (x) {
       var c = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
-      s.textContent = x[0]; b.textContent = x[1].mode === 1 ? (x[1].score >= 200 && x[1].score % 200 === 0 ? (1000 - x[1].score) / 200 + 1 + "/5" : "X/5") : String(x[1].score);
+      s.textContent = x[0]; b.textContent = x[1].mode === 1 ? (quickPin(x[1].n, x[1].score) || "X") + "/5" : String(x[1].score);
       c.appendChild(s); c.appendChild(b); cols.appendChild(c);
     });
     var v = document.createElement("p");
@@ -1327,7 +1340,7 @@
     // the home page: how many games are left today, as a plain count
     var home = id === "home" && document.querySelector(".app, main");
     if (home && !document.getElementById("inkTbc")) {
-      var five = info().filter(function (s) { return !s.game.quiet; }), left = five.filter(function (s) { return !s.doneToday; }).length;
+      var five = info().filter(function (s) { return !s.game.quiet; }), left = five.filter(function (s) { return !s.playedToday; }).length;
       var p = document.createElement("p"); p.id = "inkTbc"; p.className = "ink-tbc";
       p.textContent = left ? left + (left < five.length ? " more" : "") + " game" + (left === 1 ? "" : "s") + " to play today." : "All of today's games are done. New ones at midnight.";
       var foot = home.querySelector("footer"); if (foot) foot.parentNode.insertBefore(p, foot); else home.appendChild(p);
@@ -1374,10 +1387,13 @@
     var nav = document.querySelector('nav[aria-label="Daily games"]');
     var me = here();
     if (nav && me) Array.prototype.forEach.call(nav.querySelectorAll("a"), function (a) { if (a.getAttribute("href") === me.url || (me.url === "./" && /^(\.\/|index\.html|\.)$/.test(a.getAttribute("href")))) a.setAttribute("aria-current", "page"); });
-    if (nav) {
+    // "Your streaks" sits under the list of games at the foot of the page; the Daily Voyage has no such list, so there it
+    // goes above the site's own links
+    var foot = nav ? nav.nextSibling : me ? document.querySelector('footer.about nav[aria-label="Site"]') : null;
+    if (nav || foot) {
       var b = document.createElement("button");
       b.className = "mx-link"; b.type = "button"; b.textContent = "Your streaks"; b.onclick = openSheet;
-      nav.parentNode.insertBefore(b, nav.nextSibling);
+      (nav || foot).parentNode.insertBefore(b, foot);
     }
   }
   setInterval(function () { if (document.querySelector(".mx-daily, .mx-site")) dailyLine(); }, 30000);

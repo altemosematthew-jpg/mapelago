@@ -76,7 +76,7 @@
 <ol>
 <li>Read the clue, then drop a pin on the map. You have five.</li>
 <li>A pin within 50 km finds the city<span data-from="45">, or within 75 km on a phone</span>. A miss shows the distance and the direction, and opens the next clue.</li>
-<li>Find it on your first pin for 1,000 points. Each miss costs 200, or 250 on a Saturday.</li>
+<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="45" hidden>250</span><span data-from="45">225</span> on a Saturday.</li>
 <li>In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
 <li>Share your result. It shows how close each pin came, never the city.</li>
 </ol>
@@ -85,8 +85,8 @@
 <!-- rules:country -->
 <ol>
 <li>Read the clue, then drop a pin on the map. You have five.</li>
-<li>A pin inside the country, or just outside its border, finds it: within 50 km for a large country, 10 km for a small one. A miss shows the distance and the direction, and opens the next clue.</li>
-<li>Find it on your first pin for 1,000 points. Each miss costs 200, or 250 on a Saturday.</li>
+<li>A pin inside the country, or within about 30 km of its border, finds it. A miss shows the distance and the direction, and opens the next clue.</li>
+<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="45" hidden>250</span><span data-from="45">225</span> on a Saturday.</li>
 <li>In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
 <li>Share your result. It shows how close each pin came, never the country.</li>
 </ol>
@@ -97,7 +97,7 @@
   <tr><th scope="col">Tile</th><th scope="col">City</th><th scope="col">Country</th></tr>
   <tr><td><span class="sw" style="background:var(--t2,#fff)">2</span></td><td>Hemisphere</td><td>Hemisphere</td></tr>
   <tr><td><span class="sw" style="background:var(--t4,#dcedf5)">4</span></td><td>Continent</td><td>Continent</td></tr>
-  <tr><td><span class="sw" style="background:var(--t8,#a9d3e8)">8</span></td><td>Climate and coast</td><td>Coast and borders</td></tr>
+  <tr><td><span class="sw" style="background:var(--t8,#a9d3e8)">8</span></td><td><span data-until="45">Climate</span><span data-from="45">Latitude</span> and coast</td><td>Coast and borders</td></tr>
   <tr><td><span class="sw" style="background:var(--t16,#9fc98b)">16</span></td><td>Size and language</td><td>Languages</td></tr>
   <tr><td><span class="sw" style="background:var(--t32,#f3d98a)">32</span></td><td>The country's shape</td><td>The capital's first letter</td></tr>
   <tr><td><span class="sw" style="background:var(--t64,#b4237d);color:var(--t64-ink,#fff)">64</span></td><td>First letter and length</td><td>The outline</td></tr>
@@ -109,10 +109,10 @@
 <h2 id="ballast">Ballast</h2>
 <!-- rules:ballast -->
 <ol>
-<li>Press and drag the country to move it. Tap it to turn it. Let go to drop it.</li>
+<li>Press and drag the country to move it. Tap it to turn it. Let go to drop it.<span data-from="45"> In the Daily it waits beside the ship, so bring it over the deck first.</span></li>
 <li>Hold the stack above the dashed line for two seconds to clear the level.</li>
-<li>A country is lost only if it falls in the sea. Lose three from one load and it costs a life<span data-from="45">; on a Saturday, two</span>.</li>
-<li>Name each country for 10 points.<span data-from="45"> A wrong name costs 5; skipping is free.</span></li>
+<li>A country is lost only if it falls in the sea. Lose three from one load<span data-from="45"> (in the Daily on a Saturday, two)</span>, or run out of cargo below the line, and it costs a life.</li>
+<li>Name each country for 10 points.<span data-from="45"> In the Daily, a wrong name costs 5; skipping is free.</span></li>
 <li>On a voyage, answer a question to earn each country. You get three tries at every level.</li>
 <li>On a keyboard, the arrows move, Q and E turn, and Space drops.</li>
 </ol>
@@ -124,12 +124,12 @@
 <ol>
 <li>Read what counts as deep today, then the prompt.</li>
 <li>Type one country, or one capital, that fits.</li>
-<li>It scores up to 1,000 fathoms by its place in the list. The ten tiniest countries count about halfway.</li>
+<li>It scores up to 1,000 fathoms by its place in the list. The ten tiniest countries count about halfway<span data-from="45">, unless only they fit</span>.</li>
 <li>A wrong answer or a pass scores 0. Pass if you&#x27;re stuck.</li>
 <li>Play all seven, for up to 7,000 fathoms.<span data-from="45"> Monday&#x27;s prompts are the easiest and Saturday&#x27;s the hardest.</span></li>
 </ol>
 <!-- /rules:fathoms -->
-<p data-from="45" data-steep>What counts as deep takes turns: a smaller biggest city, then a smaller country, then a shorter coastline, where every landlocked country but the tiniest shares the top score. Areas are mostly the UN's, and coastlines are from the CIA World Factbook.</p>
+<p data-from="45" data-steep>What counts as deep takes turns: a smaller biggest city, then a smaller country, then a shorter coastline, where every landlocked country but the tiniest shares the top score. Areas are the UN's, and coastlines are from the CIA World Factbook.</p>
 
 <h2 id="streaks">Streaks</h2>
 <p>Finish any game and your Mapelago streak goes up by a day. Every seventh day you play earns a freeze, up to two, and a freeze covers a day you miss. Each game keeps its own streak the same way.</p>
@@ -138,7 +138,7 @@
 <h2>Good to know</h2>
 <ul>
 <li>Results you share never give the answer away.</li>
-<li>Older puzzles keep the rules they had on their day.<span data-from="45" data-steep> The rules above start with No. <span data-steep-n>45</span>, on <span data-steep-date>Monday 28 December 2026</span>.</span></li>
+<li>Earlier puzzles are scored by the older rules.<span data-from="45" data-steep> The rules above start with No. <span data-steep-n>45</span>, on <span data-steep-date>Monday 28 December 2026</span>.</span></li>
 <li>On the map in Mystery, the menu in the corner redraws the world as it stood in 1914, 1950 or 1980. It's drawn on today's borders, so it's a simplification, and it changes nothing about the answer.</li>
 <li>You can change how the games look. In Mystery, tap the half-filled circle at the top and pick one of six looks.</li>
 <li>It's free, with no account and nothing to install.</li>

@@ -6,11 +6,11 @@
    "title": "Mystery city: a daily guess-the-city game | Mapelago",
    "description": "One mystery city a day, the same for everyone. Read the clue, drop a pin, get warmer with every miss. Five pins. Free, no sign-up.",
    "heading": "Find today's mystery city",
-   "explainer": "Somewhere on the map is today's city, the same one for everyone. You start with a clue, then drop a pin. Each miss tells you how far off you were, which way to go and whether you're getting warmer, and it opens the next clue: continent, climate and coast, size and language, the country's shape, the first letter. You have five pins. Rather earn your clues? Switch to Tiles before your first move and slide matching numbers together, like 2048. There's a mystery country every day too: tap Country at the top.",
+   "explainer": "Somewhere on the map is today's city, the same one for everyone. You start with a clue, then drop a pin. Each miss tells you how far off you were, which way to go and whether you're getting warmer, and it opens the next clue: continent, [[until steep|climate]][[from steep|latitude]] and coast, size and language, the country's shape, the first letter. You have five pins. Rather earn your clues? Switch to Tiles before your first move and slide matching numbers together, like 2048. There's a mystery country every day too: tap Country at the top.",
    "howto": [
     "Read the clue, then drop a pin on the map. You have five.",
     "A pin within 50 km finds the city[[from steep|, or within 75 km on a phone]]. A miss shows the distance and the direction, and opens the next clue.",
-    "Find it on your first pin for 1,000 points. Each miss costs 200, or 250 on a Saturday.",
+    "Find it on your first pin for 1,000 points. Each miss costs 200, or [[until steep|250]][[from steep|225]] on a Saturday.",
     "In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.",
     "Share your result. It shows how close each pin came, never the city."
    ],
@@ -25,8 +25,8 @@
    "explainer": "Somewhere on the map is today's country, the same one for everyone. You start with a clue, then drop a pin. Each miss tells you how far it was to the nearest border, which way to go and whether you're getting warmer, and it opens the next clue: continent, coast and borders, languages, the capital's first letter, the outline. You have five pins. [[from steep|The week runs from the largest countries on Monday to the smallest on Saturday. ]]Rather earn your clues? Switch to Tiles before your first move. It counts for the same Mystery streak as the city.",
    "howto": [
     "Read the clue, then drop a pin on the map. You have five.",
-    "A pin inside the country, or just outside its border, finds it: within 50 km for a large country, 10 km for a small one. A miss shows the distance and the direction, and opens the next clue.",
-    "Find it on your first pin for 1,000 points. Each miss costs 200, or 250 on a Saturday.",
+    "A pin inside the country, or within about 30 km of its border, finds it. A miss shows the distance and the direction, and opens the next clue.",
+    "Find it on your first pin for 1,000 points. Each miss costs 200, or [[until steep|250]][[from steep|225]] on a Saturday.",
     "In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.",
     "Share your result. It shows how close each pin came, never the country."
    ],
@@ -86,7 +86,7 @@
    "howto": [
     "Read what counts as deep today, then the prompt.",
     "Type one country, or one capital, that fits.",
-    "It scores up to 1,000 fathoms by its place in the list. The ten tiniest countries count about halfway.",
+    "It scores up to 1,000 fathoms by its place in the list. The ten tiniest countries count about halfway[[from steep|, unless only they fit]].",
     "A wrong answer or a pass scores 0. Pass if you're stuck.",
     "Play all seven, for up to 7,000 fathoms.[[from steep| Monday's prompts are the easiest and Saturday's the hardest.]]"
    ],
@@ -114,7 +114,7 @@
    "title": "Crossings: a daily border-route geography game | Mapelago",
    "description": "Walk from one country to another overland, naming the countries in between. Shortest route is par. A free daily geography game from Mapelago.",
    "heading": "Cross the map, one border at a time.",
-   "explainer": "Two countries, joined by land. Name the ones in between until your chain links them, border to border. The colour of each guess shows how close it is to a shortest route, so the map warms up as you close in. Par is the fewest countries you need, and the routes get longer and less familiar toward Saturday. Only land borders count: no islands, and no borders that run through an exclave or an overseas territory, such as Kaliningrad or French Guiana.",
+   "explainer": "Two countries, joined by land. Name the ones in between until your chain links them, border to border. The colour of each guess shows how close it is to a shortest route, so the map warms up as you close in. Par is the fewest countries you need, and the routes get longer and less familiar toward Saturday. Only land borders count: no sea crossings. The daily leaves out Kaliningrad, Ceuta and Melilla, French Guiana, Hans Island and the disputed Israel–Syria line.",
    "howto": [
     "Read today's two countries and par, the fewest countries between them.",
     "Type a country you'd pass through. Any order works.",
@@ -147,12 +147,12 @@
    "title": "Ballast: a daily load-the-ship geography game | Mapelago",
    "description": "Load real country outlines onto a rocking ship without toppling them, and name each one for bonus points. A free daily geography game from Mapelago.",
    "heading": "Load the ship without tipping it over.",
-   "explainer": "Real country outlines, all at the same scale, come one at a time. Stack them on a rocking ship until the pile stands above the load line for two seconds. Daily Ballast is one run a day, the same cargo for everyone, and every level is harder than the last: more countries, a higher line, then swell, wind and long awkward shapes. You have three lives. Name the countries as you place them for bonus points. Thirty voyages and endless practice are there whenever you like.",
+   "explainer": "Real country outlines, all at the same scale, come one at a time. Stack them on a rocking ship until the pile stands above the load line for two seconds. Daily Ballast is one run a day, the same cargo for everyone. It gets harder as you climb: more countries, a narrower deck, then swell, wind and long awkward shapes. You have three lives. Name the countries as you place them for bonus points. Thirty voyages and endless practice are there whenever you like.",
    "howto": [
-    "Press and drag the country to move it. Tap it to turn it. Let go to drop it.",
+    "Press and drag the country to move it. Tap it to turn it. Let go to drop it.[[from steep| In the Daily it waits beside the ship, so bring it over the deck first.]]",
     "Hold the stack above the dashed line for two seconds to clear the level.",
-    "A country is lost only if it falls in the sea. Lose three from one load and it costs a life[[from steep|; on a Saturday, two]].",
-    "Name each country for 10 points.[[from steep| A wrong name costs 5; skipping is free.]]",
+    "A country is lost only if it falls in the sea. Lose three from one load[[from steep| (in the Daily on a Saturday, two)]], or run out of cargo below the line, and it costs a life.",
+    "Name each country for 10 points.[[from steep| In the Daily, a wrong name costs 5; skipping is free.]]",
     "On a voyage, answer a question to earn each country. You get three tries at every level.",
     "On a keyboard, the arrows move, Q and E turn, and Space drops."
    ],
