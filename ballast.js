@@ -70,7 +70,8 @@
   // From No. 17 Oceania sails with Asia: on its own it has only three countries big enough to load, so its cargo never changed.
   var GEN2 = ["Europe", "Africa", "Asia and Oceania", "Americas"];
   function region2(s) { var r = regionOf(s); return r === "Asia" || r === "Oceania" ? "Asia and Oceania" : r; }
-  function longness(s) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; s.p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); var w = x1 - x0, h = y1 - y0; return Math.max(w, h) / Math.max(1, Math.min(w, h)); }
+  // kept on the shape once worked out: every load since the game began is worked out on opening, so it is asked for very often
+  function longness(s) { if (s.lg) return s.lg; var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; s.p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); var w = x1 - x0, h = y1 - y0; return s.lg = Math.max(w, h) / Math.max(1, Math.min(w, h)); }
   function genLevel(seed, n, attempt, variant) {
     // a retry is the same level (same cargo, same line); "variant" is how the Daily steps past a cargo an earlier day had
     var v2 = seed >= 17, r = rng(seed * 7919 + n * 104729 + (variant || 0) * 977), order = shuffle(v2 ? GEN2.slice() : GEN_REGIONS.slice(0, 5), rng(seed * 13 + 5));
@@ -78,7 +79,7 @@
     var pool = SHAPES.filter(function (s) { return s.a >= 15000 && (region === "World" || (v2 ? region2(s) : regionOf(s)) === region); });
     var count = Math.min(10, 4 + Math.floor(n * 0.6));
     // the first two levels (the day's first nine pieces) use each region's best-known countries
-    // (from No. 15, and in practice) those first pieces are also compact: no long thin countries in the first minute
+    // (from No. 15, and in practice) those first pieces are also compact: no long thin countries in the first minute, where the region has enough others
     if (n <= 2 && seed !== 13 && seed !== 14) { var squat = pool.filter(function (s) { return longness(s) <= 1.6; }); if (squat.length >= count + 2) pool = squat; }
     if (n <= 2) { var known = pool.slice().sort(function (a, b) { return b.f - a.f; }).slice(0, 14); if (known.length >= count + 2) pool = known; }
     // pieces of similar size, around a random anchor
@@ -110,7 +111,7 @@
   }
   // The weekly arc (from No. 17): the same cargo, with the load line a little lower on Monday and a little higher on Saturday.
   function arc(day) { return day >= NR && window.MXS && MXS.weekLevel ? MXS.weekLevel(day) : null; }
-  // From No. 16 (scorecard 3: one tall piece could clear a level). From level 2 no piece reaches the line on its own: a
+  // From No. 16 (scorecard 3: one tall piece could clear a level). From level 2 no piece reaches the line on its own, by its area and shape: a
   // piece whose long side comes within 10% of it is swapped for the country nearest its size whose long side sits well under the line, from the same
   // region (where the region has none, the line is raised to just above that piece instead). And the line climbs steadily: it is a share of the cargo (the sum of the pieces' sizes) that grows 7% a level.
   var LINE_FROM = 16, lineMemo = {};
@@ -1076,6 +1077,7 @@
     $("#homeShareBtn").onclick = async function () { var t = $("#homeShareText").textContent, b = this; try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy result"; }, 1600); } catch (e) { window.prompt("Copy your result:", t); } };
     // a new day while the page is open: offer it, never interrupt a run
     setInterval(function () { if (today() !== dayNo && !dm) { $("#fresh").hidden = false; } else if (!$("#chart").hidden && save.results[dayNo]) $("#dailyNote").textContent = "Next climb in " + untilMidnight() + ". " + statsLine(); }, 30000);
+    if (window.MXS && MXS.newDay) MXS.newDay(function () { return !$("#play").hidden && !(RUN && RUN.mode === "daily" && RUN.lvl === 1 && S && !S.i && state === "aim"); });
     $("#chartList").addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b && !b.disabled) { RUN = null; start(LEVELS[+b.dataset.i]); } });
     renderChart();
     // first visit: the tutorial; then today's run, unless it's already played

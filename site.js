@@ -322,7 +322,14 @@
     }
     return "";
   }
-  window.MXS = { streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, nearly: nearly, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
+  // A page left open past midnight (0.15.90): back at it on a new day it opens the new day. The home page still said "Done for today" the
+  // next morning, and Crossings, Ballast and the Daily Voyage dealt yesterday's puzzle. busy() is true while a game is under way: that
+  // one is left alone. (Mystery and Atlas look after themselves.)
+  function newDay(busy) {
+    var born = today(), look = function () { if (!document.hidden && today() !== born && !(busy && busy())) location.reload(); };
+    document.addEventListener("visibilitychange", look); window.addEventListener("pageshow", look); window.addEventListener("focus", look);
+  }
+  window.MXS = { newDay: newDay, streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, nearly: nearly, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
 
   var CSS = '.mx-stats~.stats{display:none}.mx-risk{display:block;margin:0 0 10px;line-height:1.45;padding:8px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000);font-size:14px;font-weight:600}'
     + '.mx-risk a{color:inherit;font-weight:800}'

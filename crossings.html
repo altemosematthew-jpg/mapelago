@@ -1046,6 +1046,7 @@ a.act{text-decoration:none}
       s.onload = function () { drawMap(); }; document.head.appendChild(s);
     }
     countdown(); setInterval(countdown, 1000);
+    if (window.MXS && MXS.newDay) MXS.newDay(function () { return !G.over && (practice || G.steps.length > 0); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (drawn) drawMap(); });
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
       window.__cross = { P: function () { return P; }, G: function () { return G; }, daily: daily, name: nameOf, at: at, dist: dist, lists: getLists(), guess: guess, hint: hint, heat: heat, C: C };

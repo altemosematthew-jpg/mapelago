@@ -35,6 +35,12 @@ number at least two days ahead; saves, streaks and past days from every release 
     cleared, and at half of it on level 1, where Chile or Argentina had pushed it to 73% on a dozen days a year); each country waits beside the ship, so level 1 needs aiming; two lost to the sea no longer make a small load
     impossible; a full name typed counts on Continue.
   - Crossings and Ballast: the country typed in full comes first in the list.
+  - Found by a last look with fresh eyes, all live too: a page left open overnight now opens the new day when you come back
+    (the home page said "Done for today" the next morning), never in the middle of a game (MXS.newDay in site.js); Ballast's
+    board no longer covers its menu and result on a desktop; Crossings' finish map on a phone keeps every name; the map after an
+    answer shows a country across the date line once and large (Russia, Fiji, New Zealand, the United States); Mystery's tiles
+    keep their size when the window changes in Quick; the offline page's links work from any address; the Daily Voyage saves
+    the site for offline play like the other games.
   - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" at the foot of every game.
 - `node tools/playthrough.js` plays a Monday, a Wednesday and a Saturday of every game on the real pages with modelled players
   (review/playthrough.md); `node tools/difficulty.js` measures twelve weeks (review/difficulty.md).
@@ -45,8 +51,9 @@ number at least two days ahead; saves, streaks and past days from every release 
   cities; five coastal questions in facts-to-check.md (Rotterdam, Hamburg, Guangzhou, Jiangmen, Foshan); six
   districts in the city list to swap for cities (data-changes.md; the first is played in June 2027); Ballast's tilt on hard
   levels is drawn, not physical; and Ballast opens a little slower every day, live too, because each opening deals every day
-  since No. 1 again (measured with the processor slowed four times: a freeze of 0.45 s on No. 45, 1.5 s on No. 172 in May 2027,
-  3.6 s on No. 420 in January 2028). A stored list of the cargo already dealt, like daily-plan.js, would end that.
+  since No. 1 again (measured with the processor slowed four times: a freeze of about 0.4 s on No. 45, 0.9 s on No. 172 in May
+  2027, 2 s on No. 420 in January 2028; half of what it was, since each outline is now measured once). A stored list of the cargo
+  already dealt, like daily-plan.js, would end that.
 
 ### 0.15.89 (never merged; all of it is in 0.15.90)
 - Fixed in 0.15.89: the share picture (a stray comment in 0.15.88's site.js broke it in every game, and made the test suite

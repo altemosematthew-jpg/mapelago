@@ -98,6 +98,7 @@ const page = `<!DOCTYPE html>
   var d = new Date(Date.UTC(2026, 10, 14 + n - 1));
   document.getElementById("when").textContent = "No. " + n + ", " + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
   document.getElementById("hints").innerHTML = HINTS.map(function (h, i) { return '<li><span class="tile" style="background:var(--t' + h[0] + ',#dcedf5);color:var(--t' + h[0] + '-ink,#000)" aria-hidden="true">' + (i + 1) + "</span><b>" + h[1] + '</b><button type="button" data-i="' + i + '" aria-label="Show the hint: ' + h[1].toLowerCase() + '">Show</button><p class="out" id="h' + i + '" hidden></p></li>'; }).join("");
+  if (MXS.newDay) MXS.newDay(); // left open past midnight: the new day's hints
   document.getElementById("hints").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.i, p = document.getElementById("h" + i); p.textContent = HINTS[i][2]; p.hidden = false; p.tabIndex = -1; p.focus({ preventScroll: true }); b.remove(); };
 })();
 </script>

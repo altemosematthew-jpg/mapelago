@@ -2235,11 +2235,22 @@ async function page(b, url, opts = {}) {
         const r = await x.p.evaluate((html) => { document.open(); document.write(html); document.close(); return [...document.querySelectorAll("a[href]")].map((a) => new URL(a.href).pathname); }, html), nav = r.filter((h) => /\.html$/.test(h));
         check(r.length > 8 && r.every((h) => !/^\/games\/.+/.test(h)) && new Set(nav).size === nav.length, "offline page: its links work from any address, each game once", JSON.stringify(r)); await x.ctx.close();
       }
-      { // a finished voyage, the tab left open past midnight: back at it, today's is there; one under way is left alone
-        const x = await page(b, U + "daily.html", { clock: new Date("2026-12-28T23:50:00"), wait: 900 }), num = () => x.p.evaluate(() => [document.querySelector("#num").textContent, document.querySelector("#done").hidden]);
-        const back = async () => { await x.p.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange")); }).catch(() => {}); await x.p.waitForTimeout(900); };
-        const a = await num(); await back(); const same = await num(); await x.p.evaluate(() => { __dv.G().pts.push(25); }); await x.p.clock.runFor(20 * 60000); await back(); const mid = await num(); await x.p.evaluate(() => { __dv.G().pts.pop(); }); await back(); await x.p.waitForFunction(() => window.__dv).catch(() => {}); const next = await num();
-        check(/No\. 45/.test(a[0]) && /No\. 45/.test(same[0]) && /No\. 45/.test(mid[0]) && /No\. 46/.test(next[0]), "daily voyage: left open overnight, it opens the new day's voyage, but never in the middle of one", JSON.stringify([a, same, mid, next])); check(!x.p.errs.length, "daily voyage: no errors", x.p.errs.join(";")); await x.ctx.close();
+      { // left open past midnight: back at it, every page opens the new day (the home page still said "Done for today"); a game under way is left alone
+        const cross = () => { const P = __cross.P(), d = __cross.dist; __cross.guess(__cross.C.map((_, k) => k).find((k) => d[P.from][k] === 1 && d[k][P.to] === d[P.from][P.to] - 1)); }, voyage = { "dailycity:dailyvoyage:v1": JSON.stringify({ results: { 45: { score: 70, pts: [20, 20, 20, 10] } } }) }, seen = [];
+        for (const [name, f, store, touch, sign, stays] of [
+          ["the home page", "", voyage, null, () => document.querySelector("#dvLine").textContent], ["the Daily Voyage, finished", "daily.html", voyage, null, () => document.querySelector("#num").textContent], ["the Daily Voyage, untouched", "daily.html", null, null, () => document.querySelector("#num").textContent],
+          ["the Daily Voyage, under way", "daily.html", null, () => { __dv.G().pts.push(25); }, () => document.querySelector("#num").textContent, true], ["Crossings, untouched", "crossings.html", null, null, () => document.querySelector("#num").textContent], ["Crossings, under way", "crossings.html", null, cross, () => document.querySelector("#num").textContent, true],
+          ["Ballast, untouched", "ballast.html", { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, null, () => __ballast.L().list.join()], ["Ballast, under way", "ballast.html", { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, () => { __ballast.flat(); __ballast.drop(); __ballast.settle(); }, () => __ballast.L().list.join(), true],
+          ["Ballast's menu", "ballast.html", { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: { 45: { score: 500, cleared: 3 } }, levels: {} }) }, null, () => String(document.querySelector("#chart").hidden)], ["the hints", "hints.html", null, null, () => document.querySelector("#when").textContent]]) {
+          const x = await page(b, U + f, { clock: new Date("2026-12-28T23:50:00"), storage: store || undefined, wait: 700 }), back = async () => { await x.p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))).catch(() => {}); await x.p.waitForTimeout(700); };
+          if (touch) await x.p.evaluate(touch); const a = await x.p.evaluate(sign); await back(); const same = await x.p.evaluate(sign); await x.p.clock.fastForward(8 * 36e5); await back(); const c = await x.p.evaluate(sign);
+          if (a !== same || (stays ? c !== a : c === a)) seen.push([name, a, same, c]); if (x.p.errs.length) seen.push([name, x.p.errs.join(";")]); await x.ctx.close();
+        }
+        check(!seen.length, "left open overnight, every page opens the new day, but never in the middle of a game", JSON.stringify(seen));
+      }
+      { // Atlas in the Postcard look: the counter line fits a small phone at a four-digit score
+        const x = await page(b, U + "fathoms.html#day-20", { ctx: { viewport: { width: 375, height: 667 } }, wait: 600 }), w = await x.p.evaluate(() => { document.documentElement.setAttribute("data-look", "postcard"); const s = document.querySelectorAll(".stat b"); if (s.length > 1) { s[0].textContent = "7"; s[1].textContent = "6,439"; } return [document.documentElement.scrollWidth, innerWidth, Math.round(document.querySelector(".status").scrollWidth - document.querySelector(".status").clientWidth), s.length]; });
+        check(w[0] <= w[1] && w[2] <= 0 && w[3] > 1, "atlas: in the Postcard look the counter line fits a small phone", JSON.stringify(w)); await x.ctx.close();
       }
     }
     // ---- vx end ----
