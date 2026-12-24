@@ -17,7 +17,7 @@ const ALL = D.C.concat(P.C), by = {}; ALL.forEach((c) => { by[c[0]] = c; }); con
 const adj = {}; D.E.forEach(([a, b]) => { (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); });
 // ---------- the Daily Voyage: expected points at each stop ----------
 function voyage(r, t) {
-  const sat = t % 7 === 5, p = D.P[r[0]], c = ccOf(p[1]), a = SURE.has(p[0]), b = ROUGHLY.has(p[0]), k = a ? 0.95 : Math.max(b ? 0.85 : 0, c ? known(c) : 0.45), own = a ? 0.8 : b ? 0.5 : 0.2, err = Math.max(60, 0.36 * Math.sqrt(c ? by[c][3] : 2e4)), pt = (d) => Math.exp(-d / 500);
+  const sat = t % 7 === 5, p = D.P[r[0]], c = ccOf(p[1]), a = SURE.has(p[0]), b = ROUGHLY.has(p[0]), k = a ? 0.95 : Math.max(b ? 0.85 : 0, c ? known(c) : 0.45), own = a ? 0.8 : b ? 0.5 : 0.2, err = Math.max(60, 0.36 * Math.sqrt(c ? by[c][3] : 2e4)), pt = (d) => Math.exp(-d / (sat ? 175 : 290));
   const pin = 25 * (k * (own * pt(90) + (1 - own) * pt(err)) + (1 - k) * pt(1800));
   const v = t % 2 === 0 ? (n) => CITY.find((x) => x[0] === n)[2] : (x) => by[x][3], q = Math.max(v(r[1]), v(r[2])) / Math.min(v(r[1]), v(r[2])), pair = 25 * (0.5 + 0.5 * Math.min(1, q - 1));
   const two = (kn) => kn * 25 + (1 - kn) * (sat ? 25 / 4 : 25 / 4 + 0.25 * 12), links = adj[r[3]].filter((x) => adj[r[4]].includes(x)), cross = two(Math.min(known(r[3]), known(r[4])) * 0.6 + Math.max(...links.map(known)) * 0.3);

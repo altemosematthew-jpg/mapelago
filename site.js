@@ -208,7 +208,7 @@
   // No. 1 was a Saturday. Monday is the gentlest day and Saturday the hardest; f scales a game's one difficulty dial
   // (above 1 is easier). A game that follows the arc sets window.MX_ARC and its header says the day's level in words.
   function weekLevel(n) { return [["Sun", "medium", 1], ["Mon", "gentlest", 1.3], ["Tue", "easy", 1.2], ["Wed", "fairly easy", 1.1], ["Thu", "medium", 1], ["Fri", "hard", 0.9], ["Sat", "hardest", 0.8]].map(function (w) { return { day: w[0], word: w[1], f: w[2] }; })[(6 + n - 1) % 7]; }
-  function arcLabel() { var a = window.MX_ARC, n = document.getElementById("num"); if (a && n && n.textContent && n.textContent.indexOf(a.word) < 0 && /No\. \d+/.test(n.textContent)) n.textContent = n.textContent.replace(/(No\. \d+)/, "$1 \u00b7 " + a.day + " \u00b7 " + a.word); }
+  function arcLabel() { var a = window.MX_ARC, n = document.getElementById("num"); if (a && n && n.textContent && n.textContent.indexOf(a.word) < 0 && /No\. \d+/.test(n.textContent) && !/archive/.test(n.textContent)) /* an archive puzzle says its own day's level, not today's */ n.textContent = n.textContent.replace(/(No\. \d+)/, "$1 \u00b7 " + a.day + " \u00b7 " + a.word); }
 
   // ---------- the steeper week ----------
   // The first puzzle played by scorecard 6's harder rules: Mystery country by size, Crossings' par by weekday, a stricter
@@ -285,7 +285,39 @@
       if (sp.innerHTML !== html) sp.innerHTML = html;
     }
   }
-  window.MXS = { streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
+  // No trick prompts (scorecard 6). In Atlas and in the Daily Voyage's naming stop, from STEEP on, an answer that turns on a
+  // technicality, a dispute or on what counts as "official" costs nothing: the game says why and asks again.
+  // Every sentence below has its source in review/atlas-prompts.md.
+  var ALMOST = [
+    [/exactly one land neighbour/, { CA: "Canada also meets Denmark, on Hans Island.", DK: "Denmark also meets Canada, on Hans Island.", MA: "Morocco also meets Spain, at Ceuta and Melilla." }],
+    [/French is an official/, { MU: "French is widely used in Mauritius, but it isn't official there.", LB: "French is widely used in Lebanon, but only Arabic is official.", DZ: "French is widely used in Algeria, but it isn't official.", MA: "French is widely used in Morocco, but it isn't official.", TN: "French is widely used in Tunisia, but only Arabic is official.", IT: "French is official in the Aosta Valley, not in all of Italy." }],
+    [/English is an official/, { ER: "Eritrea's constitution names no official language.", SD: "Sources differ on English in Sudan.", MG: "English was official in Madagascar only from 2007 to 2010.", MY: "Malaysia's official language is Malay.", BN: "Brunei's official language is Malay.", LK: "English is Sri Lanka's link language, not an official one." }],
+    [/Arabic is an official/, { ER: "Eritrea's constitution names no official language.", IL: "Arabic has had a special status in Israel since 2018, but it isn't official." }],
+    [/Swahili is an official/, { CD: "Swahili is a national language in DR Congo, but only French is official." }],
+    [/Russian is an official/, { TJ: "Tajikistan's official language is Tajik." }],
+    [/German is an official/, { NA: "German is widely recognised in Namibia, but only English is official.", IT: "German is official in South Tyrol, not in all of Italy." }],
+    [/Italian is an official/, { SI: "Italian is official in a few of Slovenia's coastal towns, not in the whole country.", HR: "Italian is official in parts of Istria, not in all of Croatia." }],
+    [/Spanish is an official/, { BZ: "Spanish is widely spoken in Belize, but English is the official language." }],
+    [/uses the US dollar/, { KH: "US dollars are common in Cambodia, but its currency is the riel.", BS: "US dollars are common in the Bahamas, but its currency is the Bahamian dollar.", LB: "US dollars are common in Lebanon, but its currency is the pound.", SO: "US dollars are common in Somalia, but its currency is the shilling." }]
+  ];
+  // countries on the edge of two continents, with the one the games don't count them in
+  var EDGE = { GE: "Europe", AM: "Europe", AZ: "Europe", KZ: "Europe", CY: "Asia", EG: "Asia", TL: "Oceania", ID: "Oceania" };
+  // land without inland water, in km², where leaving the water out changes who is bigger (the figures the games show include it)
+  var DRY = { BS: 10010, GM: 10120, GW: 28120, JM: 10831, LB: 10230 };
+  function withThe(n) { return (/^(Bahamas|Central African Republic|Comoros|Czech Republic|Democratic Republic of the Congo|Dominican Republic|Gambia|Maldives|Marshall Islands|Netherlands|Philippines|Republic of the Congo|Seychelles|Solomon Islands|United Arab Emirates|United Kingdom|United States)$/.test(n) ? "the " : "") + n; }
+  // c: the country named, { cc, name, continent, area }. there(continent): would the prompt take it if it lay in that continent?
+  // sized(name): the country a size prompt compares with. Returns the reason, or "" when the answer is simply wrong.
+  function nearly(ask, c, there, sized) {
+    var hit = ALMOST.filter(function (x) { return x[1][c.cc] && x[0].test(ask); })[0], up = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }, m, o;
+    if (hit) return hit[1][c.cc];
+    if (EDGE[c.cc] && there(EDGE[c.cc])) return up(withThe(c.name)) + " counts as " + c.continent + " here.";
+    if ((m = /covers (?:more|less) land than (?:the )?(.+)\.$/.exec(ask)) && (o = sized(m[1])) && o.cc !== c.cc) {
+      if (Math.abs(o.area - c.area) < o.area * 0.05) return up(withThe(c.name)) + " and " + withThe(o.name) + " are almost the same size.";
+      if ((o.area - c.area) * ((DRY[o.cc] || o.area) - (DRY[c.cc] || c.area)) < 0) { var big = o.area > c.area ? o : c; return up(withThe(big.name)) + " is larger than " + withThe(big === o ? c.name : o.name) + " only if you count its water."; }
+    }
+    return "";
+  }
+  window.MXS = { streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, nearly: nearly, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
 
   var CSS = '.mx-stats~.stats{display:none}.mx-risk{display:block;margin:0 0 10px;line-height:1.45;padding:8px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000);font-size:14px;font-weight:600}'
     + '.mx-risk a{color:inherit;font-weight:800}'
@@ -1010,7 +1042,7 @@
   // answer is; it never appears before the answer.
   var MXMAP = (function () {
     var feats = null, byName = {}, waiting = [];
-    var ALIAS = { "united states": "united states of america", "usa": "united states of america", "czech republic": "czechia", "ivory coast": "côte d'ivoire", "cote d'ivoire": "côte d'ivoire", "dr congo": "dem. rep. congo", "democratic republic of the congo": "dem. rep. congo", "republic of the congo": "congo", "central african republic": "central african rep.", "south sudan": "s. sudan", "bosnia and herzegovina": "bosnia and herz.", "dominican republic": "dominican rep.", "equatorial guinea": "eq. guinea", "eswatini": "eswatini", "north macedonia": "macedonia", "solomon islands": "solomon is.", "western sahara": "w. sahara", "türkiye": "turkey", "turkiye": "turkey", "east timor": "timor-leste", "cabo verde": "cape verde", "the bahamas": "bahamas", "the gambia": "gambia", "burma": "myanmar", "turkiye": "turkey", "türkiye (turkey)": "turkey" };
+    var ALIAS = { "port of spain": "trinidad and tobago", /* the capital, not Spain */ "united states": "united states of america", "usa": "united states of america", "czech republic": "czechia", "ivory coast": "côte d'ivoire", "cote d'ivoire": "côte d'ivoire", "dr congo": "dem. rep. congo", "democratic republic of the congo": "dem. rep. congo", "republic of the congo": "congo", "central african republic": "central african rep.", "south sudan": "s. sudan", "bosnia and herzegovina": "bosnia and herz.", "dominican republic": "dominican rep.", "equatorial guinea": "eq. guinea", "eswatini": "eswatini", "north macedonia": "macedonia", "solomon islands": "solomon is.", "western sahara": "w. sahara", "türkiye": "turkey", "turkiye": "turkey", "east timor": "timor-leste", "cabo verde": "cape verde", "the bahamas": "bahamas", "the gambia": "gambia", "burma": "myanmar", "turkiye": "turkey", "türkiye (turkey)": "turkey" };
     function load(cb) {
       if (window.__WORLD) return cb();
       waiting.push(cb); if (waiting.length > 1) return;

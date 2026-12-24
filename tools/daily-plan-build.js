@@ -18,6 +18,12 @@ function piece(s, at, o, c) { let d = 0, q = null; for (let j = at; j < s.length
 
 // ---------- countries: the table, with the 13 that daily-data.js dropped ----------
 const U = (0, eval)(piece(atlas, atlas.indexOf('[{cc:"'), "[", "]")), un = {};
+// the corrections Atlas applies to its own table from No. 14 (Lebanon's only official language is Arabic, Mongolia's capital's name ...),
+// with the size of every country's largest city: daily-data.js has none for 40 of them, so "the smaller the biggest city, the
+// more it scores" fell back on the alphabet there, and Burundi came out as the deepest answer of all
+const FIX = (0, eval)("(" + piece(atlas, atlas.indexOf('var F={"UZ"') + 6, "{", "}") + ")"), CITYF = {};
+U.forEach((x) => { const f = FIX[x.cc] || {}; ["langs", "capital", "fame"].forEach((k) => { if (f[k]) x[k] = f[k]; }); });
+D.C.forEach((c) => { const f = (FIX[c[0]] || {}).fame; if (f && f !== c[4]) c[4] = CITYF[c[0]] = f; });
 site.match(/"(AF=[^"]+)"\.split/)[1].split(";").forEach((x) => { const [k, v] = x.split("="); un[k] = +v; });
 // as in Atlas from MXS.steep: Timor-Leste by its own name and in Asia, Tuvalu and Kosovo in, and two short borders its table lacked
 { const at = {}, tl = U.find((x) => x.cc === "TL"); tl.name = "Timor-Leste"; tl.continent = "Asia"; if (!U.some((x) => x.cc === "TV")) U.push({ cc: "TV", cid: 798, name: "Tuvalu", continent: "Oceania", capital: "Funafuti", langs: ["English", "Tuvaluan"], area: 26, coast: "island", next: [], fame: 0 }); U.push({ cc: "XK", cid: -383, name: "Kosovo", continent: "Europe", capital: "Pristina", langs: ["Albanian", "Serbian"], area: 10905, coast: "landlocked", next: [], fame: 204925 }); U.forEach((x) => { at[x.cc] = x; });
@@ -49,7 +55,7 @@ const cityRank = {}; /* the order of the city list: by fame */ D.P.filter((p) =>
 const SURE = new Set(["London", "Paris", "New York City", "Los Angeles", "Washington, D.C.", "Rome", "Tokyo", "Cairo", "Giza", "Great Pyramid of Giza", "Great Sphinx of Giza", "Dubai", "Singapore", "Sydney", "Sydney Opera House", "Bondi Beach", "Cape Town", "Rio de Janeiro", "Istanbul", "Hagia Sophia", "Moscow", "Venice", "Statue of Liberty", "Times Square", "Empire State Building", "Key West", "Rock of Gibraltar", "Panama Canal", "Barcelona", "Sagrada Família", "Madrid", "Berlin", "Athens", "Alcatraz Island", "Disneyland", "White Cliffs of Dover", "Dublin", "Amsterdam", "Lisbon"]);
 const ROUGHLY = new Set(["Chicago", "Houston", "Philadelphia", "Phoenix", "San Antonio", "Las Vegas", "New Orleans", "Space Needle", "Everglades", "Cape Cod", "Denali", "Gateway Arch", "Area 51", "Lake Tahoe", "Yosemite Valley", "Yellowstone Lake", "Mount Rainier", "Waikiki", "Haleakalā", "Grand Teton", "Beijing", "Shanghai", "Mumbai", "New Delhi", "Delhi", "Kolkata", "Osaka", "Kyoto", "Hokkaido", "Melbourne", "Brisbane", "Perth", "Alice Springs", "Great Barrier Reef", "São Paulo", "Sao Paulo", "Buenos Aires", "Mexico City", "Cancún", "Cabo San Lucas", "Lima", "Cusco", "Santiago", "Jakarta", "Seoul", "Bangkok", "Phuket", "Karachi", "Lahore", "Islamabad", "K2", "Johannesburg", "Durban", "Nairobi", "Lagos", "Casablanca", "Marrakesh", "Alexandria", "Saint Petersburg", "Vladivostok", "Vancouver", "CN Tower", "Montreal", "Ottawa", "Banff", "Goa", "Dead Sea", "Florence", "Pompeii", "Nice", "Cannes", "Mont Blanc", "Ibiza", "Mallorca", "Seville", "Porto", "Manchester", "Liverpool", "Oxford", "Cambridge", "Hanoi", "Ho Chi Minh City", "Tehran", "Riyadh", "Jeddah", "Medina", "Hamburg", "Frankfurt", "Cologne Cathedral", "Ankara", "Atacama Desert", "Torres del Paine", "Capri", "Sardinia", "Boracay", "Havana"]);
 function pinEase(i) { const p = D.P[i], cc = ccOf(p[1]), a = SURE.has(p[0]), b = ROUGHLY.has(p[0]), k = a ? 0.95 : Math.max(b ? 0.85 : 0, cc ? known(cc) : 0.45), area = cc ? by[cc][3] : 2e4, cap = cc && u[cc] && u[cc].capital === p[0];
-  const own = a ? 0.8 : b ? 0.5 : cap ? 0.35 : 0.1, err = Math.max(60, 0.36 * Math.sqrt(area)), pt = (d) => Math.exp(-d / 500);
+  const own = a ? 0.8 : b ? 0.5 : cap ? 0.35 : 0.1, err = Math.max(60, 0.36 * Math.sqrt(area)), pt = (d) => Math.exp(-d / 290); // daily.js: about half marks at 200 km
   return k * (own * pt(90) + (1 - own) * pt(err)) + (1 - k) * pt(1800); }
 
 // ---------- 2. Bigger: how far apart the pair is (daily.js's own window for the day) ----------
@@ -59,12 +65,19 @@ const pool = (list, ease) => { const l = list.map((x) => [x, ease(x)]).sort((a, 
 const famous = pool(D.C.filter((c) => !c[6]).concat(C2.filter((c) => !c[6])).sort((a, b) => b[4] - a[4]).slice(0, 130), (c) => known(c[0]) + Math.min(0.25, Math.sqrt(c[3]) / 12000));
 const bigCity = CITY.filter((c) => c[0] !== "Macau" && CITY.filter((x) => x[0] === c[0]).length === 1).sort((a, b) => b[2] - a[2]).slice(0, 230);
 const cities = pool(bigCity, (c) => { const k = ccOf(c[1]); return (k ? known(k) : 0.4) + (k && u[k] && u[k].capital === c[0] ? 0.45 : 0) + Math.min(0.5, c[2] / 3e7); });
+// Countries with a lot of inland water. The areas used are totals, lakes included; by land alone a close pair can come out the
+// other way round (Finland and Poland, Uganda and Belarus). So these are paired only when the gap is wide. An editor's list:
+// it only leaves pairs out, no figure from it is shown.
+const WET2 = new Set("FI SE CA UG MW RW BI ET ER CO GY LR NL GW GM BS".split(" ")), WET1 = new Set("US RU NO IN BD VN TZ KE CD GH NI AZ KG UZ TM IR EE LV LT IS AL SR UA HU RO DE PL DK CH JP KR SN JM LB CN MX TR PG KH LA BZ".split(" "));
+const wet = (a, b) => { const q = Math.max(a[3], b[3]) / Math.min(a[3], b[3]); return q < ([a, b].some((c) => WET2.has(c[0])) ? 1.25 : [a, b].some((c) => WET1.has(c[0])) ? 1.08 : 1); };
 function pair(from, val, key, H, used, recent) { const [lo, hi] = win(H), list = from(H); for (let t = 0; t < 60000; t++) { const a = list[Math.floor(rnd() * list.length)], b = list[Math.floor(rnd() * list.length)], q = Math.max(val(a), val(b)) / Math.min(val(a), val(b)); if (a === b || q < lo || q > hi || key(a, b) === null) continue; const k = key(a, b); if (used.has(k) || (t < 40000 && (recent.has(a[0]) || recent.has(b[0])))) continue; used.add(k); return [a, b]; } throw new Error("no pair for H=" + H); }
 
 // ---------- 3. Crossing: two countries with one between, by how well known all three are ----------
-const cross = []; const cc = Object.keys(adj).sort();
+// The game's borders leave out exclaves and overseas parts, as Crossings does and says. Here nothing says so, and Russia does
+// meet Poland and Lithuania, at Kaliningrad: a question is dropped when its two ends touch that way, or a wrong choice does.
+const cross = []; const cc = Object.keys(adj).sort(), meets = (x, y) => adj[x].includes(y) || !!u[x] && u[x].next.includes(y) || !!u[y] && u[y].next.includes(x);
 for (let i = 0; i < cc.length; i++) for (let j = i + 1; j < cc.length; j++) { const a = cc[i], b = cc[j]; if (adj[a].includes(b)) continue; const links = adj[a].filter((x) => adj[b].includes(x)); if (!links.length || links.length > 2) continue;
-  const wrong = [...new Set(adj[a].concat(adj[b]))].filter((x) => !links.includes(x) && x !== a && x !== b); if (wrong.length < 3) continue;
+  const wrong = [...new Set(adj[a].concat(adj[b]))].filter((x) => !links.includes(x) && x !== a && x !== b); if (wrong.length < 3 || meets(a, b) || wrong.some((x) => meets(x, a) && meets(x, b))) continue;
   cross.push({ a, b, wrong: wrong.length, ease: known(a) + known(b) + Math.max(...links.map(known)) + (a === "RU" || b === "RU" || a === "CN" || b === "CN" ? 0.05 : 0) }); }
 
 // ---------- 4a. a naming prompt: how many right answers come to mind (as MxEase in fathoms.html) ----------
@@ -84,7 +97,7 @@ CONT.forEach((c) => { const l = inC(c).sort((p, q) => A(q) - A(p)); l.forEach((x
   prompt(`Name a country in ${c} that covers more land than ${say(x.name)}.`, l.filter((o) => A(o) > A(x)).map((o) => o.cc), 0.7); prompt(`Name a country in ${c} that covers less land than ${say(x.name)}.`, l.filter((o) => A(o) < A(x)).map((o) => o.cc), 0.6); }); });
 
 // ---------- 4b. which came first: how well a player can place the event ----------
-const NAMES = U.map((x) => [x.name, x.cc]).concat([["American", "US"], ["Britain", "GB"], ["British", "GB"], ["German", "DE"], ["French", "FR"], ["Russian", "RU"], ["Soviet", "RU"], ["Berlin", "DE"], ["Ottoman", "TR"], ["Turkiye", "TR"], ["Austria", "AT"], ["Korea", "KR"], ["Hong Kong", "CN"], ["Panama Canal", "PA"], ["Suez", "EG"], ["Yugoslavia", "RS"], ["Czechoslovakia", "CZ"], ["Hawaii", "US"], ["Alaska", "US"], ["Texas", "US"]]);
+const NAMES = U.map((x) => [x.name, x.cc]).concat([["American", "US"], ["Britain", "GB"], ["British", "GB"], ["German", "DE"], ["French", "FR"], ["Russian", "RU"], ["Soviet", "RU"], ["Berlin", "DE"], ["Ottoman", "TR"], ["Türkiye", "TR"], ["Austria", "AT"], ["Korea", "KR"], ["Hong Kong", "CN"], ["Panama Canal", "PA"], ["Suez", "EG"], ["Yugoslavia", "RS"], ["Czechoslovakia", "CZ"], ["Hawaii", "US"], ["Alaska", "US"], ["Texas", "US"]]);
 const events = D.F.map((f, i) => i).filter((i) => { const f = D.F[i]; return f && !f[2] && !/\b(1[89]|20)\d\d\b/.test(f[1]); });
 const WELL = /Berlin Wall|reunif|Hong Kong|Suez Canal|Panama Canal opens|control of Panama Canal|Soviet Union (formed|formally)|Czechoslovakia (declares|splits|is)|British India partitioned|Bangladesh|State of Israel|buys Alaska|Louisiana|Texas|Hawaii|Irish Free State|Commonwealth of Australia|Korean armistice|Vatican City|Dominion of Canada|South Sudan becomes|Eritrea becomes|Persia asks|Istanbul|Constantinople|Saigon|Leningrad|Stalingrad|Petrograd|Bombay|Mumbai|Madras|Calcutta|Ceylon becomes|Zaire|Zimbabwe becomes|Burkina|Eswatini|Swaziland renamed|North Macedonia|Brasilia (replaces|becomes)|Republic of China|People's Republic|Turkey (proclaimed|becomes)|Kosovo declares|Montenegro (declares|becomes)|Yugoslavia (breaks|dissol)|annexes Crimea|Crimea|Union of South Africa|Kristiania|Peking|Edo|Kingdom of Italy|German Empire|Alaska|Statehood|50th|49th|48th/;
 const DUSTY = /Khanate|Emirate|Treaty|treaty|Protocol|protocol|Convention|boundary|cedes|ceded|assigned|protectorate|mandate|SSR|oblast|Oblast|autonomous|province|Province|region|Region|department|canton|Canton|Strip|Dam|Bridge|Tunnel|polder|valley|joint rule|khanates|Corridor|Conference|arbitration|replaces|merges|districts?|transferred|transfers|Territory|free association|trusteeship|Colony|captures?|split into|comes back into use|stops being used|Confederation|formally becomes part/;
@@ -114,7 +127,7 @@ for (let t = 0; t < DAYS; t++) {
   const pin = take(pinPile[w], (i) => fresh(lastC, D.P[i][1], t, 6) && fresh(lastPlace, D.P[i][0], t, 60)); lastC[D.P[pin][1]] = lastPlace[D.P[pin][0]] = t; today.add(D.P[pin][0]); row.push(pin);
   // the pair: cities and countries in turn
   const recent = new Set(S.slice(-9).flatMap((r) => r.names)), cityDay = t % 2 === 0;
-  const pr = cityDay ? pair(cities, (c) => c[2], (a, b) => (a[1] === b[1] || today.has(a[0]) || today.has(b[0]) ? null : [a[0], b[0]].sort().join()), H, usedPair, recent) : pair(famous, (c) => c[3], (a, b) => [a[0], b[0]].sort().join(), H, usedPair, recent);
+  const pr = cityDay ? pair(cities, (c) => c[2], (a, b) => (a[1] === b[1] || today.has(a[0]) || today.has(b[0]) ? null : [a[0], b[0]].sort().join()), H, usedPair, recent) : pair(famous, (c) => c[3], (a, b) => (wet(a, b) ? null : [a[0], b[0]].sort().join()), H, usedPair, recent);
   row.push(pr[0][0], pr[1][0]);
   const cr = take(crossPile[w], (x) => (H >= 0.5 || x.wrong >= 4) && fresh(lastC, "x" + x.a, t, 8) && fresh(lastC, "x" + x.b, t, 8)); lastC["x" + cr.a] = lastC["x" + cr.b] = t; row.push(cr.a, cr.b);
   if (t % 3 === 0) row.push(take(promptPile[w], () => true));
@@ -124,8 +137,8 @@ for (let t = 0; t < DAYS; t++) {
   else { const m = take(markPile[w], (i) => fresh(lastPlace, D.P[i][0], t, 45)); lastPlace[D.P[m][0]] = t; row.push(m); }
   S.push({ row, names: [pr[0][0], pr[1][0]] });
 }
-const quoted = JSON.stringify({ C: C2, Q: Q.map((q) => [q[0], q[1].join(" ")]), S: S.map((s) => s.row) });
-fs.writeFileSync(path.join(R, "daily-plan.js"), "// The Daily Voyage's stops from MXS.steep on, one row a day for 60 weeks, then round again. Written by tools/daily-plan-build.js\n// from the site's own tables; do not edit by hand. C: countries daily-data.js left out. Q: naming prompts. S: [pin, the pair, the\n// crossing's two ends, then a prompt, two events or a marked city].\nwindow.DVPLAN=" + quoted + ";\n");
+const quoted = JSON.stringify({ C: C2, F: CITYF, Q: Q.map((q) => [q[0], q[1].join(" ")]), S: S.map((s) => s.row) });
+fs.writeFileSync(path.join(R, "daily-plan.js"), "// The Daily Voyage's stops from MXS.steep on, one row a day for 60 weeks, then round again. Written by tools/daily-plan-build.js\n// from the site's own tables; do not edit by hand. C: countries daily-data.js left out. F: each largest city's size, as in Atlas. Q: naming prompts. S: [pin, the pair, the\n// crossing's two ends, then a prompt, two events or a marked city].\nwindow.DVPLAN=" + quoted + ";\n");
 console.log("pins", pins.length, "crossings", cross.length, "prompts", Q.length, "events", events.length, "marks", marks.length, "| missing countries", C2.map((c) => c[0]).join(" "), "|", Math.round(fs.statSync(path.join(R, "daily-plan.js")).size / 1024) + " KB");
 const nm = (i) => D.P[i][0] + ", " + D.P[i][1], fmt = (r, t) => [nm(r[0]), r[1] + "/" + r[2], r[3] + "-" + r[4], t % 3 === 0 ? Q[r[5]][0] + " [" + Q[r[5]][1].length + "]" : t % 3 === 1 ? D.F[r[5]].slice(0, 2).join(" ") + " | " + D.F[r[6]].slice(0, 2).join(" ") : nm(r[5])].join(" || ");
 if (process.argv[2]) S.slice(0, +process.argv[2]).forEach((s, t) => console.log(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][t % 7], fmt(s.row, t)));

@@ -44,10 +44,10 @@ html:not([data-look]) h1,html:not([data-look]) h2{font-family:var(--title);font-
 :is(html[data-look="chart"],html:not([data-look])) .ink-frame,html:not([data-look]) .ink-frame{border-color:transparent!important;border-image:url(ink/frame.svg) 12 stretch;border-image-outset:5px;border-radius:2px}
 
 /* 5. captions: instructions and feedback in cream comic caption boxes */
-:is(html[data-look="chart"],html:not([data-look])) .lede,:is(html[data-look="chart"],html:not([data-look])) .ink-cap,:is(html[data-look="chart"],html:not([data-look])) #say:not(:empty),:is(html[data-look="chart"],html:not([data-look])) .toast,:is(html[data-look="chart"],html:not([data-look])) #toast{
+:is(html[data-look="chart"],html:not([data-look])) .lede,:is(html[data-look="chart"],html:not([data-look])) .ink-cap,:is(html[data-look="chart"],html:not([data-look])) #say:not(:empty),:is(html[data-look="chart"],html:not([data-look])) #dwhy:not(:empty),:is(html[data-look="chart"],html:not([data-look])) .toast,:is(html[data-look="chart"],html:not([data-look])) #toast{
   background:#EFE6CF;color:#14110d;font-family:var(--hand);font-size:.98em;letter-spacing:.01em;line-height:1.18;
   border:2px solid transparent;border-image:url(ink/frame-ink.svg) 12 stretch;border-image-outset:4px;border-radius:0;box-shadow:3px 3px 0 #000;padding:4px 9px}
-:is(html[data-look="chart"],html:not([data-look])) .lede a,:is(html[data-look="chart"],html:not([data-look])) .ink-cap a{color:#7a2d1c}
+:is(html[data-look="chart"],html:not([data-look])) .lede a,:is(html[data-look="chart"],html:not([data-look])) .ink-cap a,:is(html[data-look="chart"],html:not([data-look])) #say a{color:#7a2d1c}
 
 /* 6. buttons: rust for the main action, a hard black offset shadow; the rest cream-lined */
 :is(html[data-look="chart"],html:not([data-look])) .act,:is(html[data-look="chart"],html:not([data-look])) button.go,:is(html[data-look="chart"],html:not([data-look])) .go,:is(html[data-look="chart"],html:not([data-look])) #dvGo{font-family:var(--title);font-weight:400;letter-spacing:.05em;text-transform:none;font-style:normal}

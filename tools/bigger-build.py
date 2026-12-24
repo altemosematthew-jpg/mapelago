@@ -8,7 +8,7 @@ v = re.search(r"site\.js\?v=([0-9.]+)", f).group(1)
 head = f[:f.find("</style>")]
 T = "Bigger? Which city has more people, which country more land | Mapelago"
 DESC = "Ten pairs a day, cities and countries in turn: tap the one with more people, or the one with more land. Free, one minute, the same for everyone."
-head = head.replace("fathoms.html", "bigger.html").replace("og-fathoms.png", "og-bigger.png")
+head = head.replace("fathoms.html", "bigger.html").replace("og-atlas.jpg", "og-bigger.png")
 head = re.sub(r"<title>[^<]*</title>", "<title>" + T + "</title>", head)
 head = re.sub(r'(og:title" content=")[^"]*', r"\g<1>" + T, head)
 head = re.sub(r'(name="description" content=")[^"]*', r"\g<1>" + DESC, head)
@@ -26,7 +26,7 @@ head = head.replace("<head>\n", """<head>
 head = re.sub(r'"name":"(?:Fathoms|Atlas)"', '"name":"Bigger?"', head)
 # Atlas-only rules in Fathoms' head stay out of Bigger? (0.15.88: the bigger reveal map; the seven-box progress row)
 head = head.replace("/* scorecard 6: a bigger answer map after each reveal */\nbody canvas.mx-mini{height:160px}\n@media (max-height:700px){body canvas.mx-mini{height:120px}}\n", "")
-head = head.replace('content="Atlas on Mapelago:', 'content="Bigger? on Mapelago:')
+head = re.sub(r'(og:image:alt" content=")[^"]*', r"\g<1>Bigger city? on Mapelago: a turtle and the words Which city has more people?", head)
 head = head.replace(".dots{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))", ".dots{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr))")
 head = re.sub(r'("description":")[^"]*(")', lambda m: m.group(1) + DESC + m.group(2), head, count=1)
 CSS = r"""

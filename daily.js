@@ -16,7 +16,7 @@
   // place, crossing, pair, prompt and event once in 60 weeks, the easiest on Mondays and the hardest on Saturdays. Drawn at
   // random, a place came back every three days or so. The plan also brings the 13 countries daily-data.js had left out.
   var STEEP = N >= ((window.MXS && MXS.steep) || 45) && N < 1e5, DAY = STEEP && window.DVPLAN ? (N - MXS.steep) % DVPLAN.S.length : -1, PLAN = DAY >= 0 ? DVPLAN.S[DAY] : null;
-  if (PLAN) D.C = D.C.concat(DVPLAN.C);
+  if (PLAN) { D.C = D.C.concat(DVPLAN.C); D.C.forEach(function (c) { var f = (DVPLAN.F || {})[c[0]]; if (f) c[4] = f; }); } // each country's largest city, from Atlas's table (daily-data.js has none for 40 of them)
   var byCC = {}; D.C.forEach(function (c) { byCC[c[0]] = { cc: c[0], name: c[1], cid: c[2], area: c[3], fame: c[4], cont: c[5], flag: c[6] }; });
   var THE = /^(United States|United Kingdom|United Arab Emirates|Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African Republic|Dominican Republic|Czech Republic|Solomon Islands|Marshall Islands|Democratic Republic of the Congo|Republic of the Congo)$/;
   var the = function (n) { return (THE.test(n) ? "the " : "") + n; };
@@ -88,13 +88,13 @@
   var ROT = PLAN ? ["deep", "first", "mark"][DAY % 3] : N >= 17 ? ["deep", "first", "mark"][N % 3] : N % 2 ? "deep" : "first";
   if (ROT === "mark") {
     var cities = D.P.filter(function (p) { return p[4] === "city"; }), at = PLAN ? D.P[PLAN[5]] : pick(cities), near = [];
-    var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (SAT ? 300 : TUNE ? 1500 - 900 * H4 : 1500) && d < (SAT ? 1500 : TUNE ? 7000 - 4000 * H4 : 7000) && p[1] !== at[1]; });
+    var far = cities.filter(function (p) { var d = km([p[2], p[3]], [at[2], at[3]]); return d > (SAT ? (STEEP ? 600 : 300) : TUNE ? 1500 - 900 * H4 : 1500) && d < (SAT ? 1500 : TUNE ? 7000 - 4000 * H4 : 7000) && p[1] !== at[1]; });
     while (near.length < 3 && far.length) { var c3 = far.splice(Math.floor(r() * far.length), 1)[0]; if (near.every(function (x) { return km([x[2], x[3]], [c3[2], c3[3]]) > (SAT ? 150 : TUNE ? 800 - 500 * H4 : 800); })) near.push(c3); }
     // in the steeper week, when the window holds fewer than three other cities (Melbourne, Brisbane, some Saturdays), the nearest
-    // cities in other countries fill in, at least 300 km from the mark and 150 km from each other (0.15.88 review: No. 89
+    // cities in other countries fill in, at least 600 km from the mark and 150 km from each other (0.15.88 review: No. 89
     // and others had empty choices); no random draw, so the stops after this one are unchanged
     if (STEEP && near.length < 3) { var rest = cities.filter(function (p) { return p !== at && p[1] !== at[1] && near.indexOf(p) < 0; }).sort(function (x, y) { return km([x[2], x[3]], [at[2], at[3]]) - km([y[2], y[3]], [at[2], at[3]]); });
-      for (var ri = 0; ri < rest.length && near.length < 3; ri++) { var c4 = rest[ri]; if (km([c4[2], c4[3]], [at[2], at[3]]) > 300 && near.every(function (x) { return km([x[2], x[3]], [c4[2], c4[3]]) > 150; })) near.push(c4); } }
+      for (var ri = 0; ri < rest.length && near.length < 3; ri++) { var c4 = rest[ri]; if (km([c4[2], c4[3]], [at[2], at[3]]) > 600 && near.every(function (x) { return km([x[2], x[3]], [c4[2], c4[3]]) > 150; })) near.push(c4); } }
     var mopts = [at].concat(near); for (var mi = 3; mi > 0; mi--) { var mj = Math.floor(r() * (mi + 1)), mt = mopts[mi]; mopts[mi] = mopts[mj]; mopts[mj] = mt; }
     LEGS.push({ kind: "mark", name: "Voyage", ask: "Which city is at the mark?", at: at, opts: mopts });
   } else if (ROT === "deep") {
@@ -110,7 +110,13 @@
   }
 
   // ---------- state ----------
+  // A voyage counts from its fourth answer, even if the page is closed before "See the voyage" (0.15.90; it used to be lost,
+  // and the streak with it). Results that a reload in the middle had made too long are cut back to four stops.
+  function book(g) { var p = g.pts.slice(0, 4); save.results[g.n] = { score: p.reduce(function (s, x) { return s + x; }, 0), pts: p }; }
+  Object.keys(save.results).forEach(function (k) { var q = save.results[k]; if (q && q.pts && q.pts.length > 4) { book({ n: k, pts: q.pts }); store(); } });
+  if (save.game && save.game.pts && save.game.pts.length >= 4) { if (!save.results[save.game.n]) book(save.game); delete save.game; store(); }
   var G = save.game && save.game.n === N ? save.game : { n: N, at: 0, pts: [], tries: 0 };
+  G.at = G.pts.length; // reloaded after an answer: on to the next stop (the same one was asked again, and both answers counted)
   function keep() { if (save.results[N]) return; save.game = G; store(); }
   function total() { return G.pts.reduce(function (s, x) { return s + x; }, 0); }
   function mark(p) { return p >= 20 ? "⚓" : p >= 8 ? "\u{1F9ED}" : "\u{1F30A}"; }
@@ -168,21 +174,37 @@
   // ---------- the legs ----------
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   // a typed country: its name or a usual other one, accents and "the" aside, then the start of one name, then a near miss
-  var ALSO = { "usa": "US", "us": "US", "america": "US", "united states of america": "US", "uk": "GB", "britain": "GB", "great britain": "GB", "england": "GB", "uae": "AE", "emirates": "AE", "drc": "CD", "dr congo": "CD", "congo kinshasa": "CD", "congo": "CG", "congo brazzaville": "CG", "turkey": "TR", "czech republic": "CZ", "burma": "MM", "cote d ivoire": "CI", "cape verde": "CV", "swaziland": "SZ", "macedonia": "MK", "timor leste": "TL", "east timor": "TL", "czechia": "CZ", "cabo verde": "CV", "ivory coast": "CI", "holland": "NL", "korea": "KR", "bosnia": "BA", "vatican": "VA", "holy see": "VA", "st lucia": "LC", "st kitts and nevis": "KN", "st vincent": "VC", "car": "CF" };
-  var OTHER = ["congo", "burma", "cote d ivoire", "ivory coast", "swaziland", "macedonia", "holland", "holy see", "east timor", "czechia", "czech republic", "cabo verde", "cape verde"];
-  function plain(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\bthe\b/g, " ").replace(/\s+/g, " ").trim(); }
+  var ALSO = { "usa": "US", "us": "US", "america": "US", "united states of america": "US", "uk": "GB", "britain": "GB", "great britain": "GB", "england": "GB", "uae": "AE", "emirates": "AE", "drc": "CD", "dr congo": "CD", "congo kinshasa": "CD", "congo": "CG", "congo brazzaville": "CG", "turkey": "TR", "czech republic": "CZ", "burma": "MM", "cote d ivoire": "CI", "cape verde": "CV", "swaziland": "SZ", "macedonia": "MK", "timor leste": "TL", "east timor": "TL", "czechia": "CZ", "cabo verde": "CV", "ivory coast": "CI", "holland": "NL", "korea": "KR", "bosnia": "BA", "vatican": "VA", "holy see": "VA", "car": "CF", "n korea": "KP", "s korea": "KR", "bosnia herzegovina": "BA", "nz": "NZ", "png": "PG", "saint kitts": "KN", "saint vincent": "VC" };
+  var NOW = { "congo": "Congo", "burma": "Burma", "cote d ivoire": "Côte d'Ivoire", "east timor": "East Timor" }; // second names in use today: right for their own letter, as in Atlas
+  var TWO = { "congo": ["CG", "CD"], "korea": ["KR", "KP"] }; // one name, two countries: whichever is right counts (not where the prompt asks for a letter)
+  function plain(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\./g, "").replace(/[^a-z ]+/g, " ").replace(/\bthe\b/g, " ").replace(/\bst\b/g, "saint").replace(/\s+/g, " ").trim(); } // U.K. is uk, St. Lucia is Saint Lucia
   function apart(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j; for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; }
   function findCountry(t) {
+    // before the steeper week a name is taken as it always was: that table lacks 13 countries, and "North Korea" would be read as South Korea
+    if (!PLAN) { var low = String(t).trim().toLowerCase(); return D.C.filter(function (c) { return c[1].toLowerCase() === low; })[0] || null; }
     var v = plain(t); if (!v) return null;
     var hit = D.C.filter(function (c) { return plain(c[1]) === v; }); if (!hit.length && ALSO[v]) hit = D.C.filter(function (c) { return c[0] === ALSO[v]; });
     if (!hit.length && v.length >= 4) hit = D.C.filter(function (c) { return plain(c[1]).indexOf(v) === 0; });
     if (!hit.length && v.length >= 5) { var near = D.C.map(function (c) { return [apart(plain(c[1]), v), c]; }).filter(function (x) { return x[0] <= (v.length >= 8 ? 2 : 1); }).sort(function (x, y) { return x[0] - y[0]; }); if (near.length && (near.length < 2 || near[0][0] < near[1][0])) hit = [near[0][1]]; }
     return hit.length === 1 ? hit[0] : null;
   }
+  function asCountry(c) { return { cc: c[0], name: c[1], area: c[3], continent: c[5] }; }
+  function sized(name) { var c = D.C.filter(function (x) { return x[1] === name; })[0]; return c && asCountry(c); }
+  // would a naming prompt take this country if it lay in that continent? (Armenia, Azerbaijan and Kazakhstan are the landlocked ones on the edge)
+  function fitsIn(ask, c, cont) {
+    var m, o; if (ask.indexOf(" in " + cont) < 0 || /landlocked/.test(ask) && ["AM", "AZ", "KZ"].indexOf(c[0]) < 0) return false;
+    if ((m = /starts with (.)\.$/.exec(ask))) return c[1].charAt(0) === m[1];
+    if ((m = /covers (more|less) land than (?:the )?(.+)\.$/.exec(ask))) { o = sized(m[2]); return !!o && (m[1] === "more" ? c[3] > o.area : c[3] < o.area); }
+    return true;
+  }
   var busy = false;
   function say(t) { $("#say").textContent = t; }
+  // The ten smallest countries score halfway in every naming prompt, as in Atlas, or Monaco would win half of them
+  var TEN = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"]; function half(L, cc) { return PLAN && TEN.indexOf(cc) >= 0 && L.answers.some(function (x) { return TEN.indexOf(x) < 0; }); }
   function finishLeg(p, why, names) {
-    G.pts.push(p); G.tries = 0; busy = true; say(why + " +" + p); keep(); chart();
+    G.pts.push(p); G.tries = 0; busy = true; say(why + " +" + p);
+    if (G.pts.length >= 4 && !save.results[N]) { book(G); delete save.game; store(); ping("done"); } else keep();
+    chart();
     if (names && names.length && window.MXMAP) MXMAP.show($("#say"), names.join(" ")); // where the answer is
     $("#next").hidden = false; setTimeout(function () { var nb = $("#next"), rc = nb && nb.getBoundingClientRect(); if (rc && rc.bottom > innerHeight && nb.scrollIntoView) nb.scrollIntoView({ block: "nearest" }); }, 60); $("#next").textContent = G.pts.length < 4 ? "Sail on to stop " + (G.pts.length + 1) : "See the voyage";
     $("#next").focus({ preventScroll: true });
@@ -209,7 +231,7 @@
       $("#zin").onclick = function () { zoom(0.5); }; $("#zout").onclick = function () { zoom(2); };
       if (window.__WORLD) go(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = go; document.head.appendChild(sc); go(); }
       cv.onclick = function (e) { if (busy || (drag && drag.moved)) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
-      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (STEEP ? 500 : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* in the steeper week one rule every day, about half marks at 350 km: the places get harder, not the marking */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
+      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (STEEP ? (SAT ? 175 : 290) : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* in the steeper week 200 km off is about half marks (120 km on Saturday), as Matthew set it */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
         var dir = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing(pin, ans) / 45) % 8], co = byName[L.place[1]];
         finishLeg(p, Math.round(d).toLocaleString("en-US") + " km off" + (d > 50 ? ": " + L.place[0] + " is to the " + dir + " of your pin." : ". Spot on.") + " It's in " + the(L.place[1] || L.place[0]) + (co ? ", " + co.cont : "") + ".");
         $("#say").insertAdjacentHTML("beforeend", ' <a href="https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(L.place[0] + (L.place[1] ? ", " + L.place[1] : "")) + '" target="_blank" rel="noopener">Read about ' + L.place[0] + "</a>"); };
@@ -222,25 +244,37 @@
       box.innerHTML = L.cross.opts.map(function (cc) { return '<button class="opt" data-cc="' + cc + '">' + byCC[cc].name + "</button>"; }).join("");
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy || bt.disabled) return; var ok = L.cross.links.indexOf(bt.dataset.cc) >= 0; bt.disabled = true;
         if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? 12 : 25, "Right: " + the(byCC[bt.dataset.cc].name) + " borders both.", [L.cross.a.name, byCC[bt.dataset.cc].name, L.cross.b.name]); box.onclick = null; }
-        else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; say(the(byCC[bt.dataset.cc].name) + " doesn't border both. One more try."); }
+        else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; keep(); say(cap(the(byCC[bt.dataset.cc].name)) + " doesn't border both. One more try."); }
         else { bt.classList.add("wrong"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (L.cross.links.indexOf(o.dataset.cc) >= 0) o.classList.add("right"); }); finishLeg(0, "It was " + the(byCC[L.cross.links[0]].name) + ".", [L.cross.a.name, byCC[L.cross.links[0]].name, L.cross.b.name]); box.onclick = null; } };
     } else if (L.kind === "mark") {
       box.innerHTML = '<canvas id="pinmap" role="img" aria-label="A world map with one city marked"></canvas>' + L.opts.map(function (p, i) { return '<button class="opt" data-i="' + i + '">' + p[0] + ", " + p[1] + "</button>"; }).join("");
-      var mcv = $("#pinmap"); mcv.mxMark = [L.at[2], L.at[3]]; var mgo = function () { drawMap(mcv); };
+      var mcv = $("#pinmap"); mcv.mxMark = [L.at[2], L.at[3]];
+      if (PLAN) { var mh = Math.min(140, 157 * mcv.clientHeight / Math.max(1, mcv.clientWidth)), ml = Math.max(-180, Math.min(0, L.at[3] - 90)), ma = Math.min(82, Math.max(mh - 58, L.at[2] + mh / 2)); mcv.mxV = { lon0: ml, lon1: ml + 180, lat0: ma, lat1: ma - mh }; } // half the world, around the mark: the whole of it gives a phone one pixel for 130 km
+      var mgo = function () { drawMap(mcv); };
       if (window.__WORLD) mgo(); else { var ms = document.createElement("script"); ms.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); ms.onload = mgo; document.head.appendChild(ms); mgo(); }
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy || bt.disabled) return; var p = L.opts[+bt.dataset.i], ok = p === L.at; bt.disabled = true;
         if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? 12 : 25, "Right: that's " + L.at[0] + "."); box.onclick = null; }
-        else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; say("Not " + p[0] + ". One more try."); }
+        else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; keep(); say("Not " + p[0] + ". One more try."); }
         else { bt.classList.add("wrong"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (L.opts[+o.dataset.i] === L.at) o.classList.add("right"); }); finishLeg(0, "It was " + L.at[0] + ", " + L.at[1] + "."); box.onclick = null; } };
     } else if (L.kind === "deep") {
-      box.innerHTML = '<p class="dvrule">Any right answer scores. The smaller the country\'s biggest city, the more it scores.</p><input id="din" list="dlist" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Type a country" placeholder="Type a country"><datalist id="dlist">' + D.C.map(function (c) { return "<option value=\"" + c[1] + "\">"; }).join("") + '</datalist><button class="act" id="dgo">Answer</button>';
-      var go2 = function () { if (busy) return; var c = findCountry($("#din").value); if (!c) { say($("#din").value.trim() ? "No country matches that. Check the spelling." : "Type a country first."); return; }
-        var k = L.answers.indexOf(c[0]); $("#din").disabled = true; $("#dgo").hidden = true;
-        // a country's other common name counts for its letter too (Congo, Burma, Holland ...), at the place its city gives it
-        var let1 = /starts with ([A-Z])\.$/.exec(L.ask), in1 = /country in ([A-Za-z ]+?) that starts/.exec(L.ask), typed = plain($("#din").value);
-        if (k < 0 && let1 && OTHER.indexOf(typed) >= 0 && typed.charAt(0) === let1[1].toLowerCase() && (!in1 || c[5].indexOf(in1[1]) >= 0)) { var kk = L.answers.filter(function (x) { return byCC[x].fame >= c[4]; }).length; finishLeg(Math.round(8 + 17 * kk / L.answers.length), cap(typed) + " fits, by its other name."); return; }
+      box.innerHTML = (PLAN ? '<p class="dvrule">Any right answer scores. The smaller the country\'s biggest city, the more it scores; the ten smallest countries score halfway.</p>' : "") + '<input id="din" list="dlist" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Type a country" placeholder="Type a country"><datalist id="dlist">' + D.C.map(function (c) { return "<option value=\"" + c[1] + "\">"; }).join("") + '</datalist><p id="dwhy" aria-live="polite"></p><button class="act" id="dgo">Answer</button>';
+      var ask2 = function (t) { $("#dwhy").textContent = t; }; // asked again: said right under the box, where a phone's keyboard doesn't cover it
+      var go2 = function () { if (busy) return; var c = findCountry($("#din").value); if (!c) { ask2(!$("#din").value.trim() ? "Type a country first." : PLAN ? "No country matches that. Check the spelling." : "Pick a country from the list."); return; }
+        var two = PLAN && !/starts with/.test(L.ask) && (TWO[plain($("#din").value)] || []).filter(function (x) { return L.answers.indexOf(x) >= 0; })[0]; if (two) c = D.C.filter(function (x) { return x[0] === two; })[0];
+        var k = L.answers.indexOf(c[0]);
+        // No trick prompts: an answer that turns on a technicality, a dispute or the edge of a continent costs nothing (the reasons are in site.js)
+        var why = k < 0 && PLAN && window.MXS && MXS.nearly ? MXS.nearly(L.ask, asCountry(c), function (t) { return fitsIn(L.ask, c, t); }, sized) : "";
+        // the name typed starts with the letter asked for, but the games use another one (Swaziland, Korea): asked again too
+        var let1 = /starts with ([A-Z])\.$/.exec(L.ask), in1 = /country in ([A-Za-z ]+?) that starts/.exec(L.ask), first = plain($("#din").value), letter = PLAN && k < 0 && let1 && first.charAt(0) === let1[1].toLowerCase() && (!in1 || c[5].indexOf(in1[1]) >= 0), other = letter && !!NOW[first];
+        if (letter && !other && !why) why = "Here it goes by " + the(c[1]) + ".";
+        if (other) why = "";
+        if (why) { $("#din").value = ""; ask2(why + " Try another."); $("#din").focus({ preventScroll: true }); return; }
+        ask2(""); $("#din").disabled = true; $("#dgo").hidden = true;
+        // a second name in use today counts for its letter too (Congo, Burma ...), at the place its city gives it
+        if (other) { var kk = L.answers.filter(function (x) { return byCC[x].fame >= c[4]; }).length; finishLeg(Math.round(10 + 15 * kk / L.answers.length), NOW[first] + " fits, by its other name."); return; }
         var odd = /exactly one land neighbour/.test(L.ask) && { CA: ": it also meets Denmark, on Hans Island", DK: ": it also meets Canada, on Hans Island", MA: ": it also meets Spain, at Ceuta and Melilla" }[c[0]] || "";
         if (k < 0) finishLeg(0, cap(the(c[1])) + " doesn't fit" + odd + ". The deepest was " + the(byCC[L.answers[L.answers.length - 1]].name) + ".");
+        else if (half(L, c[0])) finishLeg(18, cap(the(c[1])) + " fits: one of the ten smallest countries, so halfway. The deepest was " + the(byCC[L.answers[L.answers.length - 1]].name) + ".");
         else { var p = Math.round(10 + 15 * (L.answers.length > 1 ? k / (L.answers.length - 1) : 1)); var n = L.answers.length, low = ". The deepest was " + the(byCC[L.answers[n - 1]].name) + "."; finishLeg(p, cap(the(c[1])) + " fits, " + (k === n - 1 ? "and nothing goes deeper." : k === 0 ? "but it's the most obvious of the " + n + low : "deeper than " + k + " of the other " + (n - 1) + low)); } };
       $("#dgo").onclick = go2; $("#din").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); /* or the same key press lands on "See the voyage", which has just taken the focus, and the answer is never seen */ go2(); } };
     } else {
@@ -257,10 +291,10 @@
   // ---------- the finish ----------
   function shareText() { var res = save.results[N]; return "Mapelago Daily Voyage No. " + N + " \u{1F422} " + res.score + " of 100\n" + res.pts.map(mark).join("") + "\n" + LEGS.map(function (l, i) { return l.name + " " + mark(res.pts[i] || 0); }).join(" · ") + "\nFour stops, one voyage. mapelago.com/daily.html"; }
   function done() {
-    if (!save.results[N]) { save.results[N] = { score: total(), pts: G.pts.slice() }; delete save.game; store(); ping("done"); }
+    if (!save.results[N]) { book(G); delete save.game; store(); ping("done"); }
     // one streak with the retired Voyage's days in it (site.js counts them for the Daily Voyage)
     var res = save.results[N], mine = window.MXS && MXS.info ? MXS.info().filter(function (x) { return x.game.id === "daily"; })[0] : null, st = mine || (window.MXS ? MXS.streak(save.results, N) : { cur: 1, best: 1 });
-    $("#play").hidden = true; $("#done").hidden = false; chart();
+    G.pts = res.pts.slice(0, 4); $("#play").hidden = true; $("#done").hidden = false; chart(); // a finished day opened again shows its marks on the route
     $("#big").textContent = res.score; $("#grid").textContent = res.pts.map(mark).join(" "); var gk = $("#gridKey"); if (!gk) { gk = document.createElement("p"); gk.id = "gridKey"; gk.className = "note"; $("#grid").insertAdjacentElement("afterend", gk); } gk.textContent = "\u2693 20 to 25 points \u00B7 \u{1F9ED} 8 to 19 \u00B7 \u{1F30A} under 8";
     $("#legs").innerHTML = res.pts.map(function (p, i) { return "<li>" + LEGS[i].name + ": " + p + " of 25</li>"; }).join("");
     $("#shareText").textContent = shareText();
