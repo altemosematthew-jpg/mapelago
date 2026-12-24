@@ -208,7 +208,7 @@
     G.pts.push(p); G.tries = 0; busy = true; say(why + " +" + p);
     if (G.pts.length >= 4 && !save.results[N]) { book(G); delete save.game; store(); ping("done"); } else keep();
     chart();
-    if (names && names.length && window.MXMAP) MXMAP.show($("#say"), names.join(" ")); // where the answer is
+    var at = G.pts.length; if (names && names.length && window.MXMAP) MXMAP.load(function () { if (busy && G.pts.length === at) MXMAP.show($("#say"), names.join(" ")); }); // where the answer is, unless the player has sailed on before the map file came
     $("#next").hidden = false; setTimeout(function () { var nb = $("#next"), rc = nb && nb.getBoundingClientRect(); if (rc && rc.bottom > innerHeight && nb.scrollIntoView) nb.scrollIntoView({ block: "nearest" }); }, 60); $("#next").textContent = G.pts.length < 4 ? "Sail on to stop " + (G.pts.length + 1) : "See the voyage";
     $("#next").focus({ preventScroll: true });
   }
@@ -218,7 +218,7 @@
     if (save.results[N] || G.at >= 4) return done();
     var L = LEGS[G.at], box = $("#leg"); $("#ask").textContent = L.ask.replace("\\u00b2", "\u00b2"); $("#kind").textContent = "Stop " + (G.at + 1) + " of 4 · " + L.name;
     if (L.kind === "pin") {
-      box.innerHTML = '<div class="dvmap"><canvas id="pinmap" role="application" aria-label="Blank world map. Tap where you think the place is, then lock it in. The plus and minus buttons zoom; drag to move the map once zoomed in."></canvas><div class="dvzoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">\u2212</button></div></div><button class="act" id="lock" disabled>Lock in my pin</button>';
+      box.innerHTML = '<div class="dvmap"><canvas id="pinmap" tabindex="0" role="application" aria-label="Blank world map. Tap where you think the place is, or move the pin with the arrow keys, then lock it in. The plus and minus buttons zoom; drag to move the map once zoomed in."></canvas><div class="dvzoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">\u2212</button></div></div><button class="act" id="lock" disabled>Lock in my pin</button>';
       var cv = $("#pinmap"), pin = null, go = function () { drawMap(cv, pin); };
       // zoom: halves or doubles the view around your pin (or the middle), from the whole world down to an eighth of it
       var zoom = function (f) { var V = cv.mxV || (cv.mxV = { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }), cl = pin ? pin[1] : (V.lon0 + V.lon1) / 2, ca = pin ? pin[0] : (V.lat0 + V.lat1) / 2;
@@ -231,6 +231,9 @@
       cv.onpointermove = function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, V = drag.V, lw = V.lon1 - V.lon0, lh = V.lat0 - V.lat1; if (lw >= 360 || (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8)) return; drag.moved = true;
         var l0 = Math.max(-180, Math.min(180 - lw, V.lon0 - dx / cv.clientWidth * lw)), a0 = Math.min(82, Math.max(-58 + lh, V.lat0 + dy / cv.clientHeight * lh)); cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; drawMap(cv, pin, cv.mxAns); };
       cv.onpointerup = cv.onpointercancel = function () { setTimeout(function () { drag = null; }, 0); };
+      // by keyboard, as on Dead Reckoning's own page: the arrows move the pin (Shift: further), Enter locks it in
+      cv.onkeydown = function (e) { var a = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[e.key], V = cv.mxV || { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }; if (busy) return;
+        if (e.key === "Enter" && pin) { e.preventDefault(); $("#lock").click(); } else if (a) { e.preventDefault(); var s = (V.lon1 - V.lon0) / (e.shiftKey ? 24 : 120); pin = pin || [(V.lat0 + V.lat1) / 2, (V.lon0 + V.lon1) / 2]; pin = [Math.max(V.lat1, Math.min(V.lat0, pin[0] + a[0] * s)), Math.max(V.lon0, Math.min(V.lon1, pin[1] + a[1] * s))]; drawMap(cv, pin); $("#lock").disabled = false; } };
       $("#zin").onclick = function () { zoom(0.5); }; $("#zout").onclick = function () { zoom(2); };
       if (window.__WORLD) go(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = go; document.head.appendChild(sc); go(); }
       cv.onclick = function (e) { if (busy || (drag && drag.moved)) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };

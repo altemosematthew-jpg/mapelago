@@ -5,15 +5,15 @@ the real pages. It pins, taps, types, slides and drops as a player does, and rea
 this file.
 
 **The nine players are modelled, not real people.** What they know and how long they think is a stated guess, written out below.
-What the game asks, accepts, scores and makes them wait for is its own. A run repeats exactly. Real players' scores are the test
-of all of this.
+What the game asks, accepts, scores and makes them wait for is its own. A run repeats exactly, except that Ballast's lowest,
+highest and time move a little. Real players' scores are the test of all of this.
 
 Score: the median of the nine players, then the lowest and the highest. Played: the median number of answers, guesses, pins,
 slides or countries. Time: the median, in minutes and seconds.
 
 | Game | Mon, No. 45: score | played | time | Wed, No. 47: score | played | time | Sat, No. 50: score | played | time |
 |---|---|---|---|---|---|---|---|---|---|
-| Daily Voyage, of 100 | **86** (53 to 89) | 4 answers | 0:48 | **76** (37 to 92) | 4 answers | 0:44 | **50** (25 to 76) | 4 answers | 0:44 |
+| Daily Voyage, of 100 | **86** (53 to 89) | 4 answers | 0:48 | **76** (37 to 92) | 4 answers | 0:44 | **50** (25 to 94) | 4 answers | 0:44 |
 | Crossings, of 1,000 | **1,000** (600 to 1,000) | 2 guesses, 1 of 9 took a hint | 0:28 | **1,000** (600 to 1,000) | 3 guesses, 2 of 9 took a hint | 0:42 | **900** (600 to 1,000) | 5 guesses, 4 of 9 took a hint | 1:10 |
 | Mystery city, Quick, of 1,000 | **600** (400 to 800) | 3 pins | 0:46 | **400** (90 to 600) | 4 pins | 1:01 | **325** (87 to 775) | 4 pins | 1:01 |
 | Mystery country, Quick, of 1,000 | **1,000** (200 to 1,000) | 1 pin | 0:16 | **400** (200 to 800) | 4 pins | 1:01 | **100** (84 to 775) | 5 pins | 1:16 |
@@ -47,11 +47,13 @@ from No. 45 the release deals its own.
 ## The players
 - A player knows a country (can find it, name its neighbours, tell its outline) or doesn't: 90%, 60% or 30% likely by Atlas's three
   tiers of how well known it is. One draw for each player and country, the same in every game and on every day.
-- Atlas and the naming stop ask for a name out of nowhere, which is harder than recognising one: 60%, 30% or 10% likely by the same
-  tiers, less for a harder prompt.
+- Atlas and the naming stop ask for a name out of nowhere, which is harder than recognising one: at best 43%, 25% or 9% likely by the
+  same tiers, less for a harder prompt.
 - Daily Voyage: a known place is pinned about 90 km off, or by guessing where in its country it lies; an unknown one about
   1,800 km off. The closer a pair or two dates, the closer the choice is to a coin toss.
-- Mystery: a player pins the likeliest place that fits every clue on the page and every distance and direction so far.
+- Mystery: the first pin goes on a known country that fits the open clues, larger ones more often; a player who knows none that
+  fits guesses among those in the right quarter, continent and coast. After a miss the player goes the way and distance the game
+  says, 12% out, and settles on a known country near there that fits the clues so far.
 - Crossings: the known neighbour nearest the far side, one time in six another one; with none left, a hint.
 - Ballast: each country laid flat over the middle of the deck, give or take 11 units, turned round half the time.
 - Seconds for each thing: a tap on a choice 7, a typed name 11, a pin 11, reading an answer 3, a pass 4, a hint 2, a slide 0.7,

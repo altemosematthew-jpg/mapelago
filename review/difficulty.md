@@ -7,14 +7,14 @@ guesses and times, see review/playthrough.md.
 
 | Nos. 45 to 128, average by weekday | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
 |---|---|---|---|---|---|---|---|
-| Daily Voyage: Bigger, of 25 | 17.1 | 16.5 | 15.7 | 15.0 | 14.2 | 13.6 | 14.9 |
-| Daily Voyage: Crossing, of 25 | 21.3 | 19.3 | 18.5 | 17.0 | 16.1 | 12.4 | 18.1 |
-| Daily Voyage: the stop that changes, of 25 | 18.1 | 17.0 | 16.4 | 16.3 | 15.8 | 12.4 | 16.4 |
-| Daily Voyage: Pin, the last stop, of 25 | 15.9 | 12.7 | 10.9 | 7.7 | 5.3 | 2.6 | 9.1 |
-| Daily Voyage: days on which the last stop is the hardest, % | 70 | 100 | 100 | 100 | 100 | 100 | 100 |
-| Daily Voyage: total, of 100 | 72 | 65 | 62 | 56 | 52 | 41 | 59 |
+| Daily Voyage: Bigger, of 25 | 17.1 | 16.5 | 15.8 | 15.2 | 14.2 | 13.7 | 15.2 |
+| Daily Voyage: Crossing, of 25 | 21.5 | 19.2 | 18.2 | 16.6 | 15.9 | 12.3 | 17.9 |
+| Daily Voyage: the stop that changes, of 25 | 17.9 | 16.6 | 16.3 | 16.5 | 15.9 | 11.9 | 16.6 |
+| Daily Voyage: Pin, the last stop, of 25 | 16.1 | 12.5 | 11.1 | 7.4 | 5.1 | 2.6 | 9.3 |
+| Daily Voyage: days on which the last stop is the hardest, % | 67 | 100 | 100 | 100 | 100 | 100 | 100 |
+| Daily Voyage: total, of 100 | 73 | 65 | 61 | 56 | 51 | 41 | 59 |
 | Atlas: prompts of seven a typical player can answer | 6.3 | 5.9 | 5.6 | 4.6 | 3.8 | 3.1 | 4.9 |
-| Atlas: the same for its easiest and hardest two | 3.6 | 3.3 | 3.2 | 2.6 | 2.2 | 1.8 | 2.8 |
+| Atlas: the same for its first two and last two | 3.6 | 3.3 | 3.2 | 2.6 | 2.2 | 1.8 | 2.8 |
 | Crossings: par | 2.0 | 2.0 | 3.0 | 3.0 | 4.0 | 4.0 | 3.0 |
 | Crossings: how well known the route's countries are, % | 76 | 67 | 79 | 60 | 70 | 65 | 64 |
 | Mystery country: area, thousand km² | 4,139 | 1,098 | 547 | 93 | 28 | 2 | 198 |
@@ -22,11 +22,13 @@ guesses and times, see review/playthrough.md.
 | Mystery city: its difficulty rating in the list | 1.0 | 2.0 | 2.0 | 3.0 | 4.0 | 5.0 | 3.0 |
 | Ballast: levels 1 to 8 a plain test bot clears, % | 69 | 75 | 60 | 53 | 51 | 50 | 55 |
 
-- **Daily Voyage**: Monday 72 to Saturday 41 for the same player. The target in this file is a median of 60 to 80% of the
+The Ballast row covers the first six weeks (Nos. 45 to 86).
+
+- **Daily Voyage**: Monday 73 to Saturday 41 for the same player. The target in this file is a median of 60 to 80% of the
   maximum; Monday to Wednesday sit inside it, Thursday to Sunday below it. The pin's scoring is Matthew's rule (200 km off is
   about half marks, stricter on Saturday). It is the hardest stop on 402 of the plan's 420 days, so it is now the last one.
-- **Atlas**: a typical player can answer six of Monday's seven prompts and three of Saturday's; every day still opens with its
-  easiest and ends with its hardest.
+- **Atlas**: a typical player can answer six of Monday's seven prompts and three of Saturday's; every day opens with one of its
+  easiest and ends with one of its hardest.
 - **Crossings**: par two on Monday and Tuesday, three midweek and Sunday, four on Friday and Saturday.
 - **Mystery**: the week's largest country on Monday, its smallest on Saturday; the city's rating rises from 1 to 5.
 - **Ballast**: the test bot drops every piece in the middle or to alternate sides, so it only shows the slope, and it finds Tuesdays

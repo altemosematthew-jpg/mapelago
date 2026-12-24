@@ -57,7 +57,7 @@
 <li><strong>One that changes.</strong> A naming prompt from Atlas, which of two events came first (Logbook), or which city is at the mark (Voyage). For a naming prompt, the smaller the country's biggest city, the more it scores; the ten smallest countries score about halfway.</li>
 <li data-from="45" data-steep><strong>Pin.</strong> Last and hardest: put a place on a blank map. The closer you land, the more it scores: about half marks at 200 km, or 120 km on a Saturday.</li>
 </ol>
-<p>Crossing and Voyage give you a second try for 12 points, except on a Saturday. Everything else is one try.</p>
+<p>Crossing and Voyage give you a second try for 12 points, except on a Saturday. Everything else is one try.<span data-from="45" data-steep> For a naming prompt a near miss, such as a country on the edge of the continent asked for, gets another try.</span></p>
 
 <h2 id="crossings">Crossings</h2>
 <!-- rules:crossings -->
@@ -77,7 +77,7 @@
 <ol>
 <li>Read the clue, then drop a pin on the map. You have five.</li>
 <li>A pin within 50 km finds the city<span data-from="45">, or within 75 km on a phone</span>. A miss shows the distance and the direction, and opens the next clue.</li>
-<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="45" hidden>250</span><span data-from="45">225</span> on a Saturday.</li>
+<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="45" hidden>250</span><span data-from="45">225</span> on a Saturday. Five misses still score up to 100, by how close your best pin came.</li>
 <li>In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
 <li>Share your result. It shows how close each pin came, never the city.</li>
 </ol>
@@ -87,7 +87,7 @@
 <ol>
 <li>Read the clue, then drop a pin on the map. You have five.</li>
 <li>A pin inside the country, or within about 30 km of its border, finds it. A miss shows the distance and the direction, and opens the next clue.</li>
-<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="45" hidden>250</span><span data-from="45">225</span> on a Saturday.</li>
+<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="45" hidden>250</span><span data-from="45">225</span> on a Saturday. Five misses still score up to 100, by how close your best pin came.</li>
 <li>In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
 <li>Share your result. It shows how close each pin came, never the country.</li>
 </ol>
@@ -98,7 +98,7 @@
   <tr><th scope="col">Tile</th><th scope="col">City</th><th scope="col">Country</th></tr>
   <tr><td><span class="sw" style="background:var(--t2,#fff)">2</span></td><td>Hemisphere</td><td>Hemisphere</td></tr>
   <tr><td><span class="sw" style="background:var(--t4,#dcedf5)">4</span></td><td>Continent</td><td>Continent</td></tr>
-  <tr><td><span class="sw" style="background:var(--t8,#a9d3e8)">8</span></td><td><span data-until="45" hidden>Climate</span><span data-from="45">Latitude</span> and coast</td><td>Coast and borders</td></tr>
+  <tr><td><span class="sw" style="background:var(--t8,#a9d3e8)">8</span></td><td><span data-until="45" data-steep hidden>Climate</span><span data-from="45" data-steep>Latitude</span> and coast</td><td>Coast and borders</td></tr>
   <tr><td><span class="sw" style="background:var(--t16,#9fc98b)">16</span></td><td>Size and language</td><td>Languages</td></tr>
   <tr><td><span class="sw" style="background:var(--t32,#f3d98a)">32</span></td><td>The country's shape</td><td>The capital's first letter</td></tr>
   <tr><td><span class="sw" style="background:var(--t64,#b4237d);color:var(--t64-ink,#fff)">64</span></td><td>First letter and length</td><td>The outline</td></tr>
@@ -125,8 +125,8 @@
 <ol>
 <li>Read what counts as deep today, then the prompt.</li>
 <li>Type one country, or one capital, that fits.</li>
-<li>It scores up to 1,000 fathoms by its place in the list. The ten tiniest countries count about halfway<span data-from="45">, unless only they fit</span>.</li>
-<li>A wrong answer or a pass scores 0. Pass if you&#x27;re stuck.</li>
+<li>It scores up to 1,000 fathoms by its place in the list. The shallowest right answer scores <span data-until="45" hidden>250, or 0 on a Saturday</span><span data-from="45">0</span>. The ten tiniest countries count about halfway<span data-from="45">, unless only they fit</span>.</li>
+<li>A wrong answer or a pass scores 0.<span data-from="45"> A near miss, such as a country on the edge of the continent asked for, gets another try.</span> Pass if you&#x27;re stuck.</li>
 <li>Play all seven, for up to 7,000 fathoms.<span data-from="45"> Monday&#x27;s prompts are the easiest and Saturday&#x27;s the hardest.</span></li>
 </ol>
 <!-- /rules:fathoms -->

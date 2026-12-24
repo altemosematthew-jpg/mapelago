@@ -315,6 +315,7 @@
     var hit = ALMOST.filter(function (x) { return x[1][c.cc] && x[0].test(ask); })[0], up = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }, m, o;
     if (hit) return hit[1][c.cc];
     if (EDGE[c.cc] && there(EDGE[c.cc])) return up(withThe(c.name)) + " counts as " + c.continent + " here.";
+    if ((m = / in ([A-Z][A-Za-z ]+?) that covers/.exec(ask)) && c.continent.indexOf(m[1]) < 0) return ""; // the wrong continent: simply wrong, whatever its size
     if ((m = /covers (?:more|less) land than (?:the )?(.+)\.$/.exec(ask)) && (o = sized(m[1])) && o.cc !== c.cc) {
       if (Math.abs(o.area - c.area) < o.area * 0.05) return up(withThe(c.name)) + " and " + withThe(o.name) + " are almost the same size.";
       if ((o.area - c.area) * ((DRY[o.cc] || o.area) - (DRY[c.cc] || c.area)) < 0) { var big = o.area > c.area ? o : c; return up(withThe(big.name)) + " is larger than " + withThe(big === o ? c.name : o.name) + " only if you count its water."; }

@@ -4,7 +4,8 @@
 // 121 times (twice on consecutive days), "Name a country that borders China" fell on Nos. 45, 54 and 57, and one Saturday
 // asked for Lake Vostok, which is south of the map's edge. The naming stop also refused Canada, Nigeria, Norway and ten
 // more, which daily-data.js had dropped by mistake. Here every place, crossing, pair, prompt and event is used once in
-// 420 days, in order of difficulty: Monday's are the easiest, Saturday's the hardest.
+// 420 days, in order of difficulty: Monday's are the easiest, Saturday's the hardest; and nothing Nos. 1 to 44 asked comes
+// back within a year.
 // It uses only facts already on the site: daily-data.js, bigger-data.js and Atlas's country table in fathoms.html.
 // Run: node tools/daily-plan-build.js      (then tests/run.js checks the plan)
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, "..");
@@ -120,11 +121,12 @@ function prompts() {
 // ---------- the plan ----------
 const pinPile = slices(pins, pinEase), crossPile = slices(cross, (x) => x.ease), promptPile = prompts(), markPile = slices(marks, markEase);
 const evPile = slices(events, eventEase), usedPair = new Set(), S = [], lastC = {}, lastPlace = {};
+const TWIN = D.P.findIndex((p) => p[0] === "Sao Paulo"); // the list holds São Paulo twice: this one is never a pin
 const fresh = (map, k, t, gap) => map[k] == null || t - map[k] >= gap;
 for (let t = 0; t < DAYS; t++) {
   const w = t % 7, H = WEEK[w], H4 = Math.min(1, H + 0.35), today = new Set(), row = [];
   // the pin: not a country seen in the last six days
-  const pin = take(pinPile[w], (i) => fresh(lastC, D.P[i][1], t, 6) && fresh(lastPlace, D.P[i][0], t, 60)); lastC[D.P[pin][1]] = lastPlace[D.P[pin][0]] = t; today.add(D.P[pin][0]); row.push(pin);
+  const pin = take(pinPile[w], (i) => i !== TWIN && fresh(lastC, D.P[i][1], t, 6) && fresh(lastPlace, D.P[i][0], t, 60)); lastC[D.P[pin][1]] = lastPlace[D.P[pin][0]] = t; today.add(D.P[pin][0]); row.push(pin);
   // the pair: cities and countries in turn
   const recent = new Set(S.slice(-9).flatMap((r) => r.names)), cityDay = t % 2 === 0;
   const pr = cityDay ? pair(cities, (c) => c[2], (a, b) => (a[1] === b[1] || today.has(a[0]) || today.has(b[0]) ? null : [a[0], b[0]].sort().join()), H, usedPair, recent) : pair(famous, (c) => c[3], (a, b) => (wet(a, b) ? null : [a[0], b[0]].sort().join()), H, usedPair, recent);
@@ -137,6 +139,42 @@ for (let t = 0; t < DAYS; t++) {
   else { const m = take(markPile[w], (i) => fresh(lastPlace, D.P[i][0], t, 45)); lastPlace[D.P[m][0]] = t; row.push(m); }
   S.push({ row, names: [pr[0][0], pr[1][0]] });
 }
+// ---------- the seam: what Nos. 1 to 44 asked (drawn at random by daily.js) stays away for a year as well ----------
+// and no pin lies within 25 km of another one from the last 120 days (Bondi Beach, then Sydney a week later). A stop that would
+// come back too soon changes places with the same weekday's stop of the same kind, late enough in the plan. Nothing else moves.
+const vm = require("vm"), js = read("daily.js"), START = +/var STEEP = (\d+);/.exec(site)[1], asked = {}, askedPins = [], plainN = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const END = js.indexOf("  // ---------- state ----------"); if (END < 0) throw new Error("daily.js: the line that ends the day's own stops has moved");
+const head = js.slice(0, END) + "\n window.__legs = LEGS; })();", wl = /function weekLevel\(n\) \{[^\n]*\}/.exec(site)[0];
+for (let n = 1; n < START; n++) {
+  const box = { location: { protocol: "http:", hostname: "localhost", hash: "#day-" + n }, localStorage: { getItem: () => null, setItem() {} }, document: { querySelector: () => null } }; box.window = box; vm.createContext(box);
+  ["daily-data.js", "bigger-data.js"].forEach((f) => vm.runInContext(read(f), box)); vm.runInContext(wl + "; window.MXS = { weekLevel: weekLevel, today: function () { return " + n + "; }, steep: " + START + " };" + head, box);
+  box.__legs.forEach((l) => (l.kind === "pin" ? [l.place[0]] : l.kind === "pair" ? [l.pair.map((x) => x.name).sort().join()] : l.kind === "cross" ? [[l.cross.a.name, l.cross.b.name].sort().join()] : l.kind === "mark" ? [l.at[0]] : l.kind === "deep" ? [l.ask] : l.ev.map((e) => e[1])).forEach((k) => { asked[l.kind + " " + plainN(k)] = n; if (l.kind === "pin") askedPins.push([n, l.place]); }));
+}
+const cName = (c) => (by[c] ? by[c][1] : c), kmOf = (a, b) => { const r = Math.PI / 180, x = Math.sin((a[2] - b[2]) * r / 2) ** 2 + Math.cos(a[2] * r) * Math.cos(b[2] * r) * Math.sin((a[3] - b[3]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+// each kind of stop: its columns in a row, after how many days the same weekday and kind come round, and its names
+const KINDS = [
+  { cols: [0], every: 7, names: (r) => ["pin " + D.P[r[0]][0]] },
+  { cols: [1, 2], every: 14, names: (r) => ["pair " + [cName(r[1]), cName(r[2])].sort().join()] },
+  { cols: [3, 4], every: 7, names: (r) => ["cross " + [cName(r[3]), cName(r[4])].sort().join()] },
+  { cols: [5, 6], every: 21, names: (r, t) => (t % 3 === 0 ? ["deep " + Q[r[5]][0]] : t % 3 === 1 ? ["first " + D.F[r[5]][1], "first " + D.F[r[6]][1]] : ["mark " + D.P[r[5]][0]]) },
+];
+const around = (t, d, hit, ahead = d) => { for (let q = Math.max(0, t - d); q <= Math.min(DAYS - 1, t + ahead); q++) if (q !== t && hit(S[q].row, S[t].row)) return true; return false; };
+const again = (k, t) => k.names(S[t].row, t).some((x) => asked[plainN(x)] && t + START - asked[plainN(x)] < 365);
+const nextDoor = (t, ahead) => around(t, 120, (a, b) => kmOf(D.P[a[0]], D.P[b[0]]) < 25, ahead), nearAsked = (t) => askedPins.some(([n, p]) => t + START - n < 120 && kmOf(p, D.P[S[t].row[0]]) < 25);
+// what the draw above keeps apart must stay apart: a pin's country, a crossing's ends, a pair's names, a marked city and the pin, a pair and the day's city
+const crowded = (t) => around(t, 5, (a, b) => D.P[a[0]][1] === D.P[b[0]][1]) + around(t, 7, (a, b) => [3, 4].some((i) => [b[3], b[4]].includes(a[i]))) + around(t, 9, (a, b) => [1, 2].some((i) => [b[1], b[2]].includes(a[i])))
+  + S.some((s, q) => q % 3 === 2 && Math.abs(q - t) < 45 && D.P[s.row[5]][0] === D.P[S[t].row[0]][0]) + (t % 3 === 2 && S.some((s, q) => Math.abs(q - t) < 45 && D.P[S[t].row[5]][0] === D.P[s.row[0]][0]))
+  + [D.P[S[t].row[0]][0]].concat(t % 3 === 2 ? D.P[S[t].row[5]][0] : []).some((c) => S[t].row.slice(1, 3).includes(c));
+const swap = (k, t, q) => k.cols.forEach((i) => { const x = S[t].row[i], y = S[q].row[i]; if (x === undefined && y === undefined) return; S[t].row[i] = y; S[q].row[i] = x; });
+function move(k, t, ok) { // the same weekday first, then (marked cities and the like come only every third day) the weekday nearest in difficulty
+  const all = S.map((s, q) => q).filter((q) => q !== t), days = all.filter((q) => q % k.every === t % k.every).concat(k.every === 21 ? all.filter((q) => q % 3 === t % 3 && q % 21 !== t % 21).sort((a, b) => Math.abs(WEEK[a % 7] - WEEK[t % 7]) - Math.abs(WEEK[b % 7] - WEEK[t % 7])) : []);
+  for (const q of days) { const was = crowded(t) + crowded(q); swap(k, t, q); if (!again(k, t) && !again(k, q) && crowded(t) + crowded(q) <= was && ok(t, q)) return true; swap(k, t, q); }
+  // no day suits: a place of the same weekday that the plan had left over takes its turn
+  if (k === KINDS[0]) { const pile = pinPile[t % 7], old = S[t].row[0], was = crowded(t); for (let i = 0; i < pile.length; i++) { if (pile[i] === TWIN) continue; S[t].row[0] = pile[i]; if (!again(k, t) && crowded(t) <= was && ok(t, t)) { console.log("from the places left over: " + D.P[pile[i]][0] + ", No. " + (t + START) + ", for " + D.P[old][0]); pile[i] = old; return true; } S[t].row[0] = old; } }
+  return false; }
+KINDS.forEach((k) => { for (let t = 0; t < DAYS; t++) if (again(k, t) && !move(k, t, () => true)) throw new Error("no day to move " + k.names(S[t].row, t) + " to, from No. " + (t + START)); });
+// this step leaves the first twelve weeks alone: they were measured and played for review/difficulty.md and review/playthrough.md
+for (let t = 0; t < DAYS; t++) if (nextDoor(t, 0) && !move(KINDS[0], t, (a, b) => b >= 84 && ![a, b].some((d) => nextDoor(d) || nearAsked(d)))) console.log("still next door to an earlier pin: " + D.P[S[t].row[0]][0] + ", No. " + (t + START));
 const quoted = JSON.stringify({ C: C2, F: CITYF, Q: Q.map((q) => [q[0], q[1].join(" ")]), S: S.map((s) => s.row) });
 fs.writeFileSync(path.join(R, "daily-plan.js"), "// The Daily Voyage's stops from MXS.steep on, one row a day for 60 weeks, then round again. Written by tools/daily-plan-build.js\n// from the site's own tables; do not edit by hand. C: countries daily-data.js left out. F: each largest city's size, as in Atlas. Q: naming prompts. S: [pin, the pair, the\n// crossing's two ends, then a prompt, two events or a marked city].\nwindow.DVPLAN=" + quoted + ";\n");
 console.log("pins", pins.length, "crossings", cross.length, "prompts", Q.length, "events", events.length, "marks", marks.length, "| missing countries", C2.map((c) => c[0]).join(" "), "|", Math.round(fs.statSync(path.join(R, "daily-plan.js")).size / 1024) + " KB");

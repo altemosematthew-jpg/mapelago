@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Voyage: four stops, one score | Mapelago</title>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Daily Voyage","url":"https://mapelago.com/daily.html","description":"Today's voyage: pin a place, pick the bigger country, find the country between two others, and one more. Four stops, a score out of 100, the same for everyone.","image":"https://mapelago.com/og-daily.jpg","applicationCategory":"GameApplication","genre":["Puzzle","Geography","Word"],"operatingSystem":"Any","browserRequirements":"Requires JavaScript","gamePlatform":"Web browser","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Mapelago","url":"https://mapelago.com/"}}</script>
-<meta name="description" content="Today's voyage: pin a place, pick the bigger country, find the country between two others, and one more. Four stops, a score out of 100, the same for everyone.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Daily Voyage","url":"https://mapelago.com/daily.html","description":"Four stops a day: the bigger of two, the country between two others, a place to pin and one that changes. A score out of 100, the same for everyone.","image":"https://mapelago.com/og-daily.jpg","applicationCategory":"GameApplication","genre":["Puzzle","Geography","Word"],"operatingSystem":"Any","browserRequirements":"Requires JavaScript","gamePlatform":"Web browser","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Mapelago","url":"https://mapelago.com/"}}</script>
+<meta name="description" content="Four stops a day: the bigger of two, the country between two others, a place to pin and one that changes. A score out of 100, the same for everyone.">
 <link rel="canonical" href="https://mapelago.com/daily.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mapelago">
 <meta property="og:title" content="Daily Voyage: four stops, one score | Mapelago">
-<meta property="og:description" content="Today's voyage: pin a place, pick the bigger country, find the country between two others, and one more. Four stops, a score out of 100, the same for everyone.">
+<meta property="og:description" content="Four stops a day: the bigger of two, the country between two others, a place to pin and one that changes. A score out of 100, the same for everyone.">
 <meta property="og:url" content="https://mapelago.com/daily.html">
 <meta property="og:image" content="https://mapelago.com/og-daily.jpg">
 <meta property="og:image:width" content="1200">
@@ -396,7 +396,7 @@ a.act{text-decoration:none}
 .allans small{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}.allans li.allhead{border:0;background:none;padding:2px 2px 4px;font-weight:800;font-size:13.5px}
 
 /* Daily Voyage */
-#route{margin:0 0 6px;color:var(--ground-ink)}#route svg{display:block;width:100%;height:auto}
+#route{margin:0 0 6px;color:var(--ground-ink)}#route svg{display:block;width:100%;height:auto;overflow:visible}
 #route circle{fill:var(--paper);stroke:var(--ink);stroke-width:2}#route circle.now{fill:var(--accent)}#route circle.done{fill:var(--tint)}
 #route text{font:800 12px var(--font);fill:var(--ink)}#route text.lab{font:700 10px var(--font);fill:var(--ground-ink-2)}
 .dvhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px}.dvhead b{font-size:22px}
@@ -404,7 +404,7 @@ a.act{text-decoration:none}
 #leg .opt.big{display:flex;justify-content:space-between;align-items:center;min-height:58px}#leg .opt.big span{font-weight:600;font-size:14px;color:var(--ink-2)}
 #leg .opt.right{background:var(--accent);color:var(--on-accent)}#leg .opt.wrong{border-style:dashed;opacity:.8}#leg .opt.other{opacity:.6}
 #pinmap{display:block;width:100%;aspect-ratio:2/1.25;border:var(--bw) solid var(--line);border-radius:var(--r);cursor:crosshair;touch-action:manipulation}
-.dvmap{position:relative}@media (min-width:601px){.dvmap{width:100%;max-width:max(420px,calc((100svh - 440px) * 1.6));margin:0 auto}}@media (max-width:600px){.dvmap{margin:0 calc(50% - 50vw)}.dvmap #pinmap{aspect-ratio:3/2}.dvmap #pinmap{border-left:0;border-right:0;border-radius:0}}.dvzoom{position:absolute;right:8px;top:8px;display:grid;gap:6px}.dvzoom button{width:40px;height:40px;padding:0;font:800 22px var(--font);background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:var(--r-btn);cursor:pointer}
+.dvmap{position:relative}@media (min-width:601px){.dvmap{width:100%;max-width:max(420px,calc((100svh - 440px) * 1.6));margin:0 auto}#leg:has(>#pinmap){grid-template-columns:1fr 1fr}#leg>#pinmap{grid-column:1/-1;max-width:max(390px,calc((100svh - 462px) * 1.6));margin:0 auto}}@media (max-width:600px){.dvmap{margin:0 calc(50% - 50vw)}.dvmap #pinmap{aspect-ratio:3/2}.dvmap #pinmap{border-left:0;border-right:0;border-radius:0}}.dvzoom{position:absolute;right:8px;top:8px;display:grid;gap:6px}.dvzoom button{width:40px;height:40px;padding:0;font:800 22px var(--font);background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:var(--r-btn);cursor:pointer}
 #din{width:100%;height:50px;box-sizing:border-box;padding:0 12px;font:600 17px var(--font);border:2px solid var(--ink);border-radius:var(--r-btn)}
 #say{min-height:22px;margin:8px 0 4px;font-weight:800}
 #dwhy{margin:10px 0 0;font-weight:800}#dwhy:empty{margin:0}

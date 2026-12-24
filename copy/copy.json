@@ -10,7 +10,7 @@
    "howto": [
     "Read the clue, then drop a pin on the map. You have five.",
     "A pin within 50 km finds the city[[from steep|, or within 75 km on a phone]]. A miss shows the distance and the direction, and opens the next clue.",
-    "Find it on your first pin for 1,000 points. Each miss costs 200, or [[until steep|250]][[from steep|225]] on a Saturday.",
+    "Find it on your first pin for 1,000 points. Each miss costs 200, or [[until steep|250]][[from steep|225]] on a Saturday. Five misses still score up to 100, by how close your best pin came.",
     "In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.",
     "Share your result. It shows how close each pin came, never the city."
    ],
@@ -26,7 +26,7 @@
    "howto": [
     "Read the clue, then drop a pin on the map. You have five.",
     "A pin inside the country, or within about 30 km of its border, finds it. A miss shows the distance and the direction, and opens the next clue.",
-    "Find it on your first pin for 1,000 points. Each miss costs 200, or [[until steep|250]][[from steep|225]] on a Saturday.",
+    "Find it on your first pin for 1,000 points. Each miss costs 200, or [[until steep|250]][[from steep|225]] on a Saturday. Five misses still score up to 100, by how close your best pin came.",
     "In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.",
     "Share your result. It shows how close each pin came, never the country."
    ],
@@ -86,8 +86,8 @@
    "howto": [
     "Read what counts as deep today, then the prompt.",
     "Type one country, or one capital, that fits.",
-    "It scores up to 1,000 fathoms by its place in the list. The ten tiniest countries count about halfway[[from steep|, unless only they fit]].",
-    "A wrong answer or a pass scores 0. Pass if you're stuck.",
+    "It scores up to 1,000 fathoms by its place in the list. The shallowest right answer scores [[until steep|250, or 0 on a Saturday]][[from steep|0]]. The ten tiniest countries count about halfway[[from steep|, unless only they fit]].",
+    "A wrong answer or a pass scores 0.[[from steep| A near miss, such as a country on the edge of the continent asked for, gets another try.]] Pass if you're stuck.",
     "Play all seven, for up to 7,000 fathoms.[[from steep| Monday's prompts are the easiest and Saturday's the hardest.]]"
    ],
    "invite": "How deep can you go? I skipped the obvious answers.",

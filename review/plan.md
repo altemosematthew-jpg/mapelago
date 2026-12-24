@@ -10,10 +10,10 @@ number at least two days ahead; saves, streaks and past days from every release 
   live (GitHub Pages). Never do that without Matthew's OK, given in the chat for that release.
 - **The steeper week starts at one number: `STEEP` in site.js (No. 45, Monday 28 December 2026).** Every page reads it as
   `MXS.steep`; the wording reads it too (`[[from steep|...]]` and `[[until steep|...]]` in copy/copy.json; `data-from="45"
-  data-steep` and its `data-until` half in the pages, which copy/apply.py renumbers). To keep two days' notice the release must be live by Saturday 26 December. If it is later, set
-  STEEP to the next Monday (No. 52, 4 January 2027), run `python3 copy/apply.py`, `node tools/daily-plan-build.js` and
-  `node tools/hints-build.js`, change 45 in tests/run.js (DAYS, W11 to W15, and the dates in W15m), then `node tests/run.js --update-golden` and
-  check that no day before the new start changed.
+  data-steep` and its `data-until` half in the pages, which copy/apply.py renumbers). To keep two days' notice the release
+  must be live by Saturday 26 December. If it is later, set STEEP to the next Monday (No. 52, 4 January 2027), run
+  `tools/build.sh`, change 45 in tests/run.js (DAYS, W11 to W15, and the dates in W15m and W15p) and in tests/repeat.js, then
+  `node tests/run.js --update-golden` and check that no day before the new start changed.
 - Days 1 to 44 are frozen: tests/golden.json holds a fingerprint of each one, and Nos. 14 to 44 were played on the live site
   and on this release with the same moves (24 December): the same puzzles, points and saves in all five games. The only
   differences are labels ("Episode 30" is "No. 30") and three corrected sentences.
@@ -24,6 +24,8 @@ number at least two days ahead; saves, streaks and past days from every release 
     one rule all week (half marks at 350 km). The plan's 420 pins were checked against GeoNames (Zhongshan and
     Exuma were in the wrong place) and against the site's own shapes (Panmunjom's label named the wrong Korea). From No. 45 the
     voyage opens with Bigger and ends on the pin, its hardest stop on 402 of 420 days (scorecard 6: "the last stop is the hardest").
+    The plan also keeps away what Nos. 1 to 44 asked: 70 stops would have come back within a year, the first on No. 50, 13 days
+    after live asked it. No pin lies within 25 km of another from the last 120 days. The pin can be placed with the arrow keys.
   - Mystery: a round in either mode counts as today's game everywhere; Saturday's Quick miss costs 225 from No. 45, so a find
     on the fifth pin still beats a loss; the climate clue says the latitude band, which is what it always measured; the city
     list was checked from No. 46 (continents, coast, languages, sizes, eight entries that were not cities: see
@@ -36,7 +38,7 @@ number at least two days ahead; saves, streaks and past days from every release 
   - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" on every page.
 - `node tools/playthrough.js` plays a Monday, a Wednesday and a Saturday of every game on the real pages with modelled players
   (review/playthrough.md); `node tools/difficulty.js` measures twelve weeks (review/difficulty.md).
-- hints.html is generated: `node tools/hints-build.js` after any change to city.html's list or picker.
+- Generated pages: `tools/build.sh` after any change to a list, a rule or a text; it runs every builder in the right order.
 - WebKit check without Playwright's build (its download hosts are blocked here): `apt-get install webkit2gtk-driver xvfb`,
   then drive MiniBrowser through WebKitWebDriver.
 - Left over, none of it urgent: Mystery city's Mondays turn hard from No. 605 (July 2028), when the list runs short of easy
