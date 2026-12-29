@@ -215,7 +215,7 @@
   // Daily Voyage, Atlas's rule of the day, a narrower Ballast deck. Every game reads the number from here, and so does the
   // copy (data-from / data-until, below). To move it, change this line alone, then run `npm run golden` in tests/. It has to
   // be at least two days after the release goes live, and a Monday, so its first week runs from gentlest to hardest.
-  var STEEP = 45; // Monday 28 December 2026
+  var STEEP = 52; // Monday 4 January 2027
   // Mystery city's place in its list for puzzle n. The list was made with Sunday hardest. From No. 22 Saturday and Sunday
   // trade places; from STEEP the days match the level they show: Friday takes the list's Saturday city (hard), Saturday its
   // Sunday city (hardest) and Sunday its Friday city (medium). The game and the hints page both read this.

@@ -12,7 +12,7 @@ common** and **rare**. It changes no score, no streak and no share text, and a w
 In numbers: a country weighs 36, 9 or 1 by its step, and its share of the prompt is its weight divided by all the answers' weights.
 Step 1 is always common. Step 2 is less common, or common with a quarter of the prompt or more. Step 3 is rare, or less common with 8% or more.
 
-Over 60 days (Nos. 45 to 104, 420 prompts) the answers split into 30% common, 37% less common and 33% rare.
+Over 60 days (Nos. 52 to 111, 420 prompts) the answers split into 29.7% common, 37.6% less common and 32.7% rare.
 
 | Prompt | Common | Less common | Rare |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Over 60 days (Nos. 45 to 104, 420 prompts) the answers split into 30% common, 37
 
 ## The three steps
 
-To move a country, change `MxK1` or `MxK2` in fathoms.html. That also changes the order of prompts from No. 45 on, so do it at least
+To move a country, change `MxK1` or `MxK2` in fathoms.html. That also changes the order of prompts from No. 52 on, so do it at least
 two days ahead and update tests/golden.json.
 
 - **Step 1, best known (56):** Afghanistan, Argentina, Australia, Austria, Belgium, Brazil, Canada, Chile, China, Colombia, Cuba, Denmark, Egypt, Ethiopia, Finland, France, Germany, Greece, Iceland, India, Indonesia, Iran, Iraq, Ireland, Israel, Italy, Jamaica, Japan, Kenya, Mexico, Morocco, Netherlands, New Zealand, Nigeria, North Korea, Norway, Pakistan, Peru, Philippines, Poland, Portugal, Russia, Saudi Arabia, Singapore, South Africa, South Korea, Spain, Sweden, Switzerland, Türkiye, Thailand, Ukraine, United Arab Emirates, United Kingdom, United States, Vietnam.

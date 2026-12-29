@@ -157,7 +157,7 @@
   }
   // From No. 27 (scorecard 5: level 1 never mattered, so a hard day only bit after several minutes) the deck is a little
   // narrower from the first level, Thursday and Friday rock from level 1, and Saturday adds a side wind from level 1 too.
-  var BITE_FROM = 27, STEEP = (window.MXS && MXS.steep) || 45;
+  var BITE_FROM = 27, STEEP = (window.MXS && MXS.steep) || 52;
   function steepRun(r) { return !!r && r.mode === "daily" && r.seed >= STEEP && r.seed < 1e5; } // a Daily run by the steeper week's rules
   function bite(lv, day, a) {
     if (day < BITE_FROM || day >= 1e5) return lv;
@@ -358,7 +358,7 @@
     if (state !== "last" || cont.wait) return;
     $("#contBtn").hidden = true;
     var lv0 = L, r0 = RUN, go = function () { cont.wait = false; if (state !== "last" || L !== lv0 || RUN !== r0 || $("#play").hidden) return; $("#dropBtn").hidden = false; finish(); };
-    var typed = dayNo >= STEEP && asked && asked.answer === null && L.name === "type" ? exact($("#nin").value) : null; // from No. 45 a full name typed but not sent counts: Continue sits where a send button would
+    var typed = dayNo >= STEEP && asked && asked.answer === null && L.name === "type" ? exact($("#nin").value) : null; // from MXS.steep a full name typed but not sent counts: Continue sits where a send button would
     if (asked && asked.answer === null) { if (typed) answer(typed); else markName(false, true); cont.wait = true; cont.t = setTimeout(go, 1500); } else go();
   }
   function next() {

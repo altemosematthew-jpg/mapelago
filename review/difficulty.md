@@ -1,39 +1,40 @@
-# The steeper week, measured (0.15.90, 24 December 2026)
+# The steeper week, measured (0.15.91, 29 December 2026)
 
-Every game from No. 45 (Monday 28 December 2026), twelve weeks, printed by `node tools/difficulty.js`. The "typical player" is
+Every game from No. 52 (Monday 4 January 2027), twelve weeks, printed by `node tools/difficulty.js`. The "typical player" is
 a stated guess (places or names 90%, 60% or 30% of countries by three tiers of how well known they are), so read the climb
 from Monday to Saturday, not the exact figures. No real player's score is in here. For three days played on the real pages, with
 guesses and times, see review/playthrough.md.
 
-| Nos. 45 to 128, average by weekday | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+| Nos. 52 to 135, average by weekday | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
 |---|---|---|---|---|---|---|---|
 | Daily Voyage: Bigger, of 25 | 17.1 | 16.5 | 15.8 | 15.2 | 14.2 | 13.7 | 15.2 |
-| Daily Voyage: Crossing, of 25 | 21.5 | 19.2 | 18.2 | 16.6 | 15.9 | 12.3 | 17.9 |
-| Daily Voyage: the stop that changes, of 25 | 17.9 | 16.6 | 16.3 | 16.5 | 15.9 | 12.3 | 16.6 |
-| Daily Voyage: Pin, the last stop, of 25 | 16.1 | 12.5 | 11.1 | 7.4 | 5.1 | 2.6 | 9.3 |
-| Daily Voyage: days on which the last stop is the hardest, % | 67 | 100 | 100 | 100 | 100 | 100 | 100 |
-| Daily Voyage: total, of 100 | 73 | 65 | 61 | 56 | 51 | 41 | 59 |
-| Atlas: prompts of seven a typical player can answer | 6.3 | 5.9 | 5.6 | 4.6 | 3.8 | 3.1 | 4.9 |
-| Atlas: the same for its first two and last two | 3.6 | 3.3 | 3.2 | 2.6 | 2.2 | 1.8 | 2.8 |
+| Daily Voyage: Crossing, of 25 | 21.5 | 19.2 | 18.2 | 16.6 | 16.0 | 12.3 | 17.9 |
+| Daily Voyage: the stop that changes, of 25 | 18.0 | 16.9 | 16.3 | 16.5 | 15.9 | 11.9 | 16.6 |
+| Daily Voyage: Pin, the last stop, of 25 | 16.3 | 12.6 | 11.1 | 7.4 | 5.1 | 2.5 | 9.2 |
+| Daily Voyage: days on which the last stop is the hardest, % | 58 | 100 | 100 | 100 | 100 | 100 | 100 |
+| Daily Voyage: total, of 100 | 73 | 65 | 61 | 56 | 51 | 40 | 59 |
+| Atlas: prompts of seven a typical player can answer | 6.3 | 5.9 | 5.5 | 4.6 | 3.7 | 3.1 | 5.0 |
+| Atlas: the same for its first two and last two | 3.5 | 3.4 | 3.2 | 2.6 | 2.2 | 1.8 | 2.9 |
 | Crossings: par | 2.0 | 2.0 | 3.0 | 3.0 | 4.0 | 4.0 | 3.0 |
-| Crossings: how well known the route's countries are, % | 76 | 67 | 79 | 60 | 70 | 65 | 64 |
-| Mystery country: area, thousand km² | 4,139 | 1,098 | 547 | 93 | 28 | 2 | 198 |
-| Mystery country: how well known, % | 75 | 68 | 68 | 60 | 45 | 38 | 63 |
+| Crossings: how well known the route's countries are, % | 76 | 59 | 79 | 56 | 70 | 57 | 59 |
+| Mystery country: area, thousand km² | 3,682 | 1,001 | 533 | 75 | 20 | 2 | 175 |
+| Mystery country: how well known, % | 75 | 70 | 65 | 63 | 43 | 38 | 65 |
 | Mystery city: its difficulty rating in the list | 1.0 | 2.0 | 2.0 | 3.0 | 4.0 | 5.0 | 3.0 |
-| Ballast: levels 1 to 8 a plain test bot clears, % | 75 | 78 | 60 | 53 | 51 | 50 | 55 |
+| Ballast: levels 1 to 8 a plain test bot clears, % | 75 | 79 | 59 | 52 | 53 | 55 | 56 |
 
-The Ballast row covers the first six weeks (Nos. 45 to 86).
+The Ballast row covers the first six weeks (Nos. 52 to 93).
 
-- **Daily Voyage**: Monday 73 to Saturday 41 for the same player. The target in this file is a median of 60 to 80% of the
+- **Daily Voyage**: Monday 73 to Saturday 40 for the same player. The target in this file is a median of 60 to 80% of the
   maximum; Monday to Wednesday sit inside it, Thursday to Sunday below it. The pin's scoring is Matthew's rule (200 km off is
-  about half marks, stricter on Saturday). It is the hardest stop on 402 of the plan's 420 days, so it is now the last one.
+  about half marks, stricter on Saturday). It is the hardest stop on 401 of the plan's 420 days, so it is now the last one.
 - **Atlas**: a typical player can answer six of Monday's seven prompts and three of Saturday's; every day opens with one of its
   easiest and ends with one of its hardest.
 - **Crossings**: par two on Monday and Tuesday, three midweek and Sunday, four on Friday and Saturday.
 - **Mystery**: the week's largest country on Monday, its smallest on Saturday; the city's rating rises from 1 to 5.
 - **Ballast**: the test bot drops every piece in the middle or to alternate sides, so it only shows the slope, and it finds Tuesdays
-  a little easier than Mondays. A steadier test player, over 24 weeks, places 40 countries on a Monday, then 37, 34, 32 and 29, and
-  27 on a Saturday (31 on a Sunday). On the live site it places 56 to 62 on every day of the week.
+  a little easier than Mondays and Thursday to Saturday about alike. A steadier test player, over the 24 weeks from No. 45,
+  places 40 countries on a Monday, then 37, 34, 32 and 29, and 27 on a Saturday (31 on a Sunday). On 0.15.87 it places 56 to 62
+  on every day of the week.
 
 ---
 

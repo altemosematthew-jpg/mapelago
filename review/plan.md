@@ -5,10 +5,27 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## 0.15.91 (24 December 2026): the last points of Item W, on top of 0.15.90. Start here, then read "State at 0.15.90"
+## 29 December 2026: 0.15.91 goes live, and the steeper week starts on No. 52 (Monday 4 January 2027). Start here
+- Matthew wrote "Put 0.15.91 live" on 29 December. The start planned for No. 45 (Monday 28 December) had passed, so it moved
+  to the next Monday, as this file said it should: `STEEP` in site.js is 52. It is the only change of rule or date in the
+  release, and it keeps the version 0.15.91, because the build with No. 45 (7753f82) was never live.
+- **Nos. 1 to 51 are what the live site (0.15.87) deals.** The suite's fingerprints of all ten games match the live copy on every
+  one of these days. Nos. 45 to 51 were also played on both versions with the same moves, by a good, a middling and a bad
+  player: the same points and saves in the Daily Voyage, Crossings, Atlas and Mystery, and every one of 538 countries dropped in
+  Ballast came to rest at the same height. A week of live saves opens with the same streaks. Three corrected facts in Mystery show before
+  No. 52: Macau's population on its finish card (No. 46), Ufa's continent, now Europe (No. 48), and Shah Alam's size (No. 51).
+  Mystery country No. 51, Australia, can be found now; on 0.15.87 no pin could find it.
+- The twelve weeks from No. 52 were measured again (review/difficulty.md, review/playthrough.md): they still climb from Monday to Saturday.
+- **For the visual pass (0.15.92), built on 7753f82:** merge this commit before anything else (`git fetch`, then `git merge
+  origin/claude/charming-bardeen-967w66`). Expect clashes in generated files (daily-plan.js, tests/golden.json, the numbers in
+  `data-from` and `data-until`): keep `STEEP = 52`, run `tools/build.sh`, then `node tests/run.js --update-golden`, and check that
+  Nos. 1 to 51 in golden.json are the ones in this commit. Every rule after this one starts at its own number, two days ahead or more.
+- To undo the release: `git revert -m 1 <the merge commit on main>` (review/how-to-go-live.md).
+
+## 0.15.91 (24 December 2026): the last points of Item W, on top of 0.15.90. Then read "State at 0.15.90"
 Item W (below) was carried out in 0.15.78 to 0.15.86. Every point of it was checked again on the pages on 24 December, on
 phones from 320 px wide and on desktops. These were still open and are done here. No rule, puzzle or score changes, so
-nothing needs a start day, and 0.15.90's deadline (live by Saturday 26 December, or move `STEEP`) holds for this release too.
+nothing needs a start day of its own.
 Order of the releases: 0.15.90 is eb6851d; this one is a single commit on top of it; the visual pass is 0.15.92, by another
 session, on top of this commit. Merging this one puts 0.15.90 live with it.
 - **Atlas says how rare a pick is** ("A rare pick, by our estimate."): the fixed estimate Matthew called fine. It is worked out
@@ -24,7 +41,7 @@ session, on top of this commit. Merging this one puts 0.15.90 live with it.
 - **Crossings: every name on the map can be read** (W3, "keep every route label"). On about one finish in four (live too) one name lay
   on top of another, "Honduras" under "Nicaragua": widths were measured in the page's font, not the map's, a third too narrow, and
   a name without a free place was printed small on top. Each name now takes the nearest free place, tied to its country by a short
-  line if it had to move; names keep their places while you play. Nos. 41 to 120 on four screen sizes: no overlap, nothing cut.
+  line if it had to move; names keep their places while you play. Nos. 45 to 124 on five screen sizes: no overlap, nothing cut.
 - Tarnovo stays off the Logbook's map: neither the 22 old days nor the stop up to No. 200 ever asks it.
 - `tools/build.sh OLD NEW` no longer rewrites the notes that say in which release a thing came in.
 - Tests: tests/leftovers.test.js, called from run.js.
@@ -33,15 +50,12 @@ session, on top of this commit. Merging this one puts 0.15.90 live with it.
   Taking the best of three is no fix: a page a third slower passes too.
 
 ## State at 0.15.90 (24 December 2026)
-- Live is 0.15.87 (main 3aebc6b). 0.15.88 and 0.15.89 were never merged; 0.15.90 replaces both. Merging to `main` = going
+- 0.15.88 and 0.15.89 were never merged; 0.15.90 replaces both and goes live inside 0.15.91. Merging to `main` = going
   live (GitHub Pages). Never do that without Matthew's OK, given in the chat for that release.
-- **The steeper week starts at one number: `STEEP` in site.js (No. 45, Monday 28 December 2026).** Every page reads it as
-  `MXS.steep`; the wording reads it too (`[[from steep|...]]` and `[[until steep|...]]` in copy/copy.json; `data-from="45"
-  data-steep` and its `data-until` half in the pages, which copy/apply.py renumbers). To keep two days' notice the release
-  must be live by Saturday 26 December. If it is later, set STEEP to the next Monday (No. 52, 4 January 2027), run
-  `tools/build.sh`, change 45 in tests/run.js (DAYS, W11 to W15, and the dates in W15m and W15p) and in tests/repeat.js, then
-  `node tests/run.js --update-golden` and check that no day before the new start changed.
-- Days 1 to 44 are frozen: tests/golden.json holds a fingerprint of each one, and Nos. 14 to 44 were played on the live site
+- **The steeper week starts at one number: `STEEP` in site.js (No. 52, Monday 4 January 2027).** Every page reads it as
+  `MXS.steep`; the wording reads it too (`[[from steep|...]]` and `[[until steep|...]]` in copy/copy.json; `data-from="52"
+  data-steep` and its `data-until` half in the pages, which copy/apply.py renumbers). Once it has begun the number never moves again.
+- Days 1 to 51 are frozen: tests/golden.json holds a fingerprint of each one, and Nos. 14 to 44 were played on the live site
   and on this release with the same moves (24 December): the same puzzles, points and saves in all five games. The only
   differences are labels ("Episode 30" is "No. 30") and three corrected sentences.
 - **What 0.15.90 changes** (0.15.89's list is below it):
@@ -49,11 +63,10 @@ session, on top of this commit. Merging this one puts 0.15.90 live with it.
     answers, every prompt has a 1,000-point answer, and days ranked by area use the UN's figures (`MXAREA`).
   - Daily Voyage: the pin follows Matthew's rule again: 200 km off is about half marks, stricter on Saturday. 0.15.89 had
     one rule all week (half marks at 350 km). The plan's 420 pins were checked against GeoNames (Zhongshan and
-    Exuma were in the wrong place) and against the site's own shapes (Panmunjom's label named the wrong Korea). From No. 45 the
-    voyage opens with Bigger and ends on the pin, its hardest stop on 402 of 420 days (scorecard 6: "the last stop is the hardest").
-    The plan also keeps away what Nos. 1 to 44 asked: 70 stops would have come back within a year, the first on No. 50, 13 days
-    after live asked it. No pin lies within 25 km of another from the last 120 days. The pin can be placed with the arrow keys.
-  - Mystery: a round in either mode counts as today's game everywhere; Saturday's Quick miss costs 225 from No. 45, so a find
+    Exuma were in the wrong place) and against the site's own shapes (Panmunjom's label named the wrong Korea). From No. 52 the
+    voyage opens with Bigger and ends on the pin, its hardest stop on 401 of 420 days (scorecard 6: "the last stop is the hardest").
+    The plan also keeps away for a year what the days before it asked. No pin lies within 25 km of another from the last 120 days. The pin can be placed with the arrow keys.
+  - Mystery: a round in either mode counts as today's game everywhere; Saturday's Quick miss costs 225 from No. 52, so a find
     on the fifth pin still beats a loss; the climate clue says the latitude band, which is what it always measured; the city
     list was checked from No. 46 (continents, coast, languages, sizes, eight entries that were not cities: see
     review/data-changes.md); no country comes back within 95 days (it was 59) from No. 214.
@@ -91,7 +104,7 @@ session, on top of this commit. Merging this one puts 0.15.90 live with it.
   nothing repeats, and each week runs from easy to hard. Atlas orders each week's prompts the same way (MxWeek). How to
   play, All games and every "?" were rewritten shorter; a rule that has not started yet is hidden until it does.
 - **Australia could not be found** in Mystery country: its number on the map (036) is also the Ashmore and Cartier Islands',
-  and the page kept the later one. Live has it on No. 51 (Sunday 3 January 2027); here it is No. 45. Both Mystery pages now
+  and the page kept the later one. It is No. 51 (Sunday 3 January 2027). Both Mystery pages now
   take the first shape, and tests/run.js W13b measures every country and city against its own shape.
 - Both Mystery maps show the whole world, centred (they were a fifth too wide and shifted left twice). Crossings has two
   columns on a desktop (the box to type in was below the map). Home shows its four cards in one row on a desktop. The list
@@ -99,8 +112,8 @@ session, on top of this commit. Merging this one puts 0.15.90 live with it.
 - The steeper week is now measured, not just set: `node tools/difficulty.js`. Ballast had been flat (a test bot cleared as
   many levels on Friday as on Monday); its deck, line, sea and wind now follow the day (`bite` in ballast.js). Atlas mixes
   easy and hard prompts every day and shifts the mix through the week (`MxMix`), deals each kind evenly, and keeps a prompt
-  away for 23 days or more (Nos. 45 to 600).
-- City names: 27 gazetteer spellings show their common English form from No. 45 (Helwan, Izmir, Hodeidah), with the letter
+  away for 28 days or more (Nos. 52 to 600).
+- City names: 27 gazetteer spellings show their common English form from No. 52 (Helwan, Izmir, Hodeidah), with the letter
   clue to match (`MxE2` in city.html, read by tools/hints-build.js).
 
 ## State when this was written
@@ -259,7 +272,7 @@ changes prompt answer lists).
   map is capped on desktop so Lock in stays above the fold; the tan band near 70°N (Russia and Fiji drawn across 180°)
   is gone from the Voyage and reveal maps. Home: one streak sentence, a plain count, "No. N" everywhere. How to play
   describes the five games.
-  Difficulty from No. 28 (never live; from No. 45 since 0.15.89, see the top), stated in How to play:
+  Difficulty from No. 28 (never live; from No. 52 since 0.15.91, see the top), stated in How to play:
   Mystery country follows the week (MxWk sorts each week's MxPick countries by area: Monday largest, Saturday smallest;
   Mystery city's list already does this by its d rating); Quick opens two clues on Monday and Tuesday (MxQe); the open
   map says "Last pin: X km off, head Y"; 75 km find radius on screens 600 px or less (city). Crossings: par 2 Mon/Tue,

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Plays a Monday, a Wednesday and a Saturday of every game on its real page and prints score, guesses and time:
-//   node tools/playthrough.js [45,47,50] [players] [game]        (nine players by default; about three minutes; review/playthrough.md)
+//   node tools/playthrough.js [52,54,57] [players] [game]        (nine players by default; about three minutes; review/playthrough.md)
 // The players are modelled, not real people. What they know and how long they think is a stated guess, written out below and
 // under the tables; what the game answers, scores and makes them wait for is read from the page. Needs Playwright, like the tests.
 process.env.TZ = "UTC";
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, "..");
 const { chromium } = require(require.resolve("playwright", { paths: [path.join(R, "tests"), "/opt/npm-tools"] })), start = require("../tests/server.js");
-const DAYS = (process.argv[2] || "45,47,50").split(",").map(Number), PLAYERS = +process.argv[3] || 9, ONLY = process.argv[4] || "";
+const DAYS = (process.argv[2] || "52,54,57").split(",").map(Number), PLAYERS = +process.argv[3] || 9, ONLY = process.argv[4] || "";
 const read = (f) => fs.readFileSync(path.join(R, f), "utf8");
 global.window = {}; (0, eval)(read("daily-data.js")); (0, eval)(read("daily-plan.js"));
 const D = window.DV, P = window.DVPLAN, atlas = read("fathoms.html"), plan = read("tools/daily-plan-build.js");

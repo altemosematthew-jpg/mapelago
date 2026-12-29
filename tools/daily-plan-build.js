@@ -4,8 +4,8 @@
 // 121 times (twice on consecutive days), "Name a country that borders China" fell on Nos. 45, 54 and 57, and one Saturday
 // asked for Lake Vostok, which is south of the map's edge. The naming stop also refused Canada, Nigeria, Norway and ten
 // more, which daily-data.js had dropped by mistake. Here every place, crossing, pair, prompt and event is used once in
-// 420 days, in order of difficulty: Monday's are the easiest, Saturday's the hardest; and nothing Nos. 1 to 44 asked comes
-// back within a year.
+// 420 days, in order of difficulty: Monday's are the easiest, Saturday's the hardest; and nothing the days before it asked
+// comes back within a year.
 // It uses only facts already on the site: daily-data.js, bigger-data.js and Atlas's country table in fathoms.html.
 // Run: node tools/daily-plan-build.js      (then tests/run.js checks the plan)
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, "..");
@@ -139,7 +139,7 @@ for (let t = 0; t < DAYS; t++) {
   else { const m = take(markPile[w], (i) => fresh(lastPlace, D.P[i][0], t, 45)); lastPlace[D.P[m][0]] = t; row.push(m); }
   S.push({ row, names: [pr[0][0], pr[1][0]] });
 }
-// ---------- the seam: what Nos. 1 to 44 asked (drawn at random by daily.js) stays away for a year as well ----------
+// ---------- the seam: what the days before MXS.steep asked (drawn at random by daily.js) stays away for a year as well ----------
 // and no pin lies within 25 km of another one from the last 120 days (Bondi Beach, then Sydney a week later). A stop that would
 // come back too soon changes places with the same weekday's stop of the same kind, late enough in the plan. Nothing else moves.
 const vm = require("vm"), js = read("daily.js"), START = +/var STEEP = (\d+);/.exec(site)[1], asked = {}, askedPins = [], plainN = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");

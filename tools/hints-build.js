@@ -15,7 +15,7 @@ if (list.length !== 730) throw new Error("expected 730 cities, found " + list.le
 // its random numbers fe, copied as they stand in city.html
 const fn = (name) => { const i = city.indexOf("function " + name + "("); if (i < 0) throw new Error("city.html has no function " + name); const open = city.indexOf(")", i) + 1, body = city.startsWith("{", open) ? open : city.indexOf("){", i) + 1; return city.slice(i, body) + piece(city, body, "{", "}"); };
 const PICK = ["var zr = new Map();", fn("fe"), fn("Ge"), fn("Gr")];
-// the common English names the game shows from No. 45, and the letter clue that goes with them (MxName in city.html)
+// the common English names the game shows from MXS.steep on, and the letter clue that goes with them (MxName in city.html)
 const NAMES = JSON.parse(piece(city, city.indexOf("let MxE2=") + 9, "{", "}")), letters = (t) => [...t].map((x, i) => (!i || /[ -]/.test(x) ? x : "_")).join(" ");
 if (Object.keys(NAMES).some((k) => !list.some((c) => c.city === k && c.n > 46))) throw new Error("a renamed city is not in the list, or its day has passed");
 const rows = list.map((c) => [c.city, c.country, c.clues.hemi, c.clues.continent, c.clues.terrain, c.clues.people, NAMES[c.city] ? letters(NAMES[c.city]) : c.clues.letters]);

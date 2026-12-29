@@ -6,7 +6,7 @@
 //      LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x1000x24" dbus-run-session -- node tests/webkit.js [day] [folder for pictures]
 process.env.TZ = "UTC";
 const { spawn } = require("child_process"), http = require("http"), path = require("path"), fs = require("fs"), start = require("./server.js");
-const DAY = process.argv[2] || "45", OUT = process.argv[3], PORT = 4555, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const DAY = process.argv[2] || "52", OUT = process.argv[3], PORT = 4555, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const BROWSER = ["/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser", "/usr/lib/aarch64-linux-gnu/webkit2gtk-4.1/MiniBrowser"].find((f) => fs.existsSync(f));
 const call = (m, p, body) => new Promise((res, rej) => { const d = body ? JSON.stringify(body) : ""; const r = http.request({ host: "127.0.0.1", port: PORT, path: p, method: m, headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(d) } }, (x) => { let s = ""; x.on("data", (c) => (s += c)); x.on("end", () => { try { const j = JSON.parse(s); j.value && j.value.error ? rej(new Error(j.value.error + ": " + j.value.message)) : res(j.value); } catch (e) { rej(e); } }); }); r.on("error", rej); r.setTimeout(60000, () => r.destroy(new Error("no answer in 60 s"))); r.end(d); });
 // one move in each game, through the localhost-only hooks
@@ -24,7 +24,7 @@ const PLAY = {
   const js = (f) => call("POST", S + "/execute/sync", { script: "return (" + f + ")()", args: [] }), later = (f) => call("POST", S + "/execute/async", { script: "var cb=arguments[arguments.length-1];Promise.resolve((" + f + ")()).then(cb,function(e){cb('error: '+e)})", args: [] });
   await call("POST", S + "/timeouts", { script: 30000, pageLoad: 30000, implicit: 0 }); await call("POST", S + "/window/rect", { width: 390, height: 844 });
   const open = async (f) => { await call("POST", S + "/url", { url: srv.url + f }); await js("function(){window.__e=[];addEventListener('error',function(e){__e.push(e.message)});addEventListener('unhandledrejection',function(e){__e.push('rejected: '+e.reason)})}"); await wait(1500); };
-  await open("index.html"); await js("function(){localStorage.setItem('dailycity:ballast:v1','{\"tut\":1}');localStorage.setItem('dailycity:dailyvoyage:v1',JSON.stringify({results:{},game:{n:" + DAY + ",at:3,pts:[25,25,0],tries:0}}))}"); // the Daily Voyage at its fourth stop: from No. 45 that is the pin
+  await open("index.html"); await js("function(){localStorage.setItem('dailycity:ballast:v1','{\"tut\":1}');localStorage.setItem('dailycity:dailyvoyage:v1',JSON.stringify({results:{},game:{n:" + DAY + ",at:3,pts:[25,25,0],tries:0}}))}"); // the Daily Voyage at its fourth stop: from MXS.steep that is the pin
   for (const f of ["index.html", "daily.html", "crossings.html", "city.html", "country.html", "ballast.html", "fathoms.html", "how-to-play/", "games/", "hints.html"]) {
     try {
       const game = PLAY[f]; await open(f + (game ? "?wk=1#day-" + DAY : "")); const moved = game ? await js(game) : true; await wait(game ? 2600 : 200);

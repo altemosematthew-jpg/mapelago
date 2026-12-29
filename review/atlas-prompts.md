@@ -2,8 +2,8 @@
 
 Matthew's rule for the steeper week: rotate what "depth" means, keep a floor of 0, recheck the rankings, **no trick prompts**.
 A trick prompt is one where a player who knows the world gives a good answer and loses points on a technicality. This file
-says how the prompts were checked, what changed from No. 45 (`STEEP` in site.js) and where each reason comes from. Days
-before No. 45 are untouched.
+says how the prompts were checked, what changed from No. 52 (`STEEP` in site.js) and where each reason comes from. Days
+before No. 52 are untouched.
 
 ## How it was checked
 - All 329 prompts and their answer lists were compared with outside data: borders and landlocked countries, phone codes and
@@ -13,7 +13,7 @@ before No. 45 are untouched.
 - 40 or so answers a player might reasonably give were then typed into the game in a browser, one by one. The ones worth
   keeping are tests (tests/run.js, W13 and W13c).
 
-## What changed, from No. 45
+## What changed, from No. 52
 1. **A close call costs nothing.** If an answer turns on a technicality, a dispute, the edge of a continent, an old name or a
    near tie, the game says why in one sentence, clears the box and asks again. No points are lost and the prompt is not used
    up. The same rule works at the Daily Voyage's naming stop. The sentences are in site.js (`ALMOST`, `EDGE`, `DRY`,
@@ -24,8 +24,8 @@ before No. 45 are untouched.
 3. **Answer lists corrected:** Burundi added to English, Eritrea removed from it, DR Congo removed from Swahili; Tuvalu added
    to "drives on the left" and to phone codes starting with +6; Zimbabwe and Liberia added to the US dollar; Kosovo is no
    longer an answer to a size prompt it nearly ties (it is asked again instead).
-4. **The day's mix:** "borders China" counts as a border prompt like the others, so no day of the first two years but one
-   (No. 476) has more than four prompts of one kind. 0.15.89 dealt six border prompts on Thursday No. 48.
+4. **The day's mix:** "borders China" counts as a border prompt like the others, so no day of the first two years but two
+   (Nos. 475 and 476) has more than four prompts of one kind. 0.15.89 dealt six border prompts on Thursday No. 48.
 
 ## The reasons shown, and their sources
 | Prompt | Country | Why it is asked again | Source |

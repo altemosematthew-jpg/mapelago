@@ -5,7 +5,7 @@ module.exports = async function ({ b, U, page, check }) {
   // ---- Atlas: the answer card says how rare a pick is, as an estimate, for an answer that fits and for nothing else ----
   {
     const words = {}, odd = []; let n = 0;
-    const x = await page(b, U + "fathoms.html#day-47", { wait: 500 });
+    const x = await page(b, U + "fathoms.html#day-54", { wait: 500 });
     const said = async (go) => { await go(); await x.p.waitForSelector("#shown:not([hidden])"); const t = await x.p.textContent("#shownNote"); await x.p.click("#fnext"); await x.p.waitForTimeout(150); return t; };
     const type = (name) => async () => { await x.p.fill("#fin", name); await x.p.waitForTimeout(120); await x.p.press("#fin", "Enter"); };
     for (const i of [0, 1, 2]) { // the deepest answer, one from the middle and the shallowest: each says the word worked out for it
@@ -18,8 +18,8 @@ module.exports = async function ({ b, U, page, check }) {
     check(no.every((t) => !/pick|estimate/.test(t)), "atlas: a wrong answer and a pass say nothing about rarity", no.join(" | "));
     check(!x.p.errs.length, "atlas: no errors", x.p.errs.join(";")); await x.ctx.close();
     // a week of prompts: every answer has one of the three words, all three are used, and the best-known countries are always "common"
-    const y = await page(b, U + "fathoms.html#day-45", { wait: 300 }), bad = [];
-    for (let d = 45; d < 52; d++) {
+    const y = await page(b, U + "fathoms.html#day-52", { wait: 300 }), bad = [];
+    for (let d = 52; d < 59; d++) {
       await y.p.goto(U + "fathoms.html?r=" + d + "#day-" + d, { waitUntil: "domcontentloaded" }); await y.p.waitForFunction(() => window.__fath);
       (await y.p.evaluate(() => __fath.S().prompts.flatMap((q, i) => q.answers.map((cc) => [cc, __fath.rare(i, cc), q.answers.length])))).forEach(([cc, w, len]) => { words[w] = (words[w] || 0) + 1; if (/^(US|GB|FR|CN|BR|EG|AU)$/.test(cc) && w !== "common") bad.push(cc + " " + w); });
     }
@@ -29,7 +29,7 @@ module.exports = async function ({ b, U, page, check }) {
   }
   // ---- Mystery's share picture is a JPEG a phone can send (it was a PNG of 0.9 MB), named .jpg ----
   for (const f of ["city.html", "country.html"]) {
-    const x = await page(b, U + f + "#day-47", { wait: 900 }); await x.p.waitForFunction(() => window.__lf && window.__WORLD);
+    const x = await page(b, U + f + "#day-54", { wait: 900 }); await x.p.waitForFunction(() => window.__lf && window.__WORLD);
     await x.p.evaluate(() => { try { Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }); } catch (e) {} __lf.confirmAt([__lf.P.lon, __lf.P.lat]); });
     await x.p.waitForSelector("#imgBtn", { state: "visible", timeout: 8000 }); await x.p.click("#imgBtn");
     const r = await x.p.waitForFunction(() => { const e = document.querySelector("#shareImg"); return e && /^data:/.test(e.src) && e.naturalWidth ? [e.src.slice(0, 23), Math.round(e.src.length * 0.75 / 1024), e.naturalWidth, document.querySelector("#imgDl").download] : 0; }, null, { timeout: 10000 }).then((h) => h.jsonValue());
@@ -90,16 +90,16 @@ module.exports = async function ({ b, U, page, check }) {
   }
   // ---- Crossings: every name on the map can be read. Up to 0.15.90 two of them lay on top of each other on one finish in four ----
   {
-    const days = [49, 54, 59, 62, 69, 99], ask = (p, k) => p.goto(U + `crossings.html?n=${k}#day-${k}`, { waitUntil: "domcontentloaded" }).then(() => p.waitForFunction(() => window.__cross && document.querySelector("#map svg text")));
+    const days = [57, 63, 72, 76, 92, 96], ask = (p, k) => p.goto(U + `crossings.html?n=${k}#day-${k}`, { waitUntil: "domcontentloaded" }).then(() => p.waitForFunction(() => window.__cross && document.querySelector("#map svg text")));
     // two wrong guesses beside the route, then the shortest way; half: only as far as the first right one
     const play = (p, half) => p.evaluate((half) => { const X = __cross, P = X.P(), G = X.G(), all = X.C.map((_, i) => i), way = []; let x = P.from; while (X.dist[x][P.to] > 1) { x = all.find((j) => X.dist[x][j] === 1 && X.dist[j][P.to] === X.dist[x][P.to] - 1); way.push(x); } const side = all.filter((j) => j !== P.from && j !== P.to && X.dist[P.from][j] + X.dist[j][P.to] > P.par && way.some((r) => X.dist[r][j] === 1)); if (!G.steps.length) [side[0], side[side.length >> 1], way[0]].forEach((j) => X.guess(j)); if (!half) way.slice(1).forEach((j) => X.guess(j)); }, half);
     const look = (p) => p.evaluate(() => { const b = document.querySelector("#map").getBoundingClientRect(), t = [...document.querySelectorAll("#map svg text")].map((e) => [e.textContent, e.getBoundingClientRect()]), bad = []; t.forEach(([n, r], i) => { if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1) bad.push(n + " cut off"); for (let j = 0; j < i; j++) { const c = t[j][1]; if (Math.min(r.right, c.right) - Math.max(r.left, c.left) > 3 && Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top) > Math.min(r.height, c.height) * 0.35) bad.push(t[j][0] + " on " + n); } }); if (t.length !== __cross.G().steps.length + 2) bad.push(t.length + " names for " + (__cross.G().steps.length + 2) + " countries"); return bad; });
     const bad = [], errs = [];
-    await Promise.all([[320, 568], [390, 844], [1280, 800]].map(async ([w, h]) => { const x = await page(b, U + "crossings.html#day-48", { ctx: { viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700 }, wait: 300 });
+    await Promise.all([[320, 568], [390, 844], [1280, 800]].map(async ([w, h]) => { const x = await page(b, U + "crossings.html#day-55", { ctx: { viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700 }, wait: 300 });
       for (const k of days) { await ask(x.p, k); for (const half of [true, false]) { await play(x.p, half); await x.p.waitForTimeout(80); const r = await look(x.p); if (r.length) bad.push(`${w}x${h} No. ${k}${half ? " halfway" : ""}: ${r.join(", ")}`); } } errs.push(...x.p.errs); await x.ctx.close(); }));
     check(!bad.length && !errs.length, "crossings: no name on the map is covered or cut off, halfway or at the end", bad.concat(errs).join("; "));
     // the map's own font can arrive after the first names are drawn
     const y = await b.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, serviceWorkers: "block" }), p = await y.newPage(); let late = 0; await y.route(/overpass/, async (r) => { late++; await new Promise((z) => setTimeout(z, 900)); r.continue().catch(() => {}); });
-    await ask(p, 69); await play(p, false); await p.waitForFunction(() => document.fonts.check("800 20px Overpass"), null, { timeout: 8000 }); await p.waitForTimeout(250); const r = await look(p); check(late && !r.length, "crossings: nor when the map's font arrives late", late + " " + r.join(", ")); await y.close();
+    await ask(p, 63); await play(p, false); await p.waitForFunction(() => document.fonts.check("800 20px Overpass"), null, { timeout: 8000 }); await p.waitForTimeout(250); const r = await look(p); check(late && !r.length, "crossings: nor when the map's font arrives late", late + " " + r.join(", ")); await y.close();
   }
 };

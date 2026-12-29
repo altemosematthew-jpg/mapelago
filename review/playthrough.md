@@ -1,47 +1,49 @@
-# A Monday, a Wednesday and a Saturday of every game, played (0.15.90, 24 December 2026)
+# A Monday, a Wednesday and a Saturday of every game, played (0.15.91, 29 December 2026)
 
-`node tools/playthrough.js` plays No. 45 (Monday 28 December 2026), No. 47 (Wednesday) and No. 50 (Saturday 2 January 2027) on
-the real pages. It pins, taps, types, slides and drops as a player does, and reads the score from the page. No answers are in
-this file.
+`node tools/playthrough.js` plays No. 52 (Monday 4 January 2027, the first day of the steeper week), No. 54 (Wednesday) and
+No. 57 (Saturday) on the real pages. It pins, taps, types, slides and drops as a player does, and reads the score from the
+page. No answers are in this file.
 
 **The nine players are modelled, not real people.** What they know and how long they think is a stated guess, written out below.
 What the game asks, accepts, scores and makes them wait for is its own. A run repeats exactly, except that Ballast's figures
-move a little (its Saturday median came out at 415 four times and at 430 once). Real players' scores are the test of all of this.
+move a little from run to run. Real players' scores are the test of all of this.
 
 Score: the median of the nine players, then the lowest and the highest. Played: the median number of answers, guesses, pins,
 slides or countries. Time: the median, in minutes and seconds.
 
-| Game | Mon, No. 45: score | played | time | Wed, No. 47: score | played | time | Sat, No. 50: score | played | time |
+| Game | Mon, No. 52: score | played | time | Wed, No. 54: score | played | time | Sat, No. 57: score | played | time |
 |---|---|---|---|---|---|---|---|---|---|
-| Daily Voyage, of 100 | **86** (53 to 89) | 4 answers | 0:48 | **76** (37 to 92) | 4 answers | 0:44 | **50** (25 to 94) | 4 answers | 0:44 |
-| Crossings, of 1,000 | **1,000** (600 to 1,000) | 2 guesses, 1 of 9 took a hint | 0:28 | **1,000** (600 to 1,000) | 3 guesses, 2 of 9 took a hint | 0:42 | **900** (600 to 1,000) | 5 guesses, 4 of 9 took a hint | 1:10 |
-| Mystery city, Quick, of 1,000 | **600** (400 to 800) | 3 pins | 0:46 | **400** (90 to 600) | 4 pins | 1:01 | **325** (87 to 775) | 4 pins | 1:01 |
-| Mystery country, Quick, of 1,000 | **1,000** (200 to 1,000) | 1 pin | 0:16 | **400** (200 to 800) | 4 pins | 1:01 | **100** (84 to 775) | 5 pins | 1:16 |
-| Mystery city, Tiles, of 1,000 | **726** (593 to 886) | 3 pins, 13 slides | 0:55 | **816** (424 to 832) | 3 pins, 12 slides | 0:54 | **567** (444 to 684) | 3 pins, 13 slides | 0:55 |
-| Mystery country, Tiles, of 1,000 | **936** (691 to 936) | 1 pin, 13 slides | 0:25 | **942** (578 to 942) | 1 pin, 12 slides | 0:24 | **667** (420 to 884) | 3 pins, 13 slides | 0:55 |
-| Atlas, of 7,000 | **4,593** (2,216 to 5,658) | 6 answers | 1:31 | **4,000** (1,235 to 5,000) | 5 answers | 1:24 | **1,000** (0 to 2,929) | 3 answers | 1:10 |
-| Ballast, points | **910** (865 to 1,180) | 41 countries, 6 levels | 6:00 | **625** (415 to 865) | 30 countries, 4 levels | 4:16 | **415** (300 to 485) | 24 countries, 3 levels | 3:17 |
+| Daily Voyage, of 100 | **81** (48 to 87) | 4 answers | 0:48 | **62** (34 to 88) | 4 answers | 0:44 | **50** (0 to 75) | 4 answers | 0:44 |
+| Crossings, of 1,000 | **900** (600 to 1,000) | 3 guesses, 1 of 9 took a hint | 0:42 | **900** (600 to 1,000) | 4 guesses, 2 of 9 took a hint | 0:56 | **600** (350 to 600) | 4 guesses, 9 of 9 took a hint | 1:06 |
+| Mystery city, Quick, of 1,000 | **400** (200 to 600) | 4 pins | 1:01 | **400** (200 to 600) | 4 pins | 1:01 | **325** (79 to 550) | 4 pins | 1:01 |
+| Mystery country, Quick, of 1,000 | **48** (48 to 1,000) | 5 pins | 1:16 | **800** (200 to 800) | 2 pins | 0:31 | **325** (100 to 550) | 4 pins | 1:01 |
+| Mystery city, Tiles, of 1,000 | **799** (473 to 868) | 3 pins, 11 slides | 0:54 | **892** (892 to 942) | 2 pins, 12 slides | 0:39 | **570** (523 to 585) | 3 pins, 11 slides | 0:54 |
+| Mystery country, Tiles, of 1,000 | **461** (348 to 948) | 3 pins, 11 slides | 0:54 | **942** (742 to 942) | 1 pin, 12 slides | 0:24 | **904** (804 to 904) | 1 pin, 11 slides | 0:24 |
+| Atlas, of 7,000 | **3,704** (2,802 to 5,818) | 6 answers | 1:31 | **2,842** (2,141 to 3,957) | 5 answers | 1:24 | **1,917** (394 to 3,000) | 3 answers | 1:10 |
+| Ballast, points | **915** (730 to 1,165) | 41 countries, 6 levels | 5:54 | **550** (340 to 815) | 30 countries, 4 levels | 4:15 | **490** (305 to 745) | 24 countries, 3 levels | 3:33 |
 
-## The same players on the live site (0.15.87), where the tool can play it
+## The same players on 0.15.87, the release before, where the tool can play it
 
-| Game | Mon, No. 45: score | played | time | Wed, No. 47: score | played | time | Sat, No. 50: score | played | time |
+| Game | Mon, No. 52: score | played | time | Wed, No. 54: score | played | time | Sat, No. 57: score | played | time |
 |---|---|---|---|---|---|---|---|---|---|
-| Daily Voyage, of 100 | **62** (32 to 82) | 5 answers | 0:55 | **80** (52 to 93) | 4 answers | 0:44 | **71** (45 to 74) | 4 answers | 0:44 |
-| Crossings, of 1,000 | **900** (700 to 1,000) | 2 guesses, 4 of 9 took a hint | 0:38 | **850** (700 to 1,000) | 3 guesses, 4 of 9 took a hint | 0:47 | **900** (550 to 1,000) | 6 guesses, 4 of 9 took a hint | 1:24 |
-| Ballast, points | **1,030** (890 to 1,410) | 57 countries, 6 levels | 7:38 | **1,010** (490 to 1,310) | 56 countries, 6 levels | 7:44 | **980** (680 to 1,260) | 56 countries, 6 levels | 7:42 |
+| Daily Voyage, of 100 | **74** (60 to 99) | 4 answers | 0:44 | **82** (41 to 94) | 4 answers | 0:48 | **47** (36 to 69) | 4 answers | 0:48 |
+| Crossings, of 1,000 | **900** (750 to 1,000) | 3 guesses, 1 of 9 took a hint | 0:42 | **850** (700 to 1,000) | 3 guesses, 8 of 9 took a hint | 0:47 | **850** (500 to 900) | 5 guesses, 8 of 9 took a hint | 1:20 |
 
-The live pages of Mystery and Atlas lack what the tool needs, so they are left out. The puzzles behind the two tables differ:
-from No. 45 the release deals its own.
+The older pages of Mystery, Atlas and Ballast lack what the tool needs, so they are left out. Ballast was played there once, on
+Nos. 45, 47 and 50: 56 or 57 countries and 7:38 to 7:44 on each of the three days. The puzzles behind the two tables differ: from
+No. 52 the new release deals its own.
 
 ## What it shows
-- **Every game is harder on Saturday than on Monday.** On the live site the Daily Voyage's Saturday came out easier than its
-  Monday, and Ballast's three days were the same length.
-- **One day is one puzzle.** Mystery city in Tiles came out kinder on this Wednesday than on this Monday. Twelve weeks, averaged,
-  are in review/difficulty.md, and there every game climbs from Monday to Saturday.
-- **Crossings stays kind early in the week:** the median player gets the full 1,000 on this Monday and this Wednesday. A hint holds
-  the score to 600, and more players needed one on Saturday.
-- **Ballast is shorter.** The spec asked for a slightly shorter run, and Monday's is about a fifth shorter. Wednesday's and
-  Saturday's are shorter still because they are harder: the lives go sooner. The site's standard is two to four minutes.
+- **Every game but Mystery country is harder on this Saturday than on this Monday.**
+- **Mystery country runs the other way on these three days.** Monday's is a large country that few of these players know: in Quick
+  the median player runs out of pins, and in Tiles it takes three. The rule still does its work over the weeks: a Monday's country
+  is known to 75% of such players and a Saturday's to 38%, averaged over twelve weeks (review/difficulty.md).
+- **One day is one puzzle.** Mystery city in Tiles also came out kinder on this Wednesday than on this Monday. For the week's
+  shape read review/difficulty.md, not one day here.
+- **Crossings:** two or three countries to name and 900 for the median player on Monday and Wednesday. A hint holds the score to
+  600, and on this Saturday all nine players needed one.
+- **Ballast is shorter.** The spec asked for a slightly shorter run, and Monday's is about a fifth shorter than on 0.15.87.
+  Wednesday's and Saturday's are shorter still because they are harder: the lives go sooner. The site's standard is two to four minutes.
 - **The other games take these players under two minutes.** That is the least certain figure: it adds up guessed thinking times.
 
 ## The players

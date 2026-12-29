@@ -15,7 +15,7 @@
   // From the steeper week the stops come from a plan made in advance (daily-plan.js, written by tools/daily-plan-build.js): every
   // place, crossing, pair, prompt and event once in 60 weeks, the easiest on Mondays and the hardest on Saturdays. Drawn at
   // random, a place came back every three days or so. The plan also brings the 13 countries daily-data.js had left out.
-  var STEEP = N >= ((window.MXS && MXS.steep) || 45) && N < 1e5, DAY = STEEP && window.DVPLAN ? (N - MXS.steep) % DVPLAN.S.length : -1, PLAN = DAY >= 0 ? DVPLAN.S[DAY] : null;
+  var STEEP = N >= ((window.MXS && MXS.steep) || 52) && N < 1e5, DAY = STEEP && window.DVPLAN ? (N - MXS.steep) % DVPLAN.S.length : -1, PLAN = DAY >= 0 ? DVPLAN.S[DAY] : null;
   if (PLAN) { D.C = D.C.concat(DVPLAN.C); D.C.forEach(function (c) { var f = (DVPLAN.F || {})[c[0]]; if (f) c[4] = f; }); } // each country's largest city, from Atlas's table (daily-data.js has none for 40 of them)
   var byCC = {}; D.C.forEach(function (c) { byCC[c[0]] = { cc: c[0], name: c[1], cid: c[2], area: c[3], fame: c[4], cont: c[5], flag: c[6] }; });
   var THE = /^(United States|United Kingdom|United Arab Emirates|Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African Republic|Dominican Republic|Czech Republic|Solomon Islands|Marshall Islands|Democratic Republic of the Congo|Republic of the Congo)$/;

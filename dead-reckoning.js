@@ -14,7 +14,7 @@
   var LM_FROM = 14; // Nos. 1 to 13 stay exactly as they were
   // Sao Paulo, Krakow and Gdansk are in both lists (cities, landmarks), spelled with and without accents: from the start of the
   // steeper week a place asked under one spelling rests under the other too (0.15.90)
-  var TWIN = {}, STEEP = (window.MXS && MXS.steep) || 45;
+  var TWIN = {}, STEEP = (window.MXS && MXS.steep) || 52;
   (function () { var at = {}; P.forEach(function (p) { var k = p.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "") + "|" + p.country; if (at[k] === undefined) at[k] = p.i; else { TWIN[p.i] = at[k]; TWIN[at[k]] = p.i; } }); })();
   function rest(i, d) { last[i] = d; if (d >= STEEP && TWIN[i] !== undefined) last[TWIN[i]] = d; }
   var MYST = window.DR_MYSTERY || [];

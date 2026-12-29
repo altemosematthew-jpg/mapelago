@@ -149,7 +149,8 @@ The daily schedule test (tests/golden.json) was re-recorded after this stage: da
 
 # Mystery data corrected in 0.15.90 (list Nos. 46 to 730)
 
-Every entry below is first seen on or after No. 45 (28 December 2026), so no day already played changes. The number is the
+Live since 0.15.91 (29 December 2026). Every entry below is first asked on or after that day, so no day already played changes. Three
+show before the steeper week starts on No. 52: Macau's population on the finish card (No. 46), Ufa's continent (No. 48) and Shah Alam's size (No. 51). The number is the
 city's place in Mystery city's list, which on Fridays to Sundays differs from the day by one or two. Lookups were read in web
 search results on 24 December 2026, because this session could not open the pages themselves; the link is the page each came from.
 
@@ -349,17 +350,17 @@ Two entries keep their name and size but have a corrected position: Zhongshan (N
 
 ## Names
 
-- Shown under today's name from No. 45: Astana (Nur-Sultan in the list) and Prayagraj (Allahabad).
-- Nizhny Novgorod and Gothenburg already had their English names; from No. 45 their first-letter clue follows the name shown
+- Shown under today's name from No. 52: Astana (Nur-Sultan in the list) and Prayagraj (Allahabad).
+- Nizhny Novgorod and Gothenburg already had their English names; from No. 52 their first-letter clue follows the name shown
   ("Nizhniy" and "Göteborg" had set it). The full list is `MxE2` in city.html, 30 names.
 
 ## The third clue
 
-The climate word was worked out from the latitude alone (under 23.5°, 35° and 55°), so Copenhagen read "Subarctic climate" and Quito "Tropical climate". From No. 45 the clue says the latitude band instead: "In the tropics", "In the subtropics", "In the temperate zone" or "Above 55° north".
+The climate word was worked out from the latitude alone (under 23.5°, 35° and 55°), so Copenhagen read "Subarctic climate" and Quito "Tropical climate". From No. 52 the clue says the latitude band instead: "In the tropics", "In the subtropics", "In the temperate zone" or "Above 55° north".
 
 ## Areas
 
-On days ranked by area, Atlas orders and shows the UN's figures (`MXAREA` in site.js), and so does Mystery country's end card from No. 45. The rounder figures of stage 2 still choose Atlas's prompts; no prompt to No. 600 disagrees with the UN's order.
+On days ranked by area, Atlas orders and shows the UN's figures (`MXAREA` in site.js), and so does Mystery country's end card from No. 52. The rounder figures of stage 2 still choose Atlas's prompts; no prompt to No. 600 disagrees with the UN's order.
 
 # Two outlines redrawn in 0.15.91 (item W8)
 
