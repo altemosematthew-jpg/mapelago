@@ -59,6 +59,21 @@ final class StoreTests: XCTestCase {
         try await wait("The refund") { !store.plus }
     }
 
+    /// The App Store sometimes answers with nothing (no signal, not signed in yet). That must not lock out someone who paid.
+    func testAnEmptyAnswerKeepsPlus() async throws {
+        let store = fresh()
+        await store.start()
+        _ = await store.buy(from: nil)
+        XCTAssertTrue(store.plus)
+        session.clearTransactions()
+        for _ in 0..<50 {
+            if await Transaction.latest(for: Store.plusID) == nil { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        await store.refresh()
+        XCTAssertTrue(store.plus)
+    }
+
     func testACancelledOrFailedPurchaseChangesNothing() async throws {
         let store = fresh()
         await store.start()

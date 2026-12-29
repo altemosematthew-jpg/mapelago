@@ -1,0 +1,27 @@
+# Sends a tested build to App Store Connect when a tag such as app-1.0 is pushed. Without the four secrets it stops, and nothing is sent.
+name: Send to App Store Connect
+on:
+  push:
+    tags: ["app-*"]
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - id: key
+        env: { K: "${{ secrets.ASC_KEY_P8 }}" }
+        run: if [ -n "$K" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::No App Store Connect key in this repository's secrets, so nothing was sent."; fi
+      - if: steps.key.outputs.go == 'yes'
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          tools/ci.sh project; tools/ci.sh build; tools/ci.sh test "iPhone 17 Pro Max"
+      - if: steps.key.outputs.go == 'yes'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: tools/upload.sh

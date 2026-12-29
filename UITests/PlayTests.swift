@@ -39,7 +39,7 @@ final class PlayTests: XCTestCase {
     }
 
     func testALockedRegionShowsPlus() {
-        app.launchArguments = ["-page", "school.html"]
+        app.launchArguments = ["-page", "school.html", "-plus", "NO"] // the purchase tests before this one may have left Plus on
         app.launch()
         let region = app.webViews.buttons.containing(NSPredicate(format: "label CONTAINS 'Western Europe'")).firstMatch
         see(region, "Western Europe")

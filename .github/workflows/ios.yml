@@ -19,12 +19,6 @@ jobs:
           tools/ci.sh project
       - name: Build
         run: tools/ci.sh build
-      - name: Store pictures
-        run: |
-          tools/shots.sh "iPhone 17 Pro Max" iphone
-          tools/shots.sh "iPad Pro 13-inch (M5)" ipad
-          cd out/shots && for f in */*.png; do sips -s format jpeg -s formatOptions 92 "$f" --out "${f%.png}.jpg" >/dev/null; done && mkdir ../pub && cp -R iphone ipad ../pub/ && rm -f ../pub/*/*.png
-          cd ../pub && cp -R ../../Mapelago.xcodeproj . && git init -q -b ios-app-pictures && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Store pictures from $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-app-pictures
       - name: Test on an iPhone
         run: tools/ci.sh test "iPhone 17 Pro Max"
       - name: Test on a small iPhone with iOS 18
@@ -33,3 +27,12 @@ jobs:
         run: tools/ci.sh test "iPad Pro 13-inch (M5)" "" "MapelagoTests/PageTests MapelagoUITests"
       - name: Build it the way Apple gets it
         run: tools/ci.sh release
+      - name: Store pictures
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          tools/shots.sh "iPhone 17 Pro Max" iphone
+          tools/shots.sh "iPad Pro 13-inch (M5)" ipad
+          cd out/shots && for f in */*.png; do sips -s format jpeg -s formatOptions 92 "$f" --out "${f%.png}.jpg" >/dev/null; done && mkdir ../pub && cp -R iphone ipad ../pub/ && rm -f ../pub/*/*.png
+          cd ../pub && cp -R ../../Mapelago.xcodeproj . && git init -q -b ios-app-pictures && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Store pictures from $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-app-pictures

@@ -51,7 +51,7 @@ html.mxa .mxa-ribbon a{color:#7a2d1c}
 .mxa-page .act{margin-top:12px}
 .ms-end h2{margin:4px 0 8px;font-family:var(--title);font-weight:400;font-size:32px;letter-spacing:.03em}
 .ms-new{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}.ms-new li{padding:4px 10px;background:#EFE6CF;color:#14110d;font-size:16px}
-@media (min-width:700px){.ms-list{grid-template-columns:1fr 1fr}.ms-opts{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:900px){.ms-list{grid-template-columns:1fr 1fr}.ms-opts{grid-template-columns:repeat(4,1fr)}}
 
 /* a lesson fills the screen exactly: the map takes what the question and answers leave, and nothing jumps when an answer lands */
 html.mxa .ms-in .top{display:none}html.mxa .ms-in .app{padding-top:12px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}

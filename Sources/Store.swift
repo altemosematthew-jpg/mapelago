@@ -48,6 +48,12 @@ final class Store: ObservableObject {
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let t) = entitlement, t.productID == Self.plusID, t.revocationDate == nil { owned = true }
         }
+        // An empty answer isn't a refund: a player who paid keeps Plus until the App Store says it was taken back.
+        if !owned, plus {
+            var takenBack = false
+            if case .verified(let t)? = await Transaction.latest(for: Self.plusID) { takenBack = t.revocationDate != nil }
+            owned = !takenBack
+        }
         #if DEBUG
         if memory.bool(forKey: "pretendPlus") { owned = true } // the store pictures: -pretendPlus YES
         #endif
