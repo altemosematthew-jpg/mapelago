@@ -5,7 +5,9 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## 29 December 2026: 0.15.91 goes live, and the steeper week starts on No. 52 (Monday 4 January 2027). Start here
+## 29 December 2026: 0.15.91 is live, and the steeper week starts on No. 52 (Monday 4 January 2027). Start here
+- **Live since 04:13 UTC on 29 December**: merge commit eae724a on `main`, the same files as f2f8abd on the branch, on which the full
+  suite passed (run.js 1,315, history.js 81, iphone.js 22, repeat.js 10, screen.js clean). GitHub's deployment of it succeeded.
 - Matthew wrote "Put 0.15.91 live" on 29 December. The start planned for No. 45 (Monday 28 December) had passed, so it moved
   to the next Monday, as this file said it should: `STEEP` in site.js is 52. It is the only change of rule or date in the
   release, and it keeps the version 0.15.91, because the build with No. 45 (7753f82) was never live.
@@ -27,7 +29,7 @@ number at least two days ahead; saves, streaks and past days from every release 
   origin/claude/charming-bardeen-967w66`). Expect clashes in generated files (daily-plan.js, tests/golden.json, the numbers in
   `data-from` and `data-until`): keep `STEEP = 52`, run `tools/build.sh`, then `node tests/run.js --update-golden`, and check that
   Nos. 1 to 51 in golden.json are the ones in this commit. Every rule after this one starts at its own number, two days ahead or more.
-- To undo the release: `git revert -m 1 <the merge commit on main>` (review/how-to-go-live.md).
+- To undo the release: `git revert -m 1 eae724a` on `main`, then push (review/how-to-go-live.md).
 
 ## 0.15.91 (24 December 2026): the last points of Item W, on top of 0.15.90. Then read "State at 0.15.90"
 Item W (below) was carried out in 0.15.78 to 0.15.86. Every point of it was checked again on the pages on 24 December, on
