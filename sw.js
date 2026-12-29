@@ -2,14 +2,15 @@
 // Everything else (map data, fonts, icons) is answered from the saved copy at once and refreshed behind the scenes.
 // On install every game is saved, so every game works offline after the first visit to any of them.
 // Release checklist: change this version here AND in every ?v= in the pages (tests/run.js checks they match).
-const C = "mapelago-0.15.91";
+const C = "mapelago-0.15.92";
 const PRE = [
   "./", "city.html", "country.html", "bigger.html", "bigger-country.html", "voyage.html", "fathoms.html", "stamps.html", "crossings.html", "history.html",
-  "dead-reckoning.html", "dead-reckoning.js?v=0.15.91",
-  "daily.html", "daily.js?v=0.15.91", "daily-data.js?v=0.15.91", "daily-plan.js?v=0.15.91", "bigger-city.html", "bigger.js?v=0.15.91", "bigger-data.js?v=0.15.91", "un-cities.js?v=0.15.91",
-  "ballast.html", "ballast.js?v=0.15.91", "ballast-data.js?v=0.15.91", "vendor/matter.min.js?v=0.15.91", "vendor/decomp.min.js?v=0.15.91",
-  "offline.html", "analytics.js?v=0.15.91", "copy.js?v=0.15.91", "history.js?v=0.15.91", "history-data.js?v=0.15.91", "history-places.js?v=0.15.91", "site.js?v=0.15.91", "extras.js?v=0.15.91", "shapes.js?v=0.15.91", "world.js?v=0.15.91", "world-lite.js?v=0.15.91", "site.css", "favicon.svg", "icon-180.png", "manifest.webmanifest",
-  "ink.css?v=0.15.91", "ink/frame.svg", "ink/frame-ink.svg", "ink/blots.svg", "ink/hatch.svg", "ink/paper.jpg", "ink/art/city.svg", "ink/art/country.svg", "ink/art/bigger.svg", "ink/art/bigcountry.svg", "ink/art/voyage.svg", "ink/art/fathoms.svg", "ink/art/stamps.svg", "ink/art/crossings.svg", "ink/art/reckoning.svg", "ink/art/ballast.svg", "ink/art/history.svg", "ink/art/daily.svg", "ink/art/home.svg",
+  "dead-reckoning.html", "dead-reckoning.js?v=0.15.92",
+  "daily.html", "daily.js?v=0.15.92", "daily-data.js?v=0.15.92", "daily-plan.js?v=0.15.92", "bigger-city.html", "bigger.js?v=0.15.92", "bigger-data.js?v=0.15.92", "un-cities.js?v=0.15.92",
+  "ballast.html", "ballast.js?v=0.15.92", "ballast-data.js?v=0.15.92", "vendor/matter.min.js?v=0.15.92", "vendor/decomp.min.js?v=0.15.92",
+  "offline.html", "analytics.js?v=0.15.92", "copy.js?v=0.15.92", "history.js?v=0.15.92", "history-data.js?v=0.15.92", "history-places.js?v=0.15.92", "site.js?v=0.15.92", "chart.js?v=0.15.92", "finish.js?v=0.15.92", "extras.js?v=0.15.92", "shapes.js?v=0.15.92", "world.js?v=0.15.92", "world-lite.js?v=0.15.92", "site.css", "favicon.svg", "icon-180.png", "manifest.webmanifest",
+  "ink.css?v=0.15.92", "ink/frame.svg?v=0.15.92", "ink/frame-ink.svg?v=0.15.92", "ink/blots.svg?v=0.15.92", "ink/hatch.svg?v=0.15.92", "ink/paper.jpg?v=0.15.92", "ink/art/city.svg?v=0.15.92", "ink/art/country.svg?v=0.15.92", "ink/art/bigger.svg?v=0.15.92", "ink/art/bigcountry.svg?v=0.15.92", "ink/art/voyage.svg?v=0.15.92", "ink/art/fathoms.svg?v=0.15.92", "ink/art/stamps.svg?v=0.15.92", "ink/art/crossings.svg?v=0.15.92", "ink/art/reckoning.svg?v=0.15.92", "ink/art/ballast.svg?v=0.15.92", "ink/art/history.svg?v=0.15.92", "ink/art/daily.svg?v=0.15.92", "ink/art/home.svg?v=0.15.92",
+  "ink/deep.svg?v=0.15.92", "ink/boat.svg?v=0.15.92", "ink/marks.svg?v=0.15.92", "ink/sounding.svg?v=0.15.92", "ink/icons.svg?v=0.15.92", "ink/hand.svg?v=0.15.92", "ink/desk.svg?v=0.15.92", "ink/lamp.svg?v=0.15.92",
   "fonts/anton-latin-400-normal.woff2", "fonts/patrick-hand-sc-latin-400-normal.woff2", "fonts/patrick-hand-latin-400-normal.woff2",
   "fonts/overpass-latin-400-normal.woff2", "fonts/overpass-latin-600-normal.woff2",
   "fonts/overpass-latin-800-normal.woff2", "fonts/overpass-latin-800-italic.woff2"

@@ -125,7 +125,46 @@
   function mark(p) { return p >= 20 ? "⚓" : p >= 8 ? "\u{1F9ED}" : "\u{1F30A}"; }
 
   // ---------- the chart: four stops on a short voyage ----------
+  // In the standard look it is a strip of sea chart (0.15.92): an island and a mark for each stop, and a ship that sails on with
+  // you. The other looks keep the dotted line below.
+  var ISLES = ["M-12 1C-14-4-10-9-4-8S3-11 8-9S13-5 17-4S20 3 16 4S11 8 6 8S-2 10-7 8S-12 4-12 1Z", "M-12-1C-12-6-8-9-3-9S4-10 9-9S12-5 16-4S20 1 17 3S12 5 8 7S0 8-4 9S-12 5-12-1Z"];
+  var SIGHTS = [/* a town, hills, a palm, a lighthouse */'<path d="M9 1.5V-2.5L11-5L13-2.5V1.5ZM13 1.5V-.5L15-2.5L16.5-.5V1.5Z" fill="#F6EEDC"/><path d="M8.4-2.2L11-5.4L13.8-2.2" fill="none" stroke="#8c2f1d" stroke-width="1.5"/>', '<path d="M8.4 1.6L12-5.2L14.4-1L15.4-2.6L18 1.6ZM10.6 1L12-1.6M12.6 1.2L13.4-.4" fill="#8C6B30"/>', '<path d="M12.6 2.6C13.2-.4 13-2.6 12.2-5" fill="none" stroke-width="1.5"/><path d="M8-5.2Q10-8.5 12.2-5Q13-9.5 16.2-7.6M12.2-5Q16-6 16.8-2.4" fill="none" stroke="#4f6b38" stroke-width="1.7"/>', '<path d="M11 2.4L11.8-5.2H14.4L15.2 2.4Z" fill="#F6EEDC"/><path d="M11.5-2.6H14.7L15-.2H11.2Z" fill="#A8442E" stroke="none"/><path d="M11.6-5.2L13-8L14.6-5.2Z" fill="#F3C46B"/>'];
+  var SIGNS = ['<path d="M-5.4 2.6C-4.6-2.6-.2-4.6 2.6-2.4C4.4-.9 3.2 1.4 1.4.6M-5.8 4.4C-3.6 2.8-2 2.8 0 4.2S3.8 5.4 5.8 3.8" fill="none"/>', '<path d="M0-5.6L2.1 0L0 5.6L-2.1 0ZM-5.6 0H-4.4M4.4 0H5.6" fill="none" stroke-width="1.2"/><path d="M0-5.6L2.1 0L0 5.6Z" fill="#14110d" stroke="none"/>', '<path d="M0-2.6V5M-2.7-1.4H2.7M-5 1.4C-4.4 4-2.4 5 0 5S4.4 4 5 1.4M0-5.6A1.5 1.5 0 1 1 0-2.6A1.5 1.5 0 1 1 0-5.6" fill="none"/>'], SEA = ["#b7cbbd", "#EFE6CF", "#F3C46B"];
+  var ship = null, inked = function () { return !!(window.MXS && MXS.inkOn && MXS.inkOn()); };
+  function coin(c) { var o = 'a7.4 7.4 0 1 1 14.8 0a7.4 7.4 0 1 1-14.8 0Z" fill="'; return '<path d="M-8.2 1' + o + '#14110d"/><path d="M-7.4 0' + o + c + '" stroke-width="1.3"/>'; }
+  function seal(p) { var k = p >= 20 ? 2 : p >= 8 ? 1 : 0; return coin(SEA[k]) + '<g stroke-width="1.5">' + SIGNS[k] + "</g>"; }
+  function badge(p) { return '<svg class="seal" viewBox="-9 -8.5 18 18" stroke="#14110d" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + mark(p) + '">' + seal(p) + "</svg>"; }
+  var SHIP = '<path d="M-10 5C-9 8-7.5 10-5.5 10H6C8.5 9 10 6.5 11.5 4L8 5H-7.5Z" fill="#7a5230"/><path d="M-8 7.2H8.4" stroke="#c08a50" stroke-width=".9"/><path d="M-4 5V-9M4 5V-12" fill="none" stroke-width="1.3"/><path d="M-8.4-6.5Q-4-5-.8-6.5Q.6-2-.8 2.4Q-5 4-8.8 2Q-6.8-2-8.4-6.5ZM.2-9Q5-7 9-9Q11-4 9 1.2Q4.4 3 .8 1.2Q2.6-4 .2-9Z" fill="#F6EEDC"/><path d="M4-12L9.5-13.6L4-15.4Z" fill="#A8442E"/><path d="M-13 11.5q2.2-1.8 4.4 0t4.4 0t4.4 0t4.4 0t4.4 0" fill="none" stroke-opacity=".8"/>';
+  function isle(i, top) { var p = '<path d="' + ISLES[i % 2] + '" transform="', lie = "scale(1 " + (i < 2 ? 1 : -1) + ')" '; return p + lie + 'fill="none" stroke="#dfe8d6" stroke-opacity=".38" stroke-width="5.6"/>' + p + "translate(-1.1 1.3) " + lie + 'fill="#5e4520"/>' + p + lie + 'fill="#C9A257" stroke-width="1.2"/><g stroke-width="1">' + SIGHTS[i] + "</g>" + top; }
+  function lane(x) { return 21.5 + 2.6 * Math.sin(x / 24.5 + 1.2); }
+  function strip() {
+    var over = !$("#done").hidden, at = over ? 301.5 : 18.5 + 77 * G.at, was = ship; ship = at;
+    var way = function (a, b) { for (var d = "", x = a; x <= b; x += 4) d += (d ? "L" : "M") + x + " " + lane(x).toFixed(1); return d; };
+    var svg = '<svg viewBox="0 0 320 54" aria-hidden="true" data-ink-copy="1"><defs><linearGradient id="dvSea" x1="1" y1="0" x2="0" y2=".5"><stop stop-color="#a5bba6"/><stop offset="1" stop-color="#6b8a84"/></linearGradient></defs>'
+      + '<path d="M0 4H317V54H0Z" fill="#000"/><path d="M1 1.6L318.6.8L319.4 51L.4 51.4Z" fill="#EFE6CF"/><path d="M5 5H315V37.5H5Z" fill="url(#dvSea)" stroke="#14110d" stroke-width="1.2"/><path d="M5 3.6H315M5 39H315" stroke="#14110d" stroke-width="1.5" stroke-dasharray="15.5 15.5" fill="none"/>'
+      + '<path d="M76.5 5V37.5M153.5 5V37.5M230.5 5V37.5M5 21H315" stroke="#14110d" stroke-opacity=".16" stroke-width=".7" stroke-dasharray="4 3" fill="none"/>'
+      + '<path d="M64 31q2-1.8 4 0t4 0M138 11q2-1.8 4 0t4 0M166 32q2-1.8 4 0t4 0M244 32q2-1.8 4 0t4 0M88 9.5q2-1.8 4 0t4 0M297 10q2-1.8 4 0t4 0" stroke="#1c2a2a" stroke-opacity=".5" stroke-width=".9" fill="none" stroke-linecap="round"/>'
+      + '<path d="' + way(over ? 312 : at + 16, 308) + '" fill="none" stroke="#1c2a2a" stroke-opacity=".7" stroke-width="1.7" stroke-linecap="round" stroke-dasharray=".1 4.6"/><path d="' + way(8, at - 9) + '" fill="none" stroke="#8c2f1d" stroke-width="2.1" stroke-dasharray="6 3.6"/>';
+    LEGS.forEach(function (l, i) {
+      var x = 38 + 77 * i, y = lane(x), p = G.pts[i], done = i < G.pts.length, now = i === G.at && !save.results[N];
+      svg += '<g transform="translate(' + x + " " + y.toFixed(1) + ')" stroke="#14110d" stroke-linejoin="round" stroke-linecap="round">' + isle(i, done ? '<g class="mk">' + seal(p) + "</g>" : coin(now ? "#A8442E" : "#EFE6CF") + '<text y="4.3" text-anchor="middle" stroke="none" style="fill:' + (now ? "#F6EEDC" : "#14110d") + '">' + (i + 1) + "</text>") + "</g>"
+        + '<text class="lab' + (now ? " here" : "") + '" x="' + x + '" y="48" text-anchor="middle">' + l.name + "</text>";
+    });
+    svg += '<g class="ship" transform="translate(' + at + " " + lane(at).toFixed(1) + ')" stroke="#14110d" stroke-linejoin="round" stroke-linecap="round" stroke-width="1">' + SHIP + "</g>";
+    $("#route").innerHTML = svg + "</svg>";
+    var el = $("#route .ship"); if (was === null || was === at || !el.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    for (var f = [], i = 0; i <= 20; i++) { var x = was + (at - was) * i / 20; f.push({ transform: "translate(" + x.toFixed(1) + "px," + lane(x).toFixed(1) + "px) rotate(" + (i && i < 20 ? 3 * Math.sin(i * 1.1) : 0).toFixed(1) + "deg)" }); }
+    el.animate(f, { duration: 950, easing: "ease-in-out" });
+  }
+  // the share picture (site.js inkCard) is the same sea, larger, with the ship at the end (0.15.92)
+  window.MX_SEA = { at: [[118, 372], [306, 190], [474, 330], [634, 196]], svg: function (marks) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="860" height="602" stroke="#14110d" stroke-linejoin="round" stroke-linecap="round"><path d="M0 0H860V602H0Z" fill="#EFE6CF" stroke="none"/><path d="M26 26H834V576H26Z" fill="#8ba394" stroke-width="5"/><path d="M26 15H834M26 587H834M15 26V576M845 26V576" stroke-width="8" stroke-linecap="butt" stroke-dasharray="67.33 67.33"/>'
+      + '<path d="M228 26V576M430 26V576M632 26V576M26 163H834M26 301H834M26 438H834" stroke-opacity=".17" stroke-width="3" stroke-dasharray="16 12"/><path d="M80 110q9-8 18 0t18 0M560 420q9-8 18 0t18 0M250 470q9-8 18 0t18 0M420 90q9-8 18 0t18 0M350 540q9-8 18 0t18 0" stroke-opacity=".5" stroke-width="4" fill="none"/>'
+      + '<path d="M26 470C70 470 84 420 118 372S220 190 306 190S414 330 474 330S550 196 634 196S790 150 834 104" fill="none" stroke="#8c2f1d" stroke-width="10" stroke-linecap="butt" stroke-dasharray="28 17"/>'
+      + marks.map(function (m, i) { return '<g transform="translate(' + MX_SEA.at[i] + ') scale(4.7)">' + isle(i, coin({ "\u2693": SEA[2], "\u{1F9ED}": SEA[1] }[m] || SEA[0])) + "</g>"; }).join("") + '<g transform="translate(772 128) scale(4.2)">' + SHIP + "</g></svg>";
+  } };
   function chart() {
+    if (inked()) { strip(); $("#score").textContent = total(); return; }
     var svg = '<svg viewBox="0 0 320 56" aria-hidden="true"><path d="M20 34 C70 8 110 46 160 26 S250 10 300 30" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>';
     [[20, 34], [113, 31], [207, 20], [300, 30]].forEach(function (p, i) {
       var done = i < G.pts.length, now = i === G.at && !save.results[N];
@@ -159,7 +198,8 @@
     });
     return out;
   }
-  function drawMap(cv, pin, ans) {
+  function drawMap(cv, pin, ans, moving) {
+    if (seaChart(cv, pin, ans, moving)) return; // the standard look, once chart.js is here (0.15.92)
     decode(); var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); /* at most 2x and 4 million pixels (iPhone memory) */ cv.width = w * dpr; cv.height = h * dpr;
     var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return cs.getPropertyValue(v).trim() || d; };
     var V = cv.mxV || (cv.mxV = { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }); // the part of the world in view (zoom)
@@ -172,6 +212,15 @@
     if (pin) dot(pin, col("--accent", "#b4237d")); if (ans) dot(ans, "#1a7f37");
     if (cv.mxMark) { var mk = P(cv.mxMark[0], cv.mxMark[1]); g.lineWidth = 3; g.strokeStyle = col("--accent", "#b4237d"); g.beginPath(); g.arc(mk[0], mk[1], 9, 0, 6.2832); g.stroke(); g.beginPath(); g.moveTo(mk[0] - 14, mk[1]); g.lineTo(mk[0] - 5, mk[1]); g.moveTo(mk[0] + 5, mk[1]); g.lineTo(mk[0] + 14, mk[1]); g.moveTo(mk[0], mk[1] - 14); g.lineTo(mk[0], mk[1] - 5); g.moveTo(mk[0], mk[1] + 5); g.lineTo(mk[0], mk[1] + 14); g.stroke(); }
     cv.mxP = function (x, y) { return [V.lat0 - y / h * (V.lat0 - V.lat1), V.lon0 + x / w * (V.lon1 - V.lon0)]; };
+  }
+
+  // 0.15.92: the inked sea chart (chart.js). The pins stand over it in a small SVG, so a tap only moves the pin
+  function seaChart(cv, pin, ans, moving) {
+    var X = window.MXChart, m = cv.mxMark, at = function (p) { var V = cv.mxV; return p && [(p[1] - V.lon0) / (V.lon1 - V.lon0) * cv.clientWidth, (V.lat0 - p[0]) / (V.lat0 - V.lat1) * cv.clientHeight]; };
+    cv.mxV = cv.mxV || { lon0: -180, lon1: 180, lat0: 82, lat1: -58 };
+    if (!X || !X.live(cv, function () { return { V: cv.mxV, deco: m ? [] : X.sea, put: m ? [["mark"].concat(at(m), 47.5)] : [] }; }, moving)) return false;
+    cv.mxP = function (x, y) { var V = cv.mxV; return [V.lat0 - y / cv.clientHeight * (V.lat0 - V.lat1), V.lon0 + x / cv.clientWidth * (V.lon1 - V.lon0)]; };
+    if (!m) X.pins(cv, X.pair(at(pin), at(ans), cv.mxPin === pin ? "" : "mx-drop")); cv.mxPin = pin; return true;
   }
 
   // ---------- the legs ----------
@@ -219,23 +268,24 @@
     var L = LEGS[G.at], box = $("#leg"); $("#ask").textContent = L.ask.replace("\\u00b2", "\u00b2"); $("#kind").textContent = "Stop " + (G.at + 1) + " of 4 · " + L.name;
     if (L.kind === "pin") {
       box.innerHTML = '<div class="dvmap"><canvas id="pinmap" tabindex="0" role="application" aria-label="Blank world map. Tap where you think the place is, or move the pin with the arrow keys, then lock it in. The plus and minus buttons zoom; drag to move the map once zoomed in."></canvas><div class="dvzoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">\u2212</button></div></div><button class="act" id="lock" disabled>Lock in my pin</button>';
-      var cv = $("#pinmap"), pin = null, go = function () { drawMap(cv, pin); };
+      var cv = $("#pinmap"), pin = null, go = function () { drawMap(cv, pin, cv.mxAns); };
       // zoom: halves or doubles the view around your pin (or the middle), from the whole world down to an eighth of it
       var zoom = function (f) { var V = cv.mxV || (cv.mxV = { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }), cl = pin ? pin[1] : (V.lon0 + V.lon1) / 2, ca = pin ? pin[0] : (V.lat0 + V.lat1) / 2;
         var lw = Math.max(45, Math.min(360, (V.lon1 - V.lon0) * f)), lh = lw * 140 / 360;
         var l0 = Math.max(-180, Math.min(180 - lw, cl - lw / 2)), a0 = Math.min(82, Math.max(-58 + lh, ca + lh / 2));
-        cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; cv.style.touchAction = lw < 360 ? "none" : ""; drawMap(cv, pin, cv.mxAns); };
+        cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; cv.style.touchAction = lw < 360 ? "none" : ""; drawMap(cv, pin, cv.mxAns, true); };
       // once zoomed in, drag the map to move it (a drag never drops the pin)
       var drag = null;
       cv.onpointerdown = function (e) { drag = { x: e.clientX, y: e.clientY, V: cv.mxV || { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }, moved: false }; };
       cv.onpointermove = function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, V = drag.V, lw = V.lon1 - V.lon0, lh = V.lat0 - V.lat1; if (lw >= 360 || (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8)) return; drag.moved = true;
-        var l0 = Math.max(-180, Math.min(180 - lw, V.lon0 - dx / cv.clientWidth * lw)), a0 = Math.min(82, Math.max(-58 + lh, V.lat0 + dy / cv.clientHeight * lh)); cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; drawMap(cv, pin, cv.mxAns); };
+        var l0 = Math.max(-180, Math.min(180 - lw, V.lon0 - dx / cv.clientWidth * lw)), a0 = Math.min(82, Math.max(-58 + lh, V.lat0 + dy / cv.clientHeight * lh)); cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; drawMap(cv, pin, cv.mxAns, true); };
       cv.onpointerup = cv.onpointercancel = function () { setTimeout(function () { drag = null; }, 0); };
       // by keyboard, as on Dead Reckoning's own page: the arrows move the pin (Shift: further), Enter locks it in
       cv.onkeydown = function (e) { var a = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[e.key], V = cv.mxV || { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }; if (busy) return;
         if (e.key === "Enter" && pin) { e.preventDefault(); $("#lock").click(); } else if (a) { e.preventDefault(); var s = (V.lon1 - V.lon0) / (e.shiftKey ? 24 : 120); pin = pin || [(V.lat0 + V.lat1) / 2, (V.lon0 + V.lon1) / 2]; pin = [Math.max(V.lat1, Math.min(V.lat0, pin[0] + a[0] * s)), Math.max(V.lon0, Math.min(V.lon1, pin[1] + a[1] * s))]; drawMap(cv, pin); $("#lock").disabled = false; } };
       $("#zin").onclick = function () { zoom(0.5); }; $("#zout").onclick = function () { zoom(2); };
-      if (window.__WORLD) go(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = go; document.head.appendChild(sc); go(); }
+      var land = function () { go(); if (window.MXS && MXS.chart) MXS.chart(go); };
+      if (window.__WORLD) land(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = land; document.head.appendChild(sc); go(); }
       cv.onclick = function (e) { if (busy || (drag && drag.moved)) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
       $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (STEEP ? (SAT ? 175 : 290) : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* in the steeper week 200 km off is about half marks (120 km on Saturday), as Matthew set it */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
         var dir = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing(pin, ans) / 45) % 8], co = byName[L.place[1]];
@@ -256,8 +306,8 @@
       box.innerHTML = '<canvas id="pinmap" role="img" aria-label="A world map with one city marked"></canvas>' + L.opts.map(function (p, i) { return '<button class="opt" data-i="' + i + '">' + p[0] + ", " + p[1] + "</button>"; }).join("");
       var mcv = $("#pinmap"); mcv.mxMark = [L.at[2], L.at[3]];
       if (PLAN) { var mh = Math.min(140, 157 * mcv.clientHeight / Math.max(1, mcv.clientWidth)), ml = Math.max(-180, Math.min(0, L.at[3] - 90)), ma = Math.min(82, Math.max(mh - 58, L.at[2] + mh / 2)); mcv.mxV = { lon0: ml, lon1: ml + 180, lat0: ma, lat1: ma - mh }; } // half the world, around the mark: the whole of it gives a phone one pixel for 130 km
-      var mgo = function () { drawMap(mcv); };
-      if (window.__WORLD) mgo(); else { var ms = document.createElement("script"); ms.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); ms.onload = mgo; document.head.appendChild(ms); mgo(); }
+      var mgo = function () { drawMap(mcv); }, mland = function () { mgo(); if (window.MXS && MXS.chart) MXS.chart(mgo); };
+      if (window.__WORLD) mland(); else { var ms = document.createElement("script"); ms.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); ms.onload = mland; document.head.appendChild(ms); mgo(); }
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy || bt.disabled) return; var p = L.opts[+bt.dataset.i], ok = p === L.at; bt.disabled = true;
         if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? 12 : 25, "Right: that's " + L.at[0] + "."); box.onclick = null; }
         else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; keep(); say("Not " + p[0] + ". One more try."); }
@@ -302,7 +352,8 @@
     var res = save.results[N], mine = window.MXS && MXS.info ? MXS.info().filter(function (x) { return x.game.id === "daily"; })[0] : null, st = mine || (window.MXS ? MXS.streak(save.results, N) : { cur: 1, best: 1 });
     G.pts = res.pts.slice(0, 4); $("#play").hidden = true; $("#done").hidden = false; chart(); // a finished day opened again shows its marks on the route
     $("#big").textContent = res.score; $("#grid").textContent = res.pts.map(mark).join(" "); var gk = $("#gridKey"); if (!gk) { gk = document.createElement("p"); gk.id = "gridKey"; gk.className = "note"; $("#grid").insertAdjacentElement("afterend", gk); } gk.textContent = "\u2693 20 to 25 points \u00B7 \u{1F9ED} 8 to 19 \u00B7 \u{1F30A} under 8";
-    $("#legs").innerHTML = res.pts.map(function (p, i) { return "<li>" + LEGS[i].name + ": " + p + " of 25</li>"; }).join("");
+    if (inked()) { $("#grid").innerHTML = res.pts.map(badge).join(""); gk.innerHTML = badge(20) + " 20 to 25 points \u00B7 " + badge(8) + " 8 to 19 \u00B7 " + badge(0) + " under 8"; } // the strip's own marks (0.15.92)
+    $("#legs").innerHTML = res.pts.map(function (p, i) { return '<li style="--p:' + p * 4 + '%">' + LEGS[i].name + ": " + p + " of 25</li>"; }).join("");
     $("#shareText").textContent = shareText();
     var best = Math.max.apply(null, Object.keys(save.results).map(function (k) { return save.results[k].score; })), y = save.results[N - 1];
     $("#streak").textContent = "Daily Voyage streak: " + st.cur + (st.cur === 1 ? " day" : " days") + ". Your best: " + best + "." + (y ? (res.score > y.score ? " Beat yesterday's " + y.score + "." : " Yesterday: " + y.score + ".") : "") + (window.MXS && MXS.untilNext ? " Next voyage in " + MXS.untilNext() + "." : "");
@@ -318,7 +369,7 @@
   // the map of the last stop (and of the reveals) is fetched while the first stop is on screen, so the pin never waits for it
   if (STEEP && !save.results[N]) setTimeout(function () { if (window.__WORLD || document.querySelector('script[src*="world-lite.js"]')) return; var wl = document.createElement("script"); wl.async = true; wl.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); document.head.appendChild(wl); }, 1200);
   if (window.MXS && MXS.newDay) MXS.newDay(function () { return !save.results[N] && G.pts.length > 0; });
-  // kept for offline play like the other games, once the page itself has loaded
-  if (location.protocol !== "file:" && "serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  // kept for offline play like the other games, once the page itself has loaded and the map file is in (its share of a slow line first)
+  if (location.protocol !== "file:" && "serviceWorker" in navigator) window.addEventListener("load", function () { var n = 0, t = setInterval(function () { if (!window.__WORLD && !save.results[N] && ++n < 20) return; clearInterval(t); navigator.serviceWorker.register("sw.js").catch(function () {}); }, 500); });
   if (LOCAL) window.__dv = { N: N, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
 })();

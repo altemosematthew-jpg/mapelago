@@ -57,7 +57,7 @@ async function page(b, url, opts = {}) {
       const sw = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8"), v = /const C = "mapelago-([^"]+)"/.exec(sw)[1];
       for (const f of ["index.html", "country.html", "bigger.html", "bigger-city.html", "bigger-country.html", "voyage.html", "fathoms.html", "stamps.html", "crossings.html", "history.html", "dead-reckoning.html", "ballast.html", "privacy/index.html", "shapes.js", "sw.js"]) {
         const s = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-        const tags = [...s.matchAll(/["'](?:\.\.\/|\.\/|vendor\/)?(?:matter\.min|decomp\.min|ballast|ballast-data|site|extras|shapes|world|copy|analytics|history|history-data)\.js(\?v=[^"']*)?["']/g)].map((m) => m[1] || "");
+        const tags = [...s.matchAll(/["'](?:\.\.\/|\.\/|vendor\/)?(?:matter\.min|decomp\.min|ballast|ballast-data|site|chart|extras|shapes|world|copy|analytics|history|history-data)\.js(\?v=[^"']*)?["']/g)].map((m) => m[1] || "");
         check(tags.length > 0 && tags.every((t) => t === "?v=" + v), `script addresses carry the cache version ${v}: ${f}`, tags.join(" "));
       }
       check(fs.readFileSync(path.join(__dirname, "../CNAME"), "utf8").trim() === "mapelago.com", "CNAME still says mapelago.com");
@@ -68,8 +68,8 @@ async function page(b, url, opts = {}) {
     {
       const { ctx, p } = await page(b, U + "crossings.html", { wait: 1500 });
       const k = await p.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, letters: document.querySelectorAll(".top .word .ink-l").length, num: document.querySelector("#num").textContent,
-        frames: document.querySelectorAll(".ink-frame").length, rim: document.querySelectorAll("#map [data-ink-copy] path").length, css: !!document.querySelector('link[href^="ink.css?v="]') }));
-      check(k.css && k.bg === "rgb(16, 19, 22)" && k.letters >= 9 && /^No\. \d+/.test(k.num) && k.frames >= 2 && k.rim > 50, "ink: the standard look is Ink & Lantern (dark page, hand-set title, Episode N, inked panels, shaded and hatched land)", JSON.stringify(k));
+        frames: document.querySelectorAll(".ink-frame").length, sea: (() => { const c = document.querySelector("#map canvas.mx-sea"); if (!c || c.width < c.clientWidth) return null; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, n = { land: 0, sea: 0, shallows: 0, coast: 0 }; for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]]; if (r < 70 && g < 60 && b < 50) n.coast++; else if (r > 150 && r - b > 50) n.land++; else if (g > r && g > 175) n.shallows++; else if (g >= r) n.sea++; } for (const k in n) n[k] = Math.round(n[k] / d.length * 4000) / 10; return n; })(), css: !!document.querySelector('link[href^="ink.css?v="]') }));
+      check(k.css && k.bg === "rgb(16, 19, 22)" && k.letters >= 9 && /^No\. \d+/.test(k.num) && k.frames >= 2 && k.sea && k.sea.land > 5 && k.sea.sea > 1 && k.sea.shallows > 0.5 && k.sea.coast > 0.5, "ink: the standard look is Ink & Lantern (dark page, hand-set title, Episode N, inked panels, and since 0.15.92 the map as an inked sea chart: land, sea, shallows and a dark coast, in percent)", JSON.stringify(k));
       check(!p.errs.length, "ink: no errors", p.errs.join("; "));
       await ctx.close();
       const o = await page(b, U + "bigger-city.html#day-14", { storage: { "dailycity:look": "night" }, wait: 1200 });
@@ -159,8 +159,8 @@ async function page(b, url, opts = {}) {
         bigger: "Mapelago Bigger? No. 20 \u{1F422} 7/10\n\u{1F3D9}️\u{1F5FA}️⬜\u{1F3D9}️\u{1F5FA}️⬜\u{1F3D9}️\u{1F5FA}️⬜\u{1F5FA}️\nCity or country, which is bigger? mapelago.com/bigger.html" };
       const { ctx, p } = await page(b, U + "fathoms.html", { wait: 800 });
       const cards = await p.evaluate(async (T) => { const out = {}; for (const id of Object.keys(T)) { const c = await MXS.card(T[id], id), g = c.getContext("2d"), d = g.getImageData(150, 520, 1, 1).data; out[id] = [c.width, c.height, d[0], d[1], d[2]]; } return out; }, T);
-      const paper = (v) => v[0] === 1080 && v[1] === 1350 && v[2] > 170 && v[3] > 150 && v[4] > 100 && v[4] < 190;
-      check(Object.values(cards).every(paper), "result cards: each of the five draws its own picture on chart paper (from the share line, never the answers)", JSON.stringify(cards));
+      const paper = (v) => v[0] === 1080 && v[1] === 1350 && v[2] > 170 && v[3] > 150 && v[4] > 100 && v[4] < 190, night = (v) => v[0] === 1080 && v[1] === 1350 && v[2] < 70 && v[3] > 30 && v[4] > 30; // Atlas: the night sky over its own sea (0.15.92)
+      check(Object.keys(cards).every((id) => (id === "fathoms" ? night : paper)(cards[id])), "result cards: each of the five draws its own picture, four on chart paper and Atlas over the deep (from the share line, never the answers)", JSON.stringify(cards));
       await ctx.close();
       const dv = await page(b, U + "daily.html#day-21", { storage: { "dailycity:dailyvoyage:v1": JSON.stringify({ results: {}, game: { n: 21, at: 1, pts: [10], tries: 0 } }) }, wait: 900 });
       const w = await dv.p.evaluate(() => { const L = __dv.LEGS[1]; return L.pair[0].area > L.pair[1].area ? 0 : 1; });
@@ -2013,13 +2013,138 @@ async function page(b, url, opts = {}) {
       const words = (t, id) => x.p.evaluate(async ([t, id]) => { const P = CanvasRenderingContext2D.prototype, f = P.fillText, k = P.fill, m = P.moveTo, l = P.lineTo, out = [], order = [], lines = []; let at = null; P.fillText = function (s) { out.push(String(s)); order.push(String(s)); return f.apply(this, arguments); }; P.fill = function () { order.push("*"); return k.apply(this, arguments); }; P.moveTo = function (X, Y) { at = [X, Y]; return m.apply(this, arguments); }; P.lineTo = function (X, Y) { if (at && at[0] === X && Y > at[1]) lines.push([Math.round(at[1]), Math.round(Y)]); return l.apply(this, arguments); }; try { await MXS.card(t, id); } finally { P.fillText = f; P.fill = k; P.moveTo = m; P.lineTo = l; } return { out, order, lines }; }, [t, id]);
       const q = await words("Mapelago No. 54 \u00b7 mystery city, quick mode \u{1F422}\n\u2605\u2605\u2606 Found in 3/5 pins\n\u{1F525} 300 km \u2197\ufe0f\n\u{1F525} 90 km \u2197\ufe0f\n\u2705 found it\nCan you find it in fewer pins? mapelago.com/city.html#b-mc-54-1-600", "city");
       check(q.out.includes("Mystery city") && q.out.includes("3/5") && q.out.includes("PINS") && !q.out.some((s) => /quick mode/i.test(s)), "share picture: a Quick result says Mystery city and 3/5 pins", JSON.stringify(q.out));
+      // (0.15.92) on Mystery's picture a strip shows how hot each pin was, in order; never the way or the distance
+      const strip = (r, line) => r.order.slice(0, r.order.indexOf(line)).filter((s) => s === "*").length, told = (r) => r.out.some((s) => /[\u2190-\u21ff\u2b00-\u2bff]/.test(s) || (/km/.test(s) && !/closest/.test(s)));
+      check(strip(q, "Found in 3/5 pins") === 3 + 2 * 3 && !told(q), "share picture: Mystery shows one stone per pin and no way or distance", JSON.stringify([strip(q, "Found in 3/5 pins"), q.out]));
+      const g = await words("Mapelago Mystery country No. 54 \u{1F422} 620 points\n\u2605\u2605\u2606 \u{1F513}\u{1F513}\u{1F513}\u{1F512}\u{1F512}\u{1F512} 3 of 6 clues \u00b7 41 moves\n\u{1F976} 4,922 km \u2196\n\u2744\ufe0f 2,322 km \u2196\n\u{1F324}\ufe0f 1,022 km \u2196\n\u2600\ufe0f 322 km \u2196\n\u2705 found it\nHow many clues will you need to pin it? mapelago.com/country.html#b-mn-54-0-620", "country");
+      check(strip(g, "3 of 6 clues \u00b7 41 moves") === 3 + 2 * 5 && g.out.includes("620") && !told(g), "share picture: with tiles it names the clues and the moves", JSON.stringify(g.out));
       const n = await words("Mapelago No. 54 \u00b7 mystery country, quick mode \u{1F422}\nNot found: X/5, closest 900 km\nCan you find it? mapelago.com/country.html#b-mn-54-1-0", "country");
       check(n.out.includes("Mystery country") && n.out.includes("X/5"), "share picture: a Quick loss says X/5", JSON.stringify(n.out));
       const c = await words("Mapelago Crossings No. 54 \u{1F422} 1,000 points\n\u{1F7E9}\u{1F7E9}\u{1F7E9}\nSpain to Poland \u00b7 3 of 3\nCan you cross it? mapelago.com/crossings.html", "crossings"), ends = c.out.filter((s) => /^(Spain|Poland)$/.test(s));
       const first = c.order.findIndex((s) => /^(Spain|Poland)$/.test(s)), stones = c.order.slice(0, first).filter((s) => s === "*").length;
       check(ends.length === 2 && stones === 3 + 2 * 5 && c.order[first + 1] !== "*", "share picture: Crossings names both ends, after all five stones are drawn", JSON.stringify([ends, stones, c.order.slice(first - 1, first + 3)]));
-      const A = await words("Mapelago Atlas No. 54 \u{1F422} 2,900 of 7,000\n\u{1F419}\u{1F41F}\u{1F30A}\u274C\u23ED\uFE0F\u{1F419}\u274C\n\u2605 \u00b7 \u{1F419} 750+\nCan you go deeper? mapelago.com/fathoms.html#c-54-2900", "fathoms"), top = 60, sea = Math.round(602 * 0.18), deep = A.lines.filter(([y]) => y === top).map(([, y]) => y);
-      check(deep.length === 7 && deep[3] === sea && deep[4] === sea && deep[6] === sea && deep[0] > deep[1] && deep[1] > deep[2] && deep[2] > sea && deep[5] === deep[0], "share picture: Atlas's lines run as deep as each answer, and a wrong answer or a pass stays at the surface", JSON.stringify([sea, deep])); check(!x.p.errs.length, "share picture: no errors", x.p.errs.join(";")); await x.ctx.close();
+      const A = await words("Mapelago Atlas No. 54 \u{1F422} 2,900 of 7,000\n\u{1F419}\u{1F41F}\u{1F30A}\u274C\u23ED\uFE0F\u{1F419}\u274C\n\u2605 \u00b7 \u{1F419} 750+\nCan you go deeper? mapelago.com/fathoms.html#c-54-2900", "fathoms"), sea = Math.round(602 * 0.18), deep = A.lines.filter(([y]) => y === sea).map(([, y]) => y).filter((y, k) => k % 2); // each line is inked twice: a dark one, a light one on it
+      check(deep.length === 4 && deep[0] > deep[1] && deep[1] > deep[2] && deep[2] > sea && deep[3] === deep[0], "share picture: Atlas's lines run as deep as each answer, and a wrong answer or a pass has none: it stays at the surface", JSON.stringify([sea, deep])); check(!x.p.errs.length, "share picture: no errors", x.p.errs.join(";")); await x.ctx.close();
+    }
+    // ---- W19I (0.15.92): the picture a link shows (og:image) is there, 1200 by 630, light enough for every chat app, in the inked style (none is
+    // the earlier white card), named alike in the page's data, and described in words
+    {
+      const ROOT = path.join(__dirname, ".."), bad = [], pages = fs.readdirSync(ROOT).filter((f) => /\.html$/.test(f)).concat(["about", "games", "how-to-play", "privacy", "teachers"].map((d) => d + "/index.html")); let n = 0;
+      const size = (d) => { for (let i = 2; i < d.length - 9; i += 2 + d.readUInt16BE(i + 2)) if (d[i] === 0xff && d[i + 1] >= 0xc0 && d[i + 1] <= 0xc2) return [d.readUInt16BE(i + 7), d.readUInt16BE(i + 5)]; return []; };
+      for (const f of pages) {
+        const h = fs.readFileSync(path.join(ROOT, f), "utf8"), img = (/og:image" content="(?:https:\/\/mapelago\.com\/|\.\/)([^"]+)"/.exec(h) || [])[1], alt = (/og:image:alt" content="([^"]*)"/.exec(h) || [])[1] || "", ld = (/"image":"https:\/\/mapelago\.com\/([^"]+)"/.exec(h) || [])[1];
+        if (!img) { if (/og:title/.test(h)) bad.push([f, "no picture"]); continue; } n++;
+        const d = fs.existsSync(path.join(ROOT, img)) ? fs.readFileSync(path.join(ROOT, img)) : null;
+        if (!d || !/\.jpg$/.test(img) || size(d).join() !== "1200,630" || d.length > 70000 || (ld && ld !== img) || !/Mapelago.+ and the words /.test(alt) || /turtle, six colored/.test(alt)) bad.push([f, img, d && d.length, d && size(d), ld, alt.slice(0, 60)]);
+      }
+      check(n >= 18 && !bad.length, "link previews: every page names a picture of its own that is there, 1200 by 630, under 70 KB, in the inked style", JSON.stringify([n, bad]).slice(0, 900));
+    }
+    // ---- W19H (0.15.92): Crossings' share picture is the day's own chart: both ends named, in the clear of the strip of guesses and of the
+    // stamp; no other country is named, so the route stays a secret
+    {
+      const x = await page(b, U + "crossings.html#day-52", { wait: 900 }), bad = [], T = (d, A, B) => `Mapelago Crossings No. ${d} \u{1F422} 850 points\n\u{1F9ED}\u{1F97E}\u{1F4A1}\u{1F30A}\u{1F97E}\n${A} to ${B} \u00b7 par 3 countries \u00b7 4 guesses, 1 hint\nCan you cross it in par? mapelago.com/crossings.html#b-cr-${d}-0-850`;
+      for (const d of [52, 53, 54, 55, 56, 57, 58, 60, 67, 69, 76, 109]) {
+        await x.p.goto("about:blank"); await x.p.goto(U + "crossings.html#day-" + d, { waitUntil: "domcontentloaded" }); await x.p.waitForFunction(() => window.MXChart && window.__WORLD && document.querySelector("#map canvas"), null, { timeout: 20000 });
+        const ends = await x.p.evaluate(() => [__cross.name(__cross.P().from), __cross.name(__cross.P().to)]);
+        const r = await x.p.evaluate(async ([t]) => {
+          const C = CanvasRenderingContext2D.prototype, f = C.fillText, out = []; let main = null;
+          C.fillText = function (s, a, b) { const m = this.getTransform(), w = this.measureText(s).width, l = this.textAlign === "center" ? a - w / 2 : a, q = [[l, b - 36], [l + w, b + 10]].map(([u, v]) => [m.a * u + m.c * v + m.e, m.b * u + m.d * v + m.f]); out.push([String(s), q[0][0], q[0][1], q[1][0], q[1][1], this.canvas.width]); return f.apply(this, arguments); };
+          try { const was = document.querySelector("#map").innerHTML.length, c = await MXS.card(t, "crossings"), k = c.getContext("2d"), sea = k.getImageData(180, 540, 1, 1).data; return { out, size: [c.width, c.height], same: document.querySelector("#map").innerHTML.length === was }; } finally { C.fillText = f; }
+        }, [T(d, ends[0], ends[1])]);
+        const names = await x.p.evaluate(() => __cross.C.map((c) => c[1])), on = r.out.filter((o) => o[5] === 1080), at = on.filter((o) => o[2] > 480 && o[4] < 910), said = on.map((o) => o[0]);
+        const far = at.every((o) => Math.hypot(Math.max(o[1] - 800, 0, 800 - o[3]), Math.max(o[2] - 1000, 0, 1000 - o[4])) > 186 && o[1] > 130 && o[3] < 950);
+        const apart = at.length === 2 && (at[0][3] < at[1][1] || at[1][3] < at[0][1] || at[0][4] < at[1][2] || at[1][4] < at[0][2]);
+        if (at.length !== 2 || !far || !apart || !r.same || said.some((s) => names.includes(s) && !ends.includes(s)) || !said.includes("par 3 countries \u00b7 4 guesses, 1 hint")) bad.push([d, ends, at, far, apart, r.same]);
+      }
+      check(!bad.length && !x.p.errs.length, "share picture: Crossings shows its own chart with the two ends named, clear of the strip and the stamp, and no country of the route (12 days)", JSON.stringify(bad).slice(0, 900) + x.p.errs.join(";")); await x.ctx.close();
+    }
+    // ---- W19J (0.15.92): every drawing in ink/ is asked for with the release's version, so nobody sees a saved old picture after a release,
+    // and the list for playing offline has the same addresses
+    {
+      const fs = require("fs"), root = require("path").join(__dirname, ".."), sw = fs.readFileSync(root + "/sw.js", "utf8"), V = /const C = "mapelago-([\d.]+)"/.exec(sw)[1], pre = [...sw.matchAll(/"(ink\/[^"]+)"/g)].map((m) => m[1]), bad = pre.filter((u) => !u.endsWith("?v=" + V) || !fs.existsSync(root + "/" + u.split("?")[0])), asked = new Set();
+      for (const f of ["index.html", "fathoms.html#day-54", "crossings.html#day-54", "bigger-city.html", "about/"]) { const x = await page(b, U + f, { desktop: true, wait: 1200 }); (await x.p.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name))).forEach((u) => { const m = /\/(ink\/.*)$/.exec(u); if (m) asked.add(m[1]); }); await x.ctx.close(); }
+      asked.forEach((u) => { if (!pre.includes(u)) bad.push(u); }); check(!bad.length && pre.length >= 26 && asked.size >= 12, "every drawing carries the release's version, on the pages and in the list for offline play", JSON.stringify(bad) + " " + pre.length + " " + asked.size);
+    }
+    // ---- W19K (0.15.92): when the look's style file does not arrive, the pages are plain but whole: no loose pieces of the ship scene, the
+    // names still stand on Crossings' map, and Atlas's chart stays away
+    {
+      const c = await b.newContext({ viewport: { width: 375, height: 667 }, serviceWorkers: "block" }); await c.addInitScript(() => { window.__mxStay = 1; }); await c.route((u) => u.hostname !== "localhost" || /analytics|ink\.css/.test(u.pathname), (r) => r.abort());
+      const p = await c.newPage(), errs = [], got = {}; p.on("pageerror", (e) => errs.push(e.message)); const see = async (f, ready, fn) => { await p.goto(U + f); await p.waitForFunction(ready, null, { timeout: 20000 }); await p.waitForTimeout(300); return p.evaluate(fn); };
+      got.home = await see("index.html", () => window.MXS, () => document.querySelector(".hs").getBoundingClientRect().height === 0);
+      got.map = await see("crossings.html#day-54", () => document.querySelector("#map canvas") && document.querySelector("#map svg text"), () => { const m = document.querySelector("#map").getBoundingClientRect(); return [...document.querySelectorAll("#map svg text")].every((t) => { const r = t.getBoundingClientRect(); return r.top > m.top && r.bottom < m.bottom; }); });
+      got.atlas = await see("fathoms.html#day-54", () => window.__fath, () => document.querySelector(".mx-sound").getBoundingClientRect().height === 0);
+      check(got.home && got.map && got.atlas && !errs.length, "without the look's style file the home page, Crossings and Atlas are plain but whole", JSON.stringify(got) + errs.join(";")); await c.close();
+    }
+    // ---- W19L (0.15.92): Mystery's map sheet is in view as a whole on every phone, "Drop the pin here" included, a browser's bars open or
+    // not (the live site hid half of the button on an iPhone SE, all of it with the bars open); the world fits its frame and the zoom buttons stay off it
+    {
+      const bad = [];
+      for (const [w, h] of [[375, 553], [320, 568], [375, 667], [390, 664]]) for (const pg of ["city", "country"]) {
+        const c = pg === "city", x = await page(b, U + pg + ".html#day-54", { ctx: { viewport: { width: w, height: h } }, wait: 300, storage: { [c ? "dailycity:mode" : "dailycity:country:mode"]: "quick", [c ? "dailycity:v2" : "dailycity:country:v1"]: '{"games":{},"results":{},"seenHelp":true}' } });
+        await x.p.waitForFunction(() => window.__lf); await x.p.evaluate(() => [...document.querySelectorAll("button")].find((e) => /^Drop a pin/.test(e.textContent.trim()) && e.offsetParent).click());
+        await x.p.waitForFunction(() => document.querySelector("#mapCv").getBoundingClientRect().width > 0 && !document.querySelector("#mapModal").hidden); await x.p.waitForTimeout(250);
+        const r = await x.p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), m = document.querySelector(".mapsheet"), M = q("#map"), z = q("#zoomIn"), mid = M.top + M.height / 2; return { over: m.scrollHeight - m.clientHeight, room: Math.round(innerHeight - q("#confirmPin").bottom), cut: Math.round(q("#mapCv").width / 1.5 - M.width), clear: Math.round(z.top - mid - M.width * 0.25), pick: Math.round(z.left - q("#eraPick").right) }; });
+        if (r.over > 0 || r.room < 10 || r.cut > 2 || r.clear < 0 || r.pick < 0) bad.push([w + "x" + h, pg, r]); await x.ctx.close();
+      }
+      check(!bad.length, "Mystery's map sheet: whole on every phone, the pin button in view, the world uncut and clear of the zoom buttons", JSON.stringify(bad));
+    }
+    // ---- W19M (0.15.92): a page in view over midnight: whoever finishes at 23:58 keeps the result while reading or sharing it; once nobody has
+    // touched the page for ten minutes it opens the new day. A game under way is left alone
+    {
+      const out = {}; for (const [f, what] of [["crossings.html", "finished"], ["crossings.html", "under way"], ["index.html", "home"]]) {
+        const x = await page(b, U + f, { clock: new Date("2027-01-06T23:57:00"), wait: 900 }); let loads = 0; x.p.on("framenavigated", (n) => { if (!n.parentFrame()) loads++; }); const later = async (min) => { await x.p.clock.fastForward(min * 60e3); await x.p.waitForTimeout(900); return loads; };
+        if (f === "crossings.html") await x.p.evaluate((all) => { const X = __cross, P = X.P(); X.C.map((_, i) => i).filter((i) => i !== P.from && i !== P.to && (all ? X.heat(i) === 0 : X.heat(i) > 1)).slice(0, all ? 99 : 1).forEach((i) => { if (!X.G().over) X.guess(i); }); }, what === "finished");
+        const over = f === "index.html" || (await x.p.evaluate(() => __cross.G().over)); const a = await later(4); await x.p.keyboard.press("Shift"); const b2 = await later(9), c = await later(3); out[what] = [over, a, b2, c, x.p.errs.length]; await x.ctx.close();
+      }
+      check(String(out.finished) === "true,0,0,1,0" && String(out.home) === "true,0,0,1,0" && String(out["under way"]) === "false,0,0,0,0", "a page in view over midnight keeps its result until nobody has touched it for ten minutes", JSON.stringify(out));
+    }
+    // ---- W19G (0.15.92): the Logbook's answer map shows the right option and what its note names, never the wrong options (No. 20 showed
+    // New Zealand, Serbia and Montenegro next to Suriname and the Netherlands)
+    {
+      const x = await page(b, U + "history.html#day-20", { wait: 500 });
+      const [opts, r] = await x.p.evaluate(() => { __hist.show(2); const o = [...document.querySelectorAll("#qbody .opt")], r = __hist.right(2).p; o[(r + 1) % o.length].click(); return [o.map((e) => e.textContent.trim()), r]; });
+      await x.p.waitForFunction(() => { const c = document.querySelector("canvas.mx-mini"); return c && !c.hidden && c.getAttribute("aria-label"); }, null, { timeout: 8000 }).catch(() => {});
+      const on = await x.p.evaluate(() => (document.querySelector("canvas.mx-mini") || document.body).getAttribute("aria-label") || "");
+      check(opts.length === 4 && on.includes(opts[r]) && opts.every((o, k) => k === r || !o.split(" and ").some((n) => on.includes(n))), "logbook: the answer map shows the right option, not the wrong ones", JSON.stringify([opts, r, on])); check(!x.p.errs.length, "logbook: no errors", x.p.errs.join(";")); await x.ctx.close();
+    }
+    // ---- W19D (0.15.92): the moments when something is won. Crossings inks the finished route onto its map in travel order, while the
+    // result is there at once; the Daily Voyage's strip carries the marks and the ship; the stamp is slate after a loss; nothing of it
+    // moves with reduced motion or shows in the other looks
+    {
+      const st = { "dailycity:crossings:v1": '{"results":{},"seenHelp":true}' }, small = { viewport: { width: 375, height: 667 } };
+      const cross = async (o = {}) => { const x = await page(b, U + "crossings.html#day-" + (o.day || 54), { storage: { ...st, ...(o.storage || {}) }, wait: 900, ctx: { ...small, ...(o.ctx || {}) } }); if (!o.plain) await x.p.waitForFunction(() => window.MXFinish && window.__WORLD && document.querySelector("#map svg")); return x; };
+      // plays a shortest route and reads the page in the same breath, before anything has had time to move
+      const win = () => { const X = __cross, P = X.P(), r = []; let at = P.from; while (X.dist[at][P.to] > 1) { at = X.C.map((_, i) => i).filter((n) => X.dist[at][n] === 1 && X.dist[n][P.to] === X.dist[at][P.to] - 1)[0]; r.push(at); } r.forEach((i) => X.guess(i)); return { shown: !document.querySelector("#done").hidden, big: document.querySelector("#bigScore").textContent, line: document.querySelector("#routeLine").textContent, n: r.length }; };
+      const look = () => { const w = document.querySelector("#map .way"), b = w && w.getBoundingClientRect(), m = document.querySelector("#map").getBoundingClientRect(); return { names: w ? [...w.querySelectorAll(".lbs text:not(.was)")].sort((a, c) => a.getAttribute("data-s") - c.getAttribute("data-s")).map((t) => t.textContent) : null, stops: w ? w.querySelectorAll('[data-k="stop"]').length : 0, flag: w ? w.querySelectorAll('[data-k="flag"]').length : 0, turtle: w ? w.querySelectorAll(".mt").length : 0, inside: !!w && Math.abs(b.left - m.left) < 4 && Math.abs(b.width - m.width) < 8,
+        moving: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(".way") && a.playState !== "finished").map((a) => a.effect.getComputedTiming().endTime), over: (() => { const T = w ? [...w.querySelectorAll(".lbs text")].map((t) => t.getBoundingClientRect()) : []; let n = 0; T.forEach((a, i) => T.slice(i + 1).forEach((c) => { if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 3 && c.top < a.bottom - 3) n++; })); return n; })(), focus: (document.activeElement || {}).id, lost: getComputedStyle(document.querySelector("#done .score > b")).color === "rgb(75, 90, 92)", press: getComputedStyle(document.querySelector("#done .score > b")).animationName }; };
+      const drawn = (p) => p.waitForFunction(() => document.querySelector("#map .way") && document.activeElement && document.activeElement.id === "doneTitle", null, { timeout: 8000 }).catch(() => {}); // the route comes a frame after the result
+      const x = await cross(), r = await x.p.evaluate(win); await drawn(x.p); const a = await x.p.evaluate(look);
+      check(r.shown && r.big === "1,000" && a.focus === "doneTitle" && a.press === "mxPress", "crossings finish: the result is there with the last guess, stamped, and takes the focus; the route on the map waits for nothing", JSON.stringify([r, a.focus, a.press]));
+      check(a.names && a.names.length === r.n + 2 && a.stops === r.n + 1 && a.flag === 1 && a.turtle === 1 && a.inside && !a.over && r.line.replace(/^[^:]*: |\.$/g, "").split(" \u2192 ").join() === a.names.join(), "crossings finish: every country of the route has its stop and its name on the map, in travel order", JSON.stringify([a.names, r.line, a.stops, a.over]));
+      check(a.moving.length > 10 && Math.max(...a.moving) <= 2500, "crossings finish: the route is inked within two and a half seconds", JSON.stringify([a.moving.length, Math.max(...a.moving)]));
+      await x.p.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))); const s2 = await x.p.evaluate(look);
+      check(!s2.moving.length && s2.names.join() === a.names.join(), "crossings finish: a tap goes straight to the finished picture", JSON.stringify(s2.moving.length));
+      await x.p.reload({ waitUntil: "domcontentloaded" }); await x.p.waitForSelector("#map .way", { timeout: 8000 }).catch(() => {}); const again = await x.p.evaluate(look);
+      check(again.names && again.names.join() === a.names.join() && !again.moving.length, "crossings finish: a finished day opened again shows the still picture", JSON.stringify([again.names, again.moving.length])); check(!x.p.errs.length, "crossings finish: no errors", x.p.errs.join(";")); await x.ctx.close();
+      const l = await cross({ day: 56 }); await l.p.evaluate(() => { const X = __cross, P = X.P(), off = X.C.map((_, i) => i).filter((i) => i !== P.from && i !== P.to && X.heat(i) > 1); for (let i = 0; !X.G().over && i < 40; i++) X.guess(off[i * 3]); }); await drawn(l.p); const lost = await l.p.evaluate(look);
+      check(lost.names && lost.names.length === (await l.p.evaluate(() => __cross.P().par)) + 1 && !lost.turtle && lost.lost && Math.max(...lost.moving) <= 2500, "crossings finish: after a loss the shortest route is drawn, without the turtle, and the stamp is slate", JSON.stringify(lost));
+      await l.p.click("#done .practiceBtn"); await l.p.waitForTimeout(400); const pw = await l.p.evaluate(win); await drawn(l.p); const pr = await l.p.evaluate(look);
+      check(pw.shown && pr.names && pr.names.length === pw.line.split(". A shortest")[0].split(" \u2192 ").length /* a border that counts in practice only can make it shorter than what was played */ && pr.turtle === 1 && !pr.lost, "crossings finish: a practice crossing won after a lost day has its own route and a rust stamp", JSON.stringify([pw, pr.names, pr.turtle, pr.lost])); check(!l.p.errs.length, "crossings finish: no errors after a loss and a practice", l.p.errs.join(";")); await l.ctx.close();
+      const calm = await cross({ ctx: { reducedMotion: "reduce" } }); await calm.p.evaluate(win); await drawn(calm.p); const c = await calm.p.evaluate(look);
+      check(c.names && c.names.length > 3 && !c.moving.length, "crossings finish: with reduced motion the picture is simply there", JSON.stringify([c.names, c.moving.length])); await calm.ctx.close();
+      // the keyboard closes just after the last guess, so the page and the map get taller: the route goes on where it was
+      const kb = await cross({ ctx: { viewport: { width: 390, height: 500 } } }), high = () => document.querySelector("#map").clientHeight, h0 = await kb.p.evaluate(high); await kb.p.evaluate(win); await drawn(kb.p); await kb.p.setViewportSize({ width: 390, height: 844 }); await kb.p.waitForTimeout(80); const k = await kb.p.evaluate(look), h1 = await kb.p.evaluate(high);
+      check(h1 > h0 && k.inside && k.moving.length > 10 && !kb.p.errs.length, "crossings finish: when the keyboard closes the route goes on drawing itself on the larger map", JSON.stringify([h0, h1, k.inside, k.moving.length]) + kb.p.errs.join(";")); await kb.ctx.close();
+      // on a desktop the result stands above the list of guesses, so the stamp and the buttons are in view after three wrong ones too
+      const wide = await cross({ day: 55, ctx: { viewport: { width: 1280, height: 720 } } }); await wide.p.evaluate(() => { const X = __cross, P = X.P(); X.C.map((_, i) => i).filter((i) => i !== P.from && i !== P.to && X.heat(i) > 0).slice(0, 3).forEach((i) => X.guess(i)); }); await wide.p.evaluate(win); await drawn(wide.p);
+      const wd = await wide.p.evaluate(() => { const top = (q) => Math.round(document.querySelector(q).getBoundingClientRect().top), h = document.querySelector("#shareBtn").offsetHeight; return [top("#shareBtn") + h, document.querySelectorAll("#steps li").length, scrollY, top("#steps") > top("#done")]; }); check(wd[0] < 720 && wd[1] === 6 && wd[2] === 0 && wd[3], "crossings finish: on a desktop the score and Copy result are in view without scrolling, the list of guesses below", JSON.stringify(wd)); await wide.ctx.close();
+      const old = await cross({ plain: 1, storage: { "dailycity:look": "night" } }); await old.p.evaluate(win); await old.p.waitForTimeout(300); const o = await old.p.evaluate(() => [!!window.MXFinish, !!document.querySelector("#map .way"), document.querySelectorAll("#map text").length]);
+      check(!o[0] && !o[1] && o[2] >= 2, "crossings finish: the other looks keep their own map and load nothing", JSON.stringify(o)); await old.ctx.close();
+      // the Daily Voyage's strip
+      const dv = (g) => ({ "dailycity:dailyvoyage:v1": JSON.stringify(g) }), strip = () => { const s = document.querySelector("#route svg"), h = s.querySelector(".ship"), b = h && h.getBoundingClientRect(), v = s.getBoundingClientRect(); return { ship: b && Math.round((b.left + b.width / 2 - v.left) / v.width * 100), marks: s.querySelectorAll(".mk").length, h: Math.round(v.height / v.width * 1000), hidden: s.getAttribute("aria-hidden") }; };
+      const d1 = await page(b, U + "daily.html#day-54", { storage: dv({ results: {}, game: { n: 54, at: 1, pts: [25], tries: 0 } }), wait: 900, ctx: small }), one = await d1.p.evaluate(strip); await d1.ctx.close();
+      const d2 = await page(b, U + "daily.html#day-54", { storage: dv({ results: { 54: { score: 71, pts: [25, 25, 0, 21] } }, game: null }), wait: 1200, ctx: small }), end = await d2.p.evaluate(strip), big = await d2.p.evaluate(() => [document.querySelector("#big").textContent, document.querySelectorAll("#grid .seal").length, document.querySelector("#done").classList.contains("mx-lost")]);
+      check(one.marks === 1 && one.ship > 24 && one.ship < 36 && end.marks === 4 && end.ship > 90 && one.h === end.h && Math.abs(end.h - 169) < 3 && end.hidden === "true" && big.join() === "71,4,false", "daily voyage: the strip of chart keeps its height, carries a mark for every stop done, and the ship sails on to the end", JSON.stringify([one, end, big])); check(!d2.p.errs.length, "daily voyage finish: no errors", d2.p.errs.join(";")); await d2.ctx.close();
     }
     // ---- W15g (0.15.90): Ballast's steeper week: each country waits beside the ship; two lost to the sea never make a small load
     // impossible; a name typed but not sent counts on Continue; the same cargo after a reload above level 12
@@ -2054,8 +2179,13 @@ async function page(b, url, opts = {}) {
       const high = await y.p.evaluate(() => { const B = __ballast, out = []; for (let d = 52; d <= 420; d++) for (let l = 1; l <= 12; l++) { const lv = B.dailyLevel(d, l), of = lv.lineKm / lv.list.reduce((s, cc) => s + Math.sqrt(B.area(cc)), 0); if (!(of <= (l === 1 ? 0.501 : 0.651))) out.push([d, l, +of.toFixed(2)]); } return out; });
       check(!high.length, "ballast: for a year the line never asks more than half of level 1's load, or 65% of a later one", JSON.stringify(high.slice(0, 6)));
       // the first country waits at the left, where the load line's label is: the label moves to the right end, and back for the next country
-      const label = await y.p.evaluate(async () => { const B = __ballast, P = CanvasRenderingContext2D.prototype, was = P.fillText; let at = null; P.fillText = function (t, x) { if (/^Load line/.test(t)) at = [this.textAlign, x / this.canvas.width]; return was.apply(this, arguments); }; const see = () => new Promise((r) => setTimeout(() => r([Math.sign(B.hover()[0]), ...at]), 150)); B.startDaily(); B.run().lvl = 1; B.start(B.dailyLevel(52, 1)); const one = await see(); B.flat(); B.aim(0); B.drop(); B.settle(); if (B.asked()) B.answer(B.asked()); const two = await see(); P.fillText = was; return [one, two]; });
-      check(label[0][0] < 0 && label[0][1] === "right" && label[0][2] > 0.5 && label[1][0] > 0 && label[1][1] === "left" && label[1][2] < 0.1, "ballast: a country waiting at the left never covers the load line's figure", JSON.stringify(label)); check(!y.p.errs.length, "ballast: no errors", y.p.errs.join(";")); await y.ctx.close();
+      const label = await y.p.evaluate(async () => { const B = __ballast, see = () => new Promise((r) => setTimeout(() => r([Math.sign(B.hover()[0]), B.tag(), B.boxes().tag]), 250)); B.startDaily(); B.run().lvl = 1; B.start(B.dailyLevel(52, 1)); const one = await see(); B.flat(); B.aim(0); B.drop(); B.settle(); if (B.asked()) B.answer(B.asked()); return [one, await see()]; });
+      check(label[0][0] < 0 && label[0][1] === "right" && label[0][2][0] > 180 && label[0][2][2] < 344 && label[1][0] > 0 && label[1][1] === "left" && label[1][2][0] < 20, "ballast: a country waiting at the left never covers the load line's figure", JSON.stringify(label)); check(!y.p.errs.length, "ballast: no errors", y.p.errs.join(";")); await y.ctx.close();
+      // (0.15.92) the "Next" ticket hangs opposite the waiting country, which it used to cover on a small phone
+      const t = await page(b, U + "ballast.html#day-54", { storage: { "dailycity:ballast:v1": JSON.stringify({ tut: 1, results: {}, levels: {} }) }, wait: 700, ctx: { viewport: { width: 375, height: 667 }, reducedMotion: "reduce" } });
+      const hang = await t.p.evaluate(async () => { const B = __ballast, see = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(B.boxes())))), over = [], side = [0, 0]; let n = 0; B.startDaily();
+        for (const l of [1, 2, 3, 4]) { B.run().lvl = l; B.start(B.dailyLevel(54, l)); for (let i = 0; i < B.L().list.length && B.state() === "aim"; i++) { const q = await see(), a = q.wait, c = q.next; if (a && c) { n++; side[c[0] < 180 ? 0 : 1]++; if (a[0] < c[2] && c[0] < a[2] && a[1] < c[3] && c[1] < a[3]) over.push([l, i, a.map(Math.round), c]); } B.flat(); B.aim(((i * 7) % 5 - 2) * 9); B.drop(); B.settle(); if (B.asked()) B.answer(B.asked()); if (B.state() === "earn") B.earn(true); } } return { n, side, over }; });
+      check(hang.n > 8 && hang.side[0] && hang.side[1] && !hang.over.length, "ballast: the Next ticket never covers the country that waits", JSON.stringify(hang)); check(!t.p.errs.length, "ballast: no errors", t.p.errs.join(";")); await t.ctx.close();
     }
     // ---- W15h (0.15.90): typing a full name never sends another country that contains it (Congo, Guinea, Niger), in every game you type in
     {
@@ -2260,6 +2390,8 @@ async function page(b, url, opts = {}) {
     await require("./ballast.test.js")({ b, U, page, check });
     // Item W's leftovers (tests/leftovers.test.js)
     await require("./leftovers.test.js")({ b, U, page, check });
+    // Atlas's sounding chart and the pictures over the emoji (tests/sea.test.js)
+    await require("./sea.test.js")({ b, U, page, check });
   } finally { await b.close(); srv.close(); }
   console.log(`\n${passed} passed, ${failed.length} failed`);
   failed.forEach((f) => console.log("  FAIL " + f));

@@ -9,7 +9,7 @@ process.env.TZ = "UTC"; // the tests count days in UTC, whatever the machine's o
 const { chromium } = require("playwright"); const start = require("./server.js");
 const W = 375, H = 667;
 // what counts as "the game": every visible leaf outside these
-const BELOW = "footer, .mx-today, .mx-today *, footer *, [data-below], [data-below] *, #toast, .sr, dialog:not([open]) *";
+const BELOW = "footer, .mx-today, .mx-today *, footer *, [data-below], [data-below] *, #toast, #toast *, .sr, dialog:not([open]) *";
 const measure = (p, area, must) => p.evaluate(([BELOW, area, must, H]) => {
   let bot = 0, who = "";
   // a state can name what must be on screen (a long result sheet: the result itself first, the extras below it)

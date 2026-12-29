@@ -328,6 +328,9 @@
   function newDay(busy) {
     var born = today(), look = function () { if (!document.hidden && today() !== born && !(busy && busy())) location.reload(); };
     document.addEventListener("visibilitychange", look); window.addEventListener("pageshow", look); window.addEventListener("focus", look);
+    // and a page that stays in view all night, once nobody has touched it for ten minutes: a result is never taken from under someone's eyes
+    var used = Date.now(); ["pointerdown", "keydown", "wheel", "scroll"].forEach(function (e) { window.addEventListener(e, function () { used = Date.now(); }, { passive: true, capture: true }); });
+    setInterval(function () { if (Date.now() - used > 6e5) look(); }, 60000);
   }
   window.MXS = { newDay: newDay, streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, nearly: nearly, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
 
@@ -335,7 +338,7 @@
     + '.mx-risk a{color:inherit;font-weight:800}'
     + '.mx-link{background:none;border:0;padding:4px 0;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;color:inherit;cursor:pointer;min-height:44px}'
     + '.mxm{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:12px;background:var(--scrim,rgba(0,0,0,.32))}.mxm[hidden]{display:none}'
-    + '.mxs{position:relative;width:min(560px,100%);max-height:calc(100vh - 24px);overflow:auto;background:var(--paper,#fff);color:var(--ink,#000);border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);padding:18px 18px 22px}'
+    + '.mxs{position:relative;width:min(560px,100%);max-height:calc(100vh - 24px);max-height:calc(100svh - 24px);overflow:auto;background:var(--paper,#fff);color:var(--ink,#000);border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);padding:18px 18px 22px}'
     + '.mxs h2{margin:0 44px 12px 0;font-size:22px}.mxs h3{margin:18px 0 6px;font-size:16px}.mxs p{margin:6px 0;font-size:14.5px;line-height:1.4}'
     + '.mxs .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r-tool,10px);background:var(--paper,#fff);color:inherit;font-size:22px;cursor:pointer}'
     + '.mx-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1.5px solid var(--rule,#c9e1ec)}'
@@ -345,7 +348,7 @@
     + '.mxs textarea{width:100%;min-height:76px;box-sizing:border-box;font:12px ui-monospace,monospace;border:1.5px solid var(--line,#000);border-radius:8px;padding:6px}'
     + '.mxs .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mxs .btns button{min-height:44px;padding:0 14px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r-btn,12px);background:var(--paper,#fff);color:inherit;font:inherit;font-weight:800;cursor:pointer}'
     + '.mxs .btns .go{background:var(--accent,#b4237d);color:var(--on-accent,#fff)}'
-    + '.mx-help{border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--paper,#fff);color:var(--ink,#000);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-sizing:border-box;padding:16px;overflow:auto}.mx-help::backdrop{background:rgba(0,0,0,.45)}.mx-help h2{margin:0 0 8px;font-size:21px}.mx-help p,.mx-help li{margin:0 0 8px;font-size:15px;line-height:1.4}.mx-help ul,.mx-help ol{margin:0 0 10px;padding-left:20px}.mx-help .act{width:100%;margin-top:4px}#mxHelpBtn{font-weight:800;font-size:20px}#done .row2>:nth-child(3):last-child{grid-column:1/-1}#doneTitle:focus{outline:none}@keyframes mxPop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}@keyframes mxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}.mx-pop{animation:mxPop .35s ease-out}.mx-shake{animation:mxShake .4s ease-out}@keyframes mxHand{0%,100%{transform:translate(-50%,6px)}50%{transform:translate(-50%,-4px) scale(.92)}}.mx-hand{position:absolute;z-index:40;font-size:34px;line-height:1;pointer-events:none;transform:translate(-50%,0);animation:mxHand 1.1s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.mx-hand{animation:none}}svg.mx-emb{display:inline-block;width:.8em;height:.8em;vertical-align:-.05em;margin-left:.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media (max-width:420px){svg.mx-emb{display:none}}#storm.banner{padding:6px 10px;margin-bottom:8px;line-height:1.3}@keyframes mxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#done:not([hidden]),#shown:not([hidden]),#choice:not([hidden]),#quiz:not([hidden]),.mx-help[open]{animation:mxIn .25s ease-out}@media (prefers-reduced-motion:reduce){#done,#shown,#choice,#quiz,.mx-help{animation:none!important}}canvas.mx-mini{display:block;width:100%;height:72px;margin:6px 0;border-radius:10px}canvas.mx-mini[hidden]{display:none}.app:has(canvas.mx-mini:not([hidden])) .wheelbox.asked{display:none}.act[hidden],.linkbtn[hidden],.mx-img[hidden]{display:none!important}.mx-daily{margin:6px 0;font-size:13.5px;font-weight:700;line-height:1.3}#done .panel>.mx-daily,#endBody>.mx-daily{order:4}#done:has(.mx-daily) .panel>.next,#endBody:has(.mx-daily)>.next{display:none}.mx-site{font-weight:700}'
+    + '.mx-help{border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--paper,#fff);color:var(--ink,#000);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100svh - 24px);box-sizing:border-box;padding:16px;overflow:auto}.mx-help::backdrop{background:rgba(0,0,0,.45)}.mx-help h2{margin:0 0 8px;font-size:21px}.mx-help p,.mx-help li{margin:0 0 8px;font-size:15px;line-height:1.4}.mx-help ul,.mx-help ol{margin:0 0 10px;padding-left:20px}.mx-help .act{width:100%;margin-top:4px}#mxHelpBtn{font-weight:800;font-size:20px}#done .row2>:nth-child(3):last-child{grid-column:1/-1}#doneTitle:focus{outline:none}@keyframes mxPop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}@keyframes mxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}.mx-pop{animation:mxPop .35s ease-out}.mx-shake{animation:mxShake .4s ease-out}@keyframes mxHand{0%,100%{transform:translate(-50%,6px)}50%{transform:translate(-50%,-4px) scale(.92)}}.mx-hand{position:absolute;z-index:40;font-size:34px;line-height:1;pointer-events:none;transform:translate(-50%,0);animation:mxHand 1.1s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.mx-hand{animation:none}}svg.mx-emb{display:inline-block;width:.8em;height:.8em;vertical-align:-.05em;margin-left:.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media (max-width:420px){svg.mx-emb{display:none}}#storm.banner{padding:6px 10px;margin-bottom:8px;line-height:1.3}@keyframes mxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#done:not([hidden]),#shown:not([hidden]),#choice:not([hidden]),#quiz:not([hidden]),.mx-help[open]{animation:mxIn .25s ease-out}@media (prefers-reduced-motion:reduce){#done,#shown,#choice,#quiz,.mx-help{animation:none!important}}canvas.mx-mini{display:block;width:100%;height:72px;margin:6px 0;border-radius:10px}canvas.mx-mini[hidden]{display:none}.app:has(canvas.mx-mini:not([hidden])) .wheelbox.asked{display:none}.act[hidden],.linkbtn[hidden],.mx-img[hidden]{display:none!important}.mx-daily{margin:6px 0;font-size:13.5px;font-weight:700;line-height:1.3}#done .panel>.mx-daily,#endBody>.mx-daily{order:4}#done:has(.mx-daily) .panel>.next,#endBody:has(.mx-daily)>.next{display:none}.mx-site{font-weight:700}'
     + '@keyframes mxFirst{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px var(--accent,#b4237d)}}.mx-fresh [data-first]{animation:mxFirst 1.6s ease-in-out infinite;border-radius:var(--r-btn,12px)}@media (prefers-reduced-motion:reduce){.mx-fresh [data-first]{animation:none;box-shadow:0 0 0 4px var(--accent,#b4237d)}}'
     + '.mx-today{grid-column:1/-1;margin:36px 0 0}.mx-today h2{margin:0 0 10px;font-size:20px}'
     + '.mx-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}'
@@ -482,7 +485,8 @@
   // 18.6 a share image for the games that had none, drawn from their own share text
   var TURTLE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><g fill="#9fc98b" stroke="#000000" stroke-width="2.2" stroke-linejoin="round"><path d="M45.5 24h9v12h-9z"/><path d="M50 8c6 0 9.5 5 9.5 10.5S56 28 50 28s-9.5-4-9.5-9.5S44 8 50 8z"/><path d="M32 41C21 30 9 30 8.5 37.5c-.4 5.6 9 10 23.5 12z"/><path d="M68 41c11-11 23-11 23.5-3.5.4 5.6-9 10-23.5 12z"/><path d="M35 73c-9 4-16 11-12 15 4.5 3.8 12-3 17-10z"/><path d="M65 73c9 4 16 11 12 15-4.5 3.8-12-3-17-10z"/><path d="M46.5 80 50 91l3.5-11z"/></g><circle cx="46" cy="16.5" r="1.8" fill="#000000"/><circle cx="54" cy="16.5" r="1.8" fill="#000000"/><rect x="29" y="34" width="42" height="43" rx="15" fill="#ffffff" stroke="#000000" stroke-width="2.4"/><rect x="34.2" y="39.2" width="10.8" height="10.8" fill="#ffffff" stroke="#000000" stroke-width="1.4"/><rect x="45" y="39.2" width="10.8" height="10.8" fill="#dcedf5" stroke="#000000" stroke-width="1.4"/><rect x="55.800000000000004" y="39.2" width="10.8" height="10.8" fill="#a9d3e8" stroke="#000000" stroke-width="1.4"/><rect x="34.2" y="50" width="10.8" height="10.8" fill="#9fc98b" stroke="#000000" stroke-width="1.4"/><rect x="45" y="50" width="10.8" height="10.8" fill="#b4237d" stroke="#000000" stroke-width="1.4"/><path d="M50.4 58.9c-.7-1.4-3-3.3-3-5.2a3 3 0 0 1 6 0c0 1.9-2.3 3.8-3 5.2z" fill="#ffffff"/><circle cx="50.4" cy="53.8" r="1" fill="#b4237d"/><rect x="55.800000000000004" y="50" width="10.8" height="10.8" fill="#f3d98a" stroke="#000000" stroke-width="1.4"/><rect x="34.2" y="60.800000000000004" width="10.8" height="10.8" fill="#a9d3e8" stroke="#000000" stroke-width="1.4"/><rect x="45" y="60.800000000000004" width="10.8" height="10.8" fill="#dcedf5" stroke="#000000" stroke-width="1.4"/><rect x="55.800000000000004" y="60.800000000000004" width="10.8" height="10.8" fill="#ffffff" stroke="#000000" stroke-width="1.4"/></svg>';
   // Ink & Lantern share card: a dark episode cover with the game's panel and a rust score stamp, the same for everyone
-  function inkBase() { var l = document.querySelector('link[href*="ink.css"]'); return l ? l.getAttribute("href").replace(/ink\.css.*$/, "") : ""; }
+  // the address of a drawing in ink/, with the page's own version: after a release nobody sees a saved old picture (0.15.92)
+  function inkPic(name) { var l = document.querySelector('link[href*="ink.css"]'); return (l ? l.getAttribute("href") : "ink.css").replace("ink.css", "ink/" + name + ".svg"); }
   // The picture on each result card, drawn from the player's own share line (its marks per round, never an answer):
   // the Daily Voyage's route, Crossings' stepping stones, Dead Reckoning's pins, Fathoms' depths, Bigger?'s ten tiles and
   // Ballast's own stack. On aged chart paper, inked; false when a game has no picture of its own.
@@ -490,7 +494,7 @@
     "\u{1F7E9}": "#9FB39A", "\u{1F7E8}": "#D9A55B", "\u{1F7E7}": "#C9773A", "\u{1F7E5}": "#A8442E", "⬜": "#EFE6CF", "\u{1F7E6}": "#7E9C93", "\u{1F419}": "#3d5650",
     "\u{1F41F}": "#7E9C93", "\u{1F4A1}": "#F3C46B", "\u{1F4E6}": "#C9A257", "\u{1F3D9}": "#D9A55B", "\u{1F5FA}": "#9FB39A", "✅": "#A8442E", "\u{1F97E}": "#C9A257", "❌": "#3a3530", "\u23ED": "#EFE6CF" };
   function inkMarks(line) { return Array.from(line || "").filter(function (c) { return /\S/.test(c) && c !== "️" && c !== "‍"; }); }
-  function inkArtFor(id, x, W, H, lines, rnd) {
+  function inkArtFor(id, x, W, H, lines, rnd, art) {
     var marks = inkMarks(lines[1]), col = function (m) { return INK_MARK[m] || "#C9A257"; };
     var paper = function () {
       x.fillStyle = "#CDB98E"; x.fillRect(0, 0, W, H);
@@ -500,9 +504,31 @@
     var blob = function (cx, cy, r, fill) { x.beginPath(); for (var i = 0; i <= 14; i++) { var a = i / 14 * Math.PI * 2, rr = r * (1 + (rnd() - .5) * .12); x[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath();
       x.save(); x.translate(-4, 4); x.fillStyle = "rgba(20,17,13,.55)"; x.fill(); x.restore(); x.fillStyle = fill; x.fill(); x.lineWidth = 5; x.strokeStyle = "#14110d"; x.stroke(); };
     var label = function (t, tx, ty, size, align) { x.font = (size || 34) + "px 'Patrick Hand SC', cursive"; x.textAlign = align || "center"; x.lineWidth = 7; x.strokeStyle = "#EFE6CF"; x.strokeText(t, tx, ty); x.fillStyle = "#14110d"; x.fillText(t, tx, ty); x.textAlign = "left"; };
+    // a small sign in pen on a stone: a boot, a compass, waves, a lamp (the hint), a cross, a pass
+    var SIGN = { "\u{1F97E}": "M-5-8H1V-2C1 1 3 2 6 2.6C8 3 8.5 4.5 8.5 6.5H-5.5V2.5C-5.5 0-4.5-1-5-4ZM-5.5 4.5H8M1-5H-1.5M1-2.5H-1.5", "\u{1F9ED}": "M0-7.5L2.700 0L0 7.5L-2.700 0ZM-7.5 0H-5M5 0H7.5M-2.700 0H2.700", "\u{1F30A}": "M-8-2Q-5.5 2-3-2Q-.5 2 2-2Q4.5 2 7-2M-6 4Q-3.5 8-1 4Q1.5 8 4 4", "\u{1F4A1}": "M-2.5 4C-2.5 1.5-5 .5-5-2.5A5 5 0 0 1 5-2.5C5 .5 2.5 1.5 2.5 4ZM-2 7H2", "\u274C": "M-4.5-4.5L4.5 4.5M4.5-4.5L-4.5 4.5", "\u23ED": "M-5-4.5L0 0L-5 4.5M1-4.5L6 0L1 4.5",
+      "\u{1F976}": "M0-8V8M-7-4L7 4M-7 4L7-4M-2.5-6.5L0-4L2.5-6.5M-2.5 6.5L0 4L2.5 6.5", "\u2744": "M0-7V7M-6-3.5L6 3.5M-6 3.5L6-3.5", "\u{1F324}": "M-8 3.5H8M-4.2 3.5A4.2 4.2 0 0 1 4.2 3.5M0-3.5V-6.5M-5-1L-7.2-3.2M5-1L7.2-3.2", "\u2600": "M-3.4 0A3.4 3.4 0 1 0 3.4 0A3.4 3.4 0 1 0-3.4 0M0-5.6V-8M0 5.6V8M-5.6 0H-8M5.6 0H8M-4-4L-5.7-5.7M4-4L5.7-5.7M-4 4L-5.7 5.7M4 4L5.7 5.7", "\u{1F525}": "M0-8C1-4.5 5-2.5 5 2.5A5 5 0 0 1-5 2.5C-5 0-3.5-1.5-2.8-4C-1.5-3.5-.5-5.5 0-8Z", "\u2705": "M-5.5 .5L-1.8 4.5L6-5" };
+    var sign = function (m, cx, cy, k) { if (!SIGN[m] || !window.Path2D) return; x.save(); x.translate(cx, cy); x.scale(k, k); x.lineWidth = 1.7; x.lineCap = x.lineJoin = "round"; x.strokeStyle = m === "\u274C" ? "#EFE6CF" : "#14110d"; x.stroke(new Path2D(SIGN[m])); x.restore(); };
+    // the player's own marks in order and a line of the share text, on a strip of paper clear of the stamp
+    var strip = function (words, marks, ink) {
+      var step = Math.min(66, 410 / marks.length), size = 36; x.font = size + "px 'Patrick Hand SC', cursive"; while (x.measureText(words).width > 400 && size > 22) x.font = --size + "px 'Patrick Hand SC', cursive";
+      var wide = Math.max(x.measureText(words).width, step * marks.length) + 44;
+      x.save(); x.translate(48, 438); x.rotate(-.014); x.fillStyle = "rgba(20,17,13,.6)"; x.fillRect(-7, 7, wide, 130); x.fillStyle = "#EFE6CF"; x.fillRect(0, 0, wide, 130); x.lineWidth = 4; x.strokeStyle = "#14110d"; x.strokeRect(0, 0, wide, 130);
+      marks.forEach(function (m, i) { var cx = 22 + step * (i + .5); blob(cx, 88, step * .42, ink[m] || col(m)); sign(m, cx, 88, step * .034); });
+      x.fillStyle = "#14110d"; x.font = size + "px 'Patrick Hand SC', cursive"; x.fillText(words, 22, 42); x.restore();
+    };
+    if (/^(city|country)$/.test(id || "")) { // Mystery: how hot each pin was, in order (never where)
+      var pins = lines.slice(2, -1).map(function (l) { return Array.from(l)[0]; }).filter(function (m) { return SIGN[m]; }); if (!art || !pins.length) return false;
+      x.drawImage(art, 0, 0, W, H); strip(lines[1].replace(/^[^A-Za-z0-9]+/, ""), pins, { "\u{1F976}": "#6f9bb0", "\u2744": "#b4cdd0", "\u{1F324}": "#E8CF85", "\u2600": "#D9964A", "\u{1F525}": "#C4553A", "\u2705": "#8fac6b" }); return true;
+    }
     if (id === "ballast" && window.MX_SHARE_ART) { paper(); try { if (MX_SHARE_ART(x, { x: 40, y: 30, w: W - 80, h: H - 60 })) return true; } catch (e) {} return false; }
     if (!marks.length || !/^(daily|crossings|reckoning|fathoms|bigger)$/.test(id || "")) return false;
-    paper();
+    if (id === "crossings" && window.MX_SHARE_CHART && MX_SHARE_CHART(x, W, H, label)) { // the day's own chart with its two ends (crossings.html, 0.15.92); over it the guesses in order, on a strip clear of the stamp
+      x.strokeStyle = "#EFE6CF"; x.lineWidth = 27; x.strokeRect(13, 13, W - 26, H - 26); x.strokeStyle = "#14110d"; x.lineWidth = 5; x.strokeRect(26, 26, W - 52, H - 52);
+      x.lineWidth = 8; x.setLineDash([67.33, 67.33]); x.strokeRect(15, 15, W - 30, H - 30); x.setLineDash([]);
+      strip((lines[2] || "").replace(/^.*? \u00b7 /, ""), marks, { "\u{1F9ED}": "#C9773A", "\u{1F30A}": "#7E9C93" });
+      return true;
+    }
+    if (id !== "fathoms") paper();
     if (id === "daily" || id === "crossings") {
       // a dashed route across the chart, one stop per mark
       var n = marks.length, pts = [];
@@ -520,8 +546,9 @@
         if (ends[1]) label(ends[1], pts[0][0] - 30, pts[0][1] - 60, 34, "left"); if (ends[2]) label(ends[2], pts[pts.length - 1][0] + 30, pts[pts.length - 1][1] - 60, 34, "right");
       } else {
         // each stop: its name (from the share line, from No. 16) and how it went: a tick for full marks, a half for some, a cross for none
-        var named = / \u00b7 /.test(lines[2] || "") ? lines[2].split(" \u00b7 ").map(function (w) { return w.replace(/[^A-Za-z ]/g, "").trim(); }) : null, names = named || ["PIN", "BIGGER", "CROSSING", "STOP 4"], how = { "\u2693": "\u2713", "\u{1F9ED}": "\u00bd", "\u{1F30A}": "\u2717" };
-        marks.forEach(function (m, i) { var p = pts[i]; blob(p[0], p[1], 44, col(m)); label(how[m] || String(i + 1), p[0], p[1] + 14, 44); label(String(names[i] || "").toUpperCase(), p[0], p[1] + 92, 30); });
+        var named = / \u00b7 /.test(lines[2] || "") ? lines[2].split(" \u00b7 ").map(function (w) { return w.replace(/[^A-Za-z ]/g, "").trim(); }) : null, names = named || ["PIN", "BIGGER", "CROSSING", "STOP 4"], how = { "\u2693": "\u2713", "\u{1F9ED}": "\u00bd", "\u{1F30A}": "\u2717" }, sea = art && window.MX_SEA;
+        if (sea) { x.drawImage(art, 0, 0, W, H); pts = sea.at; } // the Daily Voyage's own sea and islands (daily.js, 0.15.92)
+        marks.forEach(function (m, i) { var p = pts[i]; if (!sea) blob(p[0], p[1], 44, col(m)); label(how[m] || String(i + 1), p[0], p[1] + 14, 44); label(String(names[i] || "").toUpperCase(), p[0], p[1] + 92, 30); });
       }
       return true;
     }
@@ -536,11 +563,15 @@
       return true;
     }
     if (id === "fathoms") {
-      // one line sounded per prompt: the deeper the answer, the longer the line
-      var deep = { "\u{1F7E9}": .25, "\u{1F7E8}": .45, "\u{1F7E7}": .6, "\u{1F7E5}": .75, "\u{1F41F}": .85, "\u{1F419}": 1, "\u{1F30A}": .15, "\u274C": 0, "\u23ED": 0 }; // a wrong answer or a pass scores 0: it stays at the surface
-      x.fillStyle = "rgba(126,156,147,.55)"; x.fillRect(0, H * .18, W, H * .82);
-      marks.forEach(function (m, i) { var cx = 70 + i * ((W - 430) / Math.max(1, marks.length - 1)), d = (deep[m] != null ? deep[m] : .5) * H * .72; // clear of the score stamp
-        x.strokeStyle = "#14110d"; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, H * .1); x.lineTo(cx, H * .18 + d); x.stroke(); blob(cx, H * .18 + d + 16, 18, col(m)); });
+      // one line sounded per prompt: the deeper the answer, the longer the line. A wrong answer or a pass scores 0: it stays at the surface
+      var deep = { "\u{1F7E9}": .25, "\u{1F7E8}": .45, "\u{1F7E7}": .6, "\u{1F7E5}": .75, "\u{1F41F}": .52, "\u{1F419}": .8, "\u{1F30A}": .2, "\u274C": 0, "\u23ED": 0 }, sea = Math.round(H * .18), cell = { "\u{1F30A}": 0, "\u{1F41F}": 1, "\u{1F419}": 2 };
+      if (art) x.drawImage(art, 0, 0, W, H, 0, 0, W, H); else { paper(); x.fillStyle = "rgba(126,156,147,.55)"; x.fillRect(0, sea, W, H - sea); }
+      marks.forEach(function (m, i) {
+        var cx = 78 + i * (416 / Math.max(6, marks.length - 1)), d = deep[m] != null ? deep[m] : .5, cy = sea + d * (H - sea); // clear of the score stamp
+        if (d) { [[7, "#14110d"], [3, "#EFE6CF"]].forEach(function (c) { x.lineWidth = c[0]; x.strokeStyle = c[1]; x.beginPath(); x.moveTo(cx, sea); x.lineTo(cx, cy); x.stroke(); }); blob(cx, sea, 12, "#A8442E"); }
+        if (cell[m] == null || !art) return blob(cx, cy, d ? 26 : 22, col(m)), d || sign(m, cx, cy, 2.1);
+        blob(cx, cy, 33, "#EFE6CF"); x.drawImage(art, cell[m] * 52, 602, 52, 52, cx - 23, cy - 23, 46, 46);
+      });
       return true;
     }
     // Bigger?: ten tiles, cities and countries in turn
@@ -570,16 +601,22 @@
       Array.from(ep).forEach(function (ch) { x.save(); x.translate(cx, 320); x.rotate((rnd() - .5) * .07); x.fillStyle = "#000"; x.fillText(ch, 6, 6); x.fillStyle = "#F3EAD3"; x.fillText(ch, 0, 0); x.restore(); cx += x.measureText(ch).width + 2; });
       x.fillStyle = "#EFE6CF"; x.font = "78px Anton, Impact, sans-serif"; x.fillText(game, 112, 420);
       x.save(); x.translate(110, 470); x.rotate(-.012); x.fillStyle = "#000"; x.fillRect(14, 14, 860, 602);
-      if (!inkArtFor(id, x, 860, 602, lines, rnd) && art) x.drawImage(art, 0, 0, 860, 602);
+      if (!inkArtFor(id, x, 860, 602, lines, rnd, art) && art) x.drawImage(art, 0, 0, 860, 602);
       x.restore();
-      // the score stamp: a rust ring, slightly out of round, set at an angle
-      var sm = /^([\d,.\/X]+)\s*(.*)$/.exec(score) || [0, score, ""], sc = sm[1], sub = sm[2].toUpperCase();
-      x.save(); x.translate(800, 1000); x.rotate(-.2);
-      x.fillStyle = "#A8442E"; x.strokeStyle = "#000"; x.lineWidth = 8; x.beginPath();
-      for (var i = 0; i <= 24; i++) { var a = i / 24 * Math.PI * 2, r = 165 * (1 + (rnd() - .5) * .06); x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r * .92); } x.closePath(); x.fill(); x.stroke();
-      x.strokeStyle = "#F6EEDC"; x.lineWidth = 4; x.beginPath(); for (i = 0; i <= 24; i++) { a = i / 24 * Math.PI * 2; r = 138 * (1 + (rnd() - .5) * .05); x[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r * .92); } x.stroke();
-      x.fillStyle = "#F6EEDC"; x.textAlign = "center"; x.font = (sc.length > 6 ? 70 : sc.length > 4 ? 92 : 120) + "px Anton, Impact, sans-serif"; x.fillText(sc, 0, sub ? 28 : 40);
-      if (sub) { x.font = "40px 'Patrick Hand SC', cursive"; x.fillText(sub, 0, 82); }
+      // the score stamp: a round rubber seal, on a sheet of its own so that its bare patches show the card
+      var sm = /^([\d,.\/X]+)\s*(.*)$/.exec(score) || [0, score, ""], sc = sm[1], sub = sm[2].toUpperCase(), sl = document.createElement("canvas"), k = sl.getContext("2d"), i, j;
+      var bit = function (g, cx, cy, r, n, wide) { g.beginPath(); for (var a = 6.2832 * rnd(), j = 0; j < n; j++) { var q = r * (0.6 + 0.8 * rnd()); g.lineTo(cx + Math.cos(a + j * 6.2832 / n) * q * wide, cy + Math.sin(a + j * 6.2832 / n) * q); } g.fill(); };
+      sl.width = sl.height = 460; k.translate(230, 230); k.textAlign = "center"; k.lineJoin = "round";
+      [[174, 7], [160, 0], [142, 3]].forEach(function (g) {
+        k.fillStyle = k.strokeStyle = g[0] > 150 ? "#A8442E" : "#F6EEDC"; k.lineWidth = g[1]; k.beginPath();
+        for (i = 0; i < 72; i++) { var a = i / 72 * Math.PI * 2, r = g[0] * (1 + .012 * Math.sin(3 * a + 1) + (rnd() - .5) * .014); k.lineTo(Math.cos(a) * r, Math.sin(a) * r * .94); } k.closePath(); k[g[1] ? "stroke" : "fill"]();
+      });
+      k.font = (sc.length > 6 ? 70 : sc.length > 4 ? 92 : 120) + "px Anton, Impact, sans-serif"; k.fillText(sc, 0, sub ? 28 : 40);
+      if (sub) { k.font = "40px 'Patrick Hand SC', cursive"; k.fillText(sub, 0, 82); }
+      k.globalCompositeOperation = "destination-out"; // the patches, most at the lower left
+      for (i = 0; i < 260; i++) { var a = 6.2832 * rnd(), q = 180 * Math.sqrt(rnd()), px = Math.cos(a) * q, py = Math.sin(a) * q; if (rnd() * 520 < 320 + px - py) continue; bit(k, px, py, .8 + 2.4 * rnd() * rnd(), 5, 1.5); }
+      x.save(); x.translate(800, 1000); x.rotate(-.2); x.drawImage(sl, -230, -230); x.fillStyle = "#A8442E";
+      [[-196, 96, 7], [-206, 118, 4], [190, -112, 6], [204, -84, 3.5], [168, 142, 5]].forEach(function (d) { bit(x, d[0], d[1], d[2], 9, 1); }); // drops beside it
       x.restore(); x.textAlign = "left";
       // the caption box: cream, inked border, hand lettering
       x.fillStyle = "#000"; x.fillRect(118, 1150, 640, 110); x.fillStyle = "#EFE6CF"; x.fillRect(110, 1142, 640, 110);
@@ -593,7 +630,7 @@
     return fonts.then(function () {
       return new Promise(function (done, fail) {
         var finish = function (img) { try { done(draw(img)); } catch (e) { fail(e); } }; // a drawing error must end the wait, not leave the button spinning
-        fetch(inkBase() + "ink/art/" + (id || "home") + ".svg").then(function (r) { return r.text(); }).then(function (svg) {
+        (id === "daily" && window.MX_SEA ? Promise.resolve(MX_SEA.svg(inkMarks(lines[1]))) : fetch(inkPic(id === "fathoms" ? "sounding" : "art/" + (id || "home"))).then(function (r) { return r.text(); })).then(function (svg) {
           var img = new Image(); img.onload = function () { finish(img); }; img.onerror = function () { finish(null); };
           img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
         }).catch(function () { finish(null); });
@@ -734,23 +771,44 @@
     sec.innerHTML = "<h3>Your passport</h3><p>The last two weeks of pages. Each square is a stamp.</p><ol>" + rows + "</ol>";
     done.appendChild(sec);
   }
+  // finish.js (0.15.92) comes after the page has loaded, in the standard look only
+  function askFinish() {
+    var sc = document.querySelector('script[src*="site.js"]'); if (askFinish.on || !sc || !isInk()) return;
+    askFinish.on = true; var s = document.createElement("script"); s.async = true; s.src = sc.getAttribute("src").replace("site.js", "finish.js"); document.head.appendChild(s);
+  }
+  window.MXS.finish = askFinish;
+  // the stamp on a result; it lands with a splash only when the game has just ended
+  function stamped(box, num, lost, best, fresh) {
+    if (!box || !isInk()) return; box.classList.toggle("mx-lost", lost);
+    if (fresh && window.MXFinish && MXFinish.press) MXFinish.press(num, { lost: lost, best: best });
+  }
+  // Mystery's result is a sheet of its own
+  function watchSheet(me) {
+    var end = document.getElementById("endModal"), fresh = !results(me)[today()]; if (!end) return;
+    new MutationObserver(function () { if (end.hidden) return; var lost = !!end.querySelector(".mascot.sad"); stamped(end, end.querySelector(".score > b"), lost, !lost, fresh); fresh = false; }).observe(end, { attributes: true, attributeFilter: ["hidden"] });
+  }
   function watchDone() {
     var me = here(), done = document.getElementById("done");
+    if (me && document.querySelector("#done, #endModal")) { if (document.readyState === "complete") setTimeout(askFinish, 300); else window.addEventListener("load", function () { setTimeout(askFinish, 300); }); }
+    if (me && (me.id === "city" || me.id === "country")) watchSheet(me);
     if (!me || !done || me.id === "city" || me.id === "country") return;
     var seen = false;
-    function check() {
-      if (done.hidden || seen) return;
+    function check(opened) {
+      if (done.hidden) return;
+      var t = document.getElementById("shareText"), num = done.querySelector(".score > b"), n = num ? num.textContent.trim() : "", best = !seen && !!t && perfect(me, t.textContent);
+      // Crossings' practice and Ballast's levels end on the same card: each of them is stamped anew
+      stamped(done, num, n === "0", best || !seen && me.id === "daily" && n === "100", opened !== true && (!seen || me.id === "crossings" || me.id === "ballast"));
+      if (seen) return;
       seen = true;
-      var t = document.getElementById("shareText");
       if (me.id === "stamps") passport(done);
-      if (t && perfect(me, t.textContent)) {
-        confetti(done);
+      if (best) {
+        if (!isInk()) confetti(done);
         var tm = document.getElementById("logoMascot");
         if (tm && tm.animate && !reduce) tm.animate([{ transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }], { duration: 450, iterations: 3 });
       }
     }
     new MutationObserver(check).observe(done, { attributes: true, attributeFilter: ["hidden"] });
-    check();
+    check(true);
   }
 
   // 16.5 Today's games: a card for every game with today's status, and what to play next
@@ -859,6 +917,7 @@
       var href = n ? n.game.url : "games/", text = n ? "Play " + n.game.name + " next" : "All done today: see every game";
       if (a.getAttribute("href") !== href) a.setAttribute("href", href);
       if (a.textContent !== text) a.textContent = text;
+      if (n && isInk()) a.style.setProperty("--next", 'url("' + new URL(inkPic("art/" + n.game.id), location.href).href + '")'); else a.style.removeProperty("--next"); // its picture on the button (ink.css 19D)
     });
   }
   // A small release line in each game's footer, so a bug report can say which version it was.
@@ -1058,12 +1117,24 @@
     new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "attributes" && m.attributeName === "class") mark(m.target); else if (m.type === "attributes" && m.target.id === "done" && !m.target.hidden) SFX.win(); }); }).observe(app, { subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
   }
 
+  // 0.15.92: the inked sea chart (chart.js) is asked for only once the map data is here, so it never holds up a move: the plain map
+  // shows first and is painted over once. In the other looks cb never runs.
+  var chartQ = null;
+  function withChart(cb) {
+    if (!isInk() || !window.__WORLD) return;
+    if (window.MXChart && !chartQ) return cb();
+    if (chartQ) { chartQ.push(cb); return; }
+    chartQ = [cb]; var me = document.querySelector('script[src*="site.js"]'), v = me ? (me.getAttribute("src").split("?")[1] || "") : "", sc = document.createElement("script");
+    sc.src = "chart.js" + (v ? "?" + v : ""); sc.async = true; sc.onload = function () { if (window.MXChart) MXChart.warm(function () { var q = chartQ; chartQ = null; q.forEach(function (f) { f(); }); }); }; document.head.appendChild(sc);
+  }
+  if (window.MXS) window.MXS.chart = withChart;
+
   // ---------- a small answer map after each reveal (Voyage, Stamps, Logbook, Fathoms, Bigger city?) ----------
   // Drawn from the shared world map (world-lite.js, loaded on first use), in the Chart room colours. It shows where the
   // answer is; it never appears before the answer.
   var MXMAP = (function () {
     var feats = null, byName = {}, waiting = [];
-    var ALIAS = { "port of spain": "trinidad and tobago", /* the capital, not Spain */ "united states": "united states of america", "usa": "united states of america", "czech republic": "czechia", "ivory coast": "côte d'ivoire", "cote d'ivoire": "côte d'ivoire", "dr congo": "dem. rep. congo", "democratic republic of the congo": "dem. rep. congo", "republic of the congo": "congo", "central african republic": "central african rep.", "south sudan": "s. sudan", "bosnia and herzegovina": "bosnia and herz.", "dominican republic": "dominican rep.", "equatorial guinea": "eq. guinea", "eswatini": "eswatini", "north macedonia": "macedonia", "solomon islands": "solomon is.", "western sahara": "w. sahara", "türkiye": "turkey", "turkiye": "turkey", "east timor": "timor-leste", "cabo verde": "cape verde", "the bahamas": "bahamas", "the gambia": "gambia", "burma": "myanmar", "turkiye": "turkey", "türkiye (turkey)": "turkey" };
+    var ALIAS = { "port of spain": "trinidad and tobago", /* the capital, not Spain */ "united states": "united states of america", "usa": "united states of america", "czech republic": "czechia", "ivory coast": "côte d'ivoire", "cote d'ivoire": "côte d'ivoire", "dr congo": "dem. rep. congo", "democratic republic of the congo": "dem. rep. congo", "republic of the congo": "congo", "central african republic": "central african rep.", "south sudan": "s. sudan", "bosnia and herzegovina": "bosnia and herz.", "dominican republic": "dominican rep.", "equatorial guinea": "eq. guinea", "eswatini": "eswatini", "north macedonia": "macedonia", "solomon islands": "solomon is.", "western sahara": "w. sahara", "türkiye": "turkey", "turkiye": "turkey", "east timor": "timor-leste", "cabo verde": "cape verde", "the bahamas": "bahamas", "the gambia": "gambia", "burma": "myanmar", /* no map was drawn for these six (0.15.92) */ "cape verde": "cabo verde", "antigua and barbuda": "antigua and barb.", "marshall islands": "marshall is.", "saint kitts and nevis": "st. kitts and nevis", "saint vincent and the grenadines": "st. vin. and gren.", "sao tome and principe": "são tomé and principe", "são tomé and príncipe": "são tomé and principe", "turkiye": "turkey", "türkiye (turkey)": "turkey" };
     function load(cb) {
       if (window.__WORLD) return cb();
       waiting.push(cb); if (waiting.length > 1) return;
@@ -1114,9 +1185,11 @@
     function draw(cv, hi, dots) {
       dots = dots || [];
       var w = cv.clientWidth || 300, h = cv.clientHeight || 72, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); cv.width = w * dpr; cv.height = h * dpr;
-      var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return (cs.getPropertyValue(v) || "").trim() || d; };
+      var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return (cs.getPropertyValue(v) || "").trim() || d; }, ink = isInk(), late = [];
+      // in the inked look the frame is each country's main parts: France without its islands overseas, so that it is bigger on the map (0.15.92)
+      var size = function (p) { return (p.box[1] - p.box[0]) * (p.box[3] - p.box[2]); }, main = function (f) { var m = Math.max.apply(null, f.draw.map(size)); return ink ? f.draw.filter(function (p) { return size(p) >= m * 0.12; }) : f.draw; };
       // with places named, the frame is the places (a big country like Russia would otherwise shrink them to a speck)
-      var boxes = dots.length ? dots.map(function (d) { return [d[2] - 6, d[2] + 6, d[1] - 4, d[1] + 4]; }) : [].concat.apply([], hi.map(function (f) { return f.draw.map(function (p) { return p.box; }); }));
+      var boxes = dots.length ? dots.map(function (d) { return [d[2] - 6, d[2] + 6, d[1] - 4, d[1] + 4]; }) : [].concat.apply([], hi.map(function (f) { return main(f).map(function (p) { return p.box; }); }));
       // The shortest stretch of the globe that holds them all: it starts after the widest empty gap, so it crosses the date line where
       // that is shorter (Russia, Fiji, New Zealand, the United States with Alaska). From 200 degrees on, the world, once (0.15.90:
       // Russia stood on the map twice, small, with the world between).
@@ -1126,22 +1199,32 @@
       if (x0 + 360 - x1 < gap) { x0 = from; x1 = to; }
       if (x1 - x0 > 200) { x0 = -170; x1 = 190; }
       var pad = x1 - x0 > 200 ? 1 : x1 - x0 > 90 ? 1.25 : 1.8, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, span = Math.max(x1 - x0, (y1 - y0) * 1.6, 14) * pad, cos = Math.cos(my * Math.PI / 180), k = w / (span * cos);
-      if ((y1 - y0) * pad * k > h) k = h / ((y1 - y0) * pad);
+      var room = ink ? Math.min(pad, 1.45) : pad; if ((y1 - y0) * room * k > h) k = h / ((y1 - y0) * room);
+      // on an inked sea chart (0.15.92) the answer is rust with a light edge; places too far apart for the frame stand on one sheet, the whole world
+      var X = ink && window.MXChart, all = X && w > 360 * cos * k; if (all) { mx = 0; k = Math.min(w / 374 / cos, (h - 20) / (y1 - y0 + 4)); my = h / k > 180 ? 0 : Math.max(h / 2 / k - 90, Math.min(90 - h / 2 / k, my)); }
       var P = function (q) { return [w / 2 + (q[0] - mx) * cos * k, h / 2 - (q[1] - my) * k]; };
       // where a shape or a place lies in this frame: moved by whole turns of the globe to every spot in view, or, when the frame is
       // wider than the globe, to the one nearest its middle
-      var half = w / (cos * k) / 2, turns = function (a, b) { return [-360, 0, 360].filter(function (t) { var m = (a + b) / 2 + t - mx; return half > 175 ? m >= -180 && m < 180 : b + t > mx - half && a + t < mx + half; }); }, near = function (a, b) { var m = (a + b) / 2 - mx; return m < -180 ? 360 : m >= 180 ? -360 : 0; };
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = col("--sea", "#dcedf5"); g.fillRect(0, 0, w, h); g.lineJoin = "round";
+      var half = w / (cos * k) / 2, turns = function (a, b) { return [-360, 0, 360].filter(function (t) { var m = (a + b) / 2 + t - mx; return all ? b + t > -180 && a + t < 180 : half > 175 ? m >= -180 && m < 180 : b + t > mx - half && a + t < mx + half; }); }, near = function (a, b) { var m = (a + b) / 2 - mx; return m < -180 ? 360 : m >= 180 ? -360 : 0; };
+      var dot = function (x, y, r, a, b) { [[r + 2.6, "#14110d"], [r + 1.4, b], [r, a]].forEach(function (c) { g.beginPath(); g.arc(x, y, c[0], 0, 6.2832); g.fillStyle = c[1]; g.fill(); }); };
+      if (X) X.paint(cv, { s: dpr, lite: 1, sheet: all, ax: cos * k, bx: w / 2 - mx * cos * k, ay: -k, by: h / 2 + my * k });
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = "round"; if (!X) { g.fillStyle = col("--sea", "#dcedf5"); g.fillRect(0, 0, w, h); }
       var path = function (f) { g.beginPath(); f.draw.forEach(function (p) { turns(p.box[0], p.box[1]).forEach(function (t) { p.forEach(function (r) { r.forEach(function (q, i) { var s = P([q[0] + t, q[1]]); if (i) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); }); }); }); };
-      feats.forEach(function (f) { path(f); g.fillStyle = col("--land", "#f3d98a"); g.fill(); g.strokeStyle = col("--land-line", "#6f5d22"); g.lineWidth = 0.6; g.stroke(); });
+      g.save(); if (all) { g.beginPath(); g.rect(w / 2 - 180 * cos * k, 0, 360 * cos * k, h); g.clip(); }
+      if (X) hi.forEach(function (f) { path(f); g.strokeStyle = "#F6EEDC"; g.lineWidth = 3.6; g.stroke(); }); // first, so that one country's edge never lies on another
+      else feats.forEach(function (f) { path(f); g.fillStyle = col("--land", "#f3d98a"); g.fill(); g.strokeStyle = col("--land-line", "#6f5d22"); g.lineWidth = 0.6; g.stroke(); });
       hi.forEach(function (f) {
-        path(f); g.fillStyle = col("--accent", "#b4237d"); g.fill(); g.strokeStyle = col("--ink", "#000"); g.lineWidth = 1.2; g.stroke();
+        path(f); g.fillStyle = col("--accent", "#b4237d"); g.fill(); g.strokeStyle = X ? "#2b130c" : col("--ink", "#000"); g.lineWidth = 1.2; g.stroke();
         // a country too small to see gets a marked dot of its own
-        var bx = [1e9, 1e9, -1e9, -1e9]; f.draw.forEach(function (p) { var b = p.box, t = near(b[0], b[1]), u = P([b[0] + t, b[3]]), v = P([b[1] + t, b[2]]); bx[0] = Math.min(bx[0], u[0]); bx[1] = Math.min(bx[1], u[1]); bx[2] = Math.max(bx[2], v[0]); bx[3] = Math.max(bx[3], v[1]); });
+        var bx = [1e9, 1e9, -1e9, -1e9], spot = function (p) { var b = p.box, t = near(b[0], b[1]), u = P([b[0] + t, b[3]]), v = P([b[1] + t, b[2]]); return [u[0], u[1], v[0], v[1]]; };
+        // (on the inked chart also each main island of a country that is nothing but specks: Tonga, Kiribati, the Maldives)
+        if (X) { var isles = main(f).sort(function (a, b) { return size(b) - size(a); }).map(spot), mine = []; if (isles.every(function (s) { return s[2] - s[0] < 8 && s[3] - s[1] < 8; })) isles.forEach(function (s) { var c = [(s[0] + s[2]) / 2, (s[1] + s[3]) / 2]; if (!mine.some(function (d) { return Math.hypot(d[0] - c[0], d[1] - c[1]) < 15; })) { mine.push(c); late.push(c); } }); return; }
+        f.draw.map(spot).forEach(function (s) { bx = [Math.min(bx[0], s[0]), Math.min(bx[1], s[1]), Math.max(bx[2], s[2]), Math.max(bx[3], s[3])]; });
         if (bx[2] - bx[0] < 8 && bx[3] - bx[1] < 8) { g.beginPath(); g.arc((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, 6, 0, 6.2832); g.fillStyle = col("--accent", "#b4237d"); g.fill(); g.lineWidth = 1.5; g.stroke(); }
       });
+      late.forEach(function (c) { dot(c[0], c[1], 5.4, "#A8442E", "#F6EEDC"); }); g.restore(); // over the countries, so that none of them hides one
       // each named place: a ringed dot
-      dots.forEach(function (d) { var s = P([d[2] + near(d[2], d[2]), d[1]]); g.beginPath(); g.arc(s[0], s[1], 4.5, 0, 6.2832); g.fillStyle = col("--paper", "#fff"); g.fill(); g.lineWidth = 2; g.strokeStyle = col("--ink", "#000"); g.stroke(); });
+      dots.forEach(function (d) { var s = P([d[2] + near(d[2], d[2]), d[1]]); if (X) return dot(s[0], s[1], 4, "#F6EEDC", "#A8442E"); g.beginPath(); g.arc(s[0], s[1], 4.5, 0, 6.2832); g.fillStyle = col("--paper", "#fff"); g.fill(); g.lineWidth = 2; g.strokeStyle = col("--ink", "#000"); g.stroke(); });
       g.strokeStyle = col("--ink", "#000"); g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
     }
     function show(after, text, label) {
@@ -1151,7 +1234,7 @@
         dots.forEach(function (d) { var f = find(String(d[3]).toLowerCase()); if (f && hi.indexOf(f) < 0) hi.push(f); }); // the country each place is in today
         if (!hi.length && !dots.length) { if (cv) cv.hidden = true; return; }
         if (!cv) { cv = document.createElement("canvas"); cv.className = "mx-mini"; cv.setAttribute("role", "img"); after.parentNode.insertBefore(cv, after.nextSibling); }
-        cv.hidden = false; cv.setAttribute("aria-label", "Map: " + dots.map(function (d) { return d[0] + " (" + d[3] + ")"; }).concat(hi.filter(function (f) { return !dots.some(function (d) { return find(String(d[3]).toLowerCase()) === f; }); }).map(function (f) { return f.name; })).join(", ")); requestAnimationFrame(function () { draw(cv, hi, dots); });
+        cv.hidden = false; cv.setAttribute("aria-label", "Map: " + dots.map(function (d) { return d[0] + " (" + d[3] + ")"; }).concat(hi.filter(function (f) { return !dots.some(function (d) { return find(String(d[3]).toLowerCase()) === f; }); }).map(function (f) { return f.name; })).join(", ")); var now = cv.mxAsk = {}; requestAnimationFrame(function () { draw(cv, hi, dots); if (!window.MXChart) withChart(function () { if (cv.mxAsk === now && cv.isConnected) draw(cv, hi, dots); }); });
       });
     }
     // one country's outline, fitted to a small canvas (Bigger?'s country cards): land colour, a darker rim on the shadow side
@@ -1169,6 +1252,11 @@
         var P = function (q) { return [w / 2 + (q[0] - mx) * cos * k, h / 2 - (q[1] - my) * k]; };
         g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.lineJoin = "round";
         var path = function (dx, dy) { g.beginPath(); f.polys.forEach(function (p) { p.forEach(function (r) { r.forEach(function (q, i) { var s = P(q); if (i) g.lineTo(s[0] + dx, s[1] + dy); else g.moveTo(s[0] + dx, s[1] + dy); }); g.closePath(); }); }); };
+        if (isInk()) { // 0.15.92: inked, with a hard shadow and the pen's strokes along the lower left
+          var l = g.createLinearGradient(w, 0, 0, h), i; l.addColorStop(0, "#e2c07a"); l.addColorStop(1, "#c39a52"); path(-2, 2); g.fillStyle = g.strokeStyle = "#14110d"; g.lineWidth = 1.3; g.fill(); g.stroke();
+          g.save(); path(0, 0); g.clip(); g.fillStyle = l; g.fillRect(0, 0, w, h); g.beginPath(); for (i = 0; i < w + h; i += 3.2) { g.moveTo(i, 0); g.lineTo(i - h, h); } g.strokeStyle = "rgba(74,50,18,.62)"; g.lineWidth = 0.8; g.stroke(); path(4.2, -4.2); g.fill(); g.restore();
+          path(0, 0); g.strokeStyle = "#2b1f0e"; g.lineWidth = 1.5; g.stroke(); return;
+        }
         path(-1.4, 1.4); g.fillStyle = col("--land-line", "#6f5d22"); g.fill();
         path(0, 0); g.fillStyle = col("--land", "#f3d98a"); g.fill(); g.strokeStyle = col("--ink", "#000"); g.lineWidth = 1.1; g.stroke();
       });
@@ -1182,7 +1270,7 @@
     var rules = {
       voyage: function () { var s = document.getElementById("say"); return s && /^(Right|Wrong)/.test(s.textContent) ? [s, s.textContent + " " + ((document.querySelector("#opts .opt.right") || {}).textContent || "")] : null; },
       stamps: function () { var s = document.getElementById("qsay"); return s && !s.hidden ? [s, ((document.querySelector("#qopts .opt.right") || {}).textContent || "") + " " + ((document.getElementById("qask") || {}).textContent || "")] : null; },
-      history: function () { var s = document.getElementById("qsay"), sl = document.getElementById("slider"); return s && !s.hidden && !(sl && sl.offsetParent) ? [s, s.textContent + " " + ((document.getElementById("qbody") || {}).innerText || "")] : null; },
+      history: function () { var s = document.getElementById("qsay"), sl = document.getElementById("slider"), q = document.getElementById("qbody"); return s && !s.hidden && !(sl && sl.offsetParent) ? [s, s.textContent + " " + ((q && (q.querySelector(".opts:not(.two) .opt.right") || q) || {}).innerText || "")] : null; }, // of four options only the right one
       fathoms: function () { var s = document.getElementById("shownNote"), sh = document.getElementById("shown"); return s && sh && !sh.hidden ? [s, (document.getElementById("shownTitle") || {}).textContent.split(":")[0] + " " + s.textContent] : null; },
       bigger: function () { var s = document.getElementById("say"), d = document.getElementById("done"); return s && (!d || d.hidden) ? [s, [].map.call(document.querySelectorAll("#play .pick .where"), function (x) { return x.textContent; }).join(" ")] : null; } // where the two cities are (their countries are already on the cards)
     }, rule = rules[me.id];
@@ -1302,7 +1390,7 @@
           id = "inkHatch" + (++inkId); svg.setAttribute("data-ink-pat", id);
           var defs = document.createElementNS(NS, "defs"), pat = document.createElementNS(NS, "pattern"), img = document.createElementNS(NS, "image");
           pat.setAttribute("id", id); pat.setAttribute("patternUnits", "userSpaceOnUse"); pat.setAttribute("width", "900"); pat.setAttribute("height", "900");
-          img.setAttribute("href", (document.querySelector('link[href*="ink.css"]') || { getAttribute: function () { return ""; } }).getAttribute("href").replace(/ink\.css.*$/, "") + "ink/hatch.svg");
+          img.setAttribute("href", inkPic("hatch"));
           img.setAttribute("width", "900"); img.setAttribute("height", "900");
           pat.appendChild(img); defs.appendChild(pat); defs.setAttribute("data-ink-copy", "1"); svg.insertBefore(defs, svg.firstChild);
         }
@@ -1325,22 +1413,38 @@
   }
   // each game's small comic panel: in its header, and on its card on the home page
   // the game cards (home page, Today's games under every game) show each game's panel instead of an emoji
+  // (0.15.92) the pictures come after the load event; their boxes are there from the first paint, so nothing moves
+  function inkLate(im, src) { var put = function () { im.src = src; }; if (document.readyState === "complete") put(); else window.addEventListener("load", put); }
   function inkIcons() {
-    var base = inkBase();
     document.querySelectorAll("a[data-game] > .ic, .mx-card a > .ic").forEach(function (ic) {
       var u = ic.parentNode.getAttribute("data-game") || ic.parentNode.getAttribute("href");
       var g = GAMES.filter(function (x) { return x.url === u; })[0];
       if (!g || ic.querySelector("img")) return;
-      ic.innerHTML = '<img src="' + base + "ink/art/" + (g.parent || g.id) + '.svg" alt="" width="60" height="42" decoding="async">'; ic.classList.add("ink-ic");
+      ic.innerHTML = '<img alt="" width="60" height="42" decoding="async" loading="lazy">'; ic.classList.add("ink-ic"); inkLate(ic.firstChild, inkPic("art/" + (g.parent || g.id)));
+    });
+  }
+  // (0.15.92) the emoji on a page are inked drawings in the standard look (ink/icons.svg, one under the other in this order).
+  // The characters stay in the page for reading aloud and copying; the share texts are left alone.
+  var INK_EMOJI = Array.from("\u{1F976}\u2744\u{1F324}\u2600\u{1F525}\u{1F422}\u{1F4CD}\u2665\u2661\u2605\u2606\u{1F512}\u{1F9CA}\u{1F3C5}"), INK_ONE = new RegExp("[" + INK_EMOJI.join("") + "]\uFE0F?", "u");
+  function inkEmoji(root) {
+    if (!INK_ONE.test((root.nodeType === 3 ? root.nodeValue : root.nodeType === 1 && root.textContent) || "")) return;
+    var w = document.createTreeWalker(root, 4), n = root.nodeType === 3 ? root : w.nextNode(), all = [];
+    for (; n; n = w.nextNode()) if (INK_ONE.test(n.nodeValue) && n.parentNode && !n.parentNode.closest(".mx-e,.ic,.sr,.share,pre,textarea,script,style,template,option,svg")) all.push(n);
+    all.forEach(function (t) {
+      for (var m, e, s; (m = INK_ONE.exec(t.nodeValue)); ) {
+        e = t.splitText(m.index); t = e.splitText(m[0].length);
+        s = document.createElement("span"); s.className = "mx-e"; s.style.setProperty("--i", INK_EMOJI.indexOf(Array.from(m[0])[0]));
+        e.parentNode.replaceChild(s, e); s.appendChild(document.createElement("span")).appendChild(e);
+      }
     });
   }
   function inkArt() {
-    var base = inkBase(), me = here(), page = (location.pathname.split("/").pop() || "index.html");
+    var me = here(), page = (location.pathname.split("/").pop() || "index.html");
     var id = me ? me.id : /^daily/.test(page) ? "daily" : /^(index\.html)?$/.test(page) ? "home" : null;
     var mark = document.querySelector(".top .mark");
     if (id && mark && !mark.querySelector(".ink-art")) {
       var im = document.createElement("img"); im.className = "ink-art"; im.alt = ""; im.width = 51; im.height = 36; im.decoding = "async";
-      im.src = base + "ink/art/" + id + ".svg";
+      inkLate(im, inkPic("art/" + id));
       // the drawing only stays if the header keeps its height (on a crowded phone header the game name comes first)
       var top = mark.closest(".top") || mark; mark.appendChild(im);
       var word = mark.querySelector(".word") || top;
@@ -1368,6 +1472,7 @@
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", "#101316");
     document.querySelectorAll(".top .word, .about-h").forEach(inkTitle);
     inkEpisode(); inkFrames(); inkArt();
+    inkEmoji(document.body); new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "characterData") inkEmoji(m.target); else Array.prototype.forEach.call(m.addedNodes, inkEmoji); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
     // the textures (map hatching, blots, paper grain) wait until the page has loaded, so they never slow the first move
     var ready = false, settle = function () { ready = true; document.documentElement.classList.add("ink-ready"); inkMaps(); };
     if (document.readyState === "complete") setTimeout(settle, 200); else window.addEventListener("load", function () { setTimeout(settle, 200); });

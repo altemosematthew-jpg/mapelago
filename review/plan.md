@@ -5,7 +5,51 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## 29 December 2026: 0.15.91 is live, and the steeper week starts on No. 52 (Monday 4 January 2027). Start here
+## 0.15.92 (24 to 29 December 2026): richer pictures in every game, on top of 0.15.91. Start here, then read the two sections below
+**Status, 29 December: pushed so that nothing is lost. The last review and the full suite are still to run: not RELEASE READY yet.**
+Matthew, 24 December: "can you also look at making the game look even better and maybe look at making graphics even better".
+The same Ink & Lantern style, drawn in more depth. Only the standard look changes; the other five looks were compared screen by
+screen with 0.15.91 and are the same. No rule, puzzle, score, save or share text changes, so nothing needs a start day.
+One wording change: Ballast's instructions say "load line" where they said "dashed line", because the line is now a flagged rope
+with that name on a tag.
+- **Maps are inked sea charts** (chart.js, new, about 13 KB, loaded after the map data and only where a map shows): dark coast, pale
+  shallows, pen strokes, a compass rose, a ship, a whale and a serpent in open ocean. Pins, answer flags and the dashed line between
+  them are drawn alike in the Daily Voyage, Mystery, Crossings, Bigger? and Dead Reckoning. `MXChart.paint(canvas, view)` is the painter.
+- **Ballast is a scene** (the block "the inked scene" in ballast.js): sky, sea, a wooden ship that leans and sinks with its load,
+  countries cut from chart paper, weather by level. The physics, pieces and names are untouched. The "Next" ticket hangs on the
+  side away from the waiting country; before, it lay over it on some levels of the steeper week.
+- **Home page and pictures** (tools/ink-art.py, tools/inkpen.py, tools/inkscene.py bake them; a second run gives the same files): the Daily
+  Voyage's chart with its ship, thirteen new game pictures, a "Done" stamp on a finished game.
+- **Finishes** (finish.js, new, loaded late): Crossings inks the finished route over its map and still names every other guess in sight
+  (small, on their own countries, or tied to them by a line); every finish has a worn rubber stamp and a rank tag. The Daily Voyage's
+  four stops are a strip of sea chart with a ship that sails on with you. On a desktop Crossings' result stands above the list of
+  guesses, so the stamp and "Copy result" are in view. The route goes on drawing itself when a phone's keyboard closes meanwhile.
+- **Atlas** hangs its answers in the deep (tools/ink-sea.py: ink/deep.svg, boat.svg, marks.svg, sounding.svg); emoji on the pages are inked
+  drawings (tools/ink-kit.py), while the characters stay for screen readers and copying.
+- **Share pictures**: the Daily Voyage's sea, Crossings' own chart of the day with only its two ends named (`MX_SHARE_CHART` in
+  crossings.html), Atlas's soundings over the deep, Ballast's ship. Mystery shows the player's own pins on a strip, one stone per pin by
+  how hot it was, never the way or the distance.
+- **Files**: every drawing in ink/ is fetched with the release number in its address (`inkPic` in site.js, `?v=` in ink.css, sw.js and
+  fathoms.html; build.sh bumps them), so nobody sees a saved old picture after a release. A page whose ink.css fails to load is plain
+  but whole: what hides or places a new drawing is in the page itself (checks W19J and W19K).
+- **Link previews** (the picture a chat app shows for a link): twelve of the thirteen were still the white cards of November. All are drawn in
+  the inked style now by tools/og.js (`og-*.jpg`, 1200 by 630, under 70 KB). The old `og-*.png` stay for links already posted.
+- **Browser bar and the installed app's start screen** are dark from the first moment in the standard look (they were light blue until
+  the page's script ran). The app icon is still the light blue turtle: that is the brand, so it is Matthew's decision. A redraw in the
+  game's colours is in review/icon-inked.svg (same turtle, same shape); it replaces favicon.svg and icon-180/512/1024.png if he says yes.
+- **Mystery's map sheet fits every phone** (check W19L). On an iPhone SE the lower half of "Drop the pin here" was cut off, and with
+  Safari's bars open all of it; at 320 px the world's right edge was cut too. The map now leaves room for its button (`svh`, the
+  visible screen, in place of `vh`), and all dialogs are held to the visible screen the same way. On short screens the two zoom
+  buttons stand side by side, off the world. This holds for all looks.
+- **Also mended**: the Logbook's answer map coloured wrong options too (7 of 10 on Nos. 18 to 22); it now shows the right one and
+  what its note names.
+- Weight, measured on a first visit: 25 KB more on the home page, 34 to 46 KB on a game page, most of it fetched after the game can be
+  played. Every game is still ready in under 1.8 s on slow 4G (limit 2 s).
+- Everything respects reduced motion and stops when it is out of sight or the tab is hidden.
+- Known and left: Mystery's first full map takes about 0.17 s on a phone slowed 4 times (once per visit). At 3x in software drawing
+  Ballast makes 32 to 35 frames a second against 40 to 42 before; at the suite's own setting it is level with 0.15.91.
+
+## 29 December 2026: 0.15.91 is live, and the steeper week starts on No. 52 (Monday 4 January 2027)
 - **Live since 04:13 UTC on 29 December**: merge commit eae724a on `main`, the same files as f2f8abd on the branch, on which the full
   suite passed (run.js 1,315, history.js 81, iphone.js 22, repeat.js 10, screen.js clean). GitHub's deployment of it succeeded.
 - Matthew wrote "Put 0.15.91 live" on 29 December. The start planned for No. 45 (Monday 28 December) had passed, so it moved
@@ -25,10 +69,7 @@ number at least two days ahead; saves, streaks and past days from every release 
   No. 52: Macau's population on its finish card (No. 46), Ufa's continent, now Europe (No. 48), and Shah Alam's size (No. 51).
   Mystery country No. 51, Australia, can be found now; on 0.15.87 no pin could find it.
 - The twelve weeks from No. 52 were measured again (review/difficulty.md, review/playthrough.md): they still climb from Monday to Saturday.
-- **For the visual pass (0.15.92), built on 7753f82:** merge this commit before anything else (`git fetch`, then `git merge
-  origin/claude/charming-bardeen-967w66`). Expect clashes in generated files (daily-plan.js, tests/golden.json, the numbers in
-  `data-from` and `data-until`): keep `STEEP = 52`, run `tools/build.sh`, then `node tests/run.js --update-golden`, and check that
-  Nos. 1 to 51 in golden.json are the ones in this commit. Every rule after this one starts at its own number, two days ahead or more.
+- Every rule after this one starts at its own number, two days ahead or more.
 - To undo the release: `git revert -m 1 eae724a` on `main`, then push (review/how-to-go-live.md).
 
 ## 0.15.91 (24 December 2026): the last points of Item W, on top of 0.15.90. Then read "State at 0.15.90"
@@ -36,7 +77,7 @@ Item W (below) was carried out in 0.15.78 to 0.15.86. Every point of it was chec
 phones from 320 px wide and on desktops. These were still open and are done here. No rule, puzzle or score changes, so
 nothing needs a start day of its own.
 Order of the releases: 0.15.90 is eb6851d; this one is a single commit on top of it; the visual pass is 0.15.92, by another
-session, on top of this commit. Merging this one puts 0.15.90 live with it.
+session, on top of this commit. Merging this one puts 0.15.90 live with it. Then read "State at 0.15.90" below.
 - **Atlas says how rare a pick is** ("A rare pick, by our estimate."): the fixed estimate Matthew called fine. It is worked out
   from how well known each country is. Nobody's picks are counted, and the page says so. **For Matthew: the three lists of
   countries in review/atlas-rarity.md are our own judgement; please look them over.**

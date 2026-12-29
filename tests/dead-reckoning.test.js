@@ -91,7 +91,7 @@ module.exports = async function ({ b, U, page, check }) {
   // loads cleanly at 375 px and 1440 px, with the map filling the width, in every look
   for (const [w, h] of [[375, 812], [1440, 900]]) for (const look of ["chart", "island", "postcard", "night", "metro", "arcade"]) {
     const { ctx, p } = await page(b, U + "dead-reckoning.html", { ctx: { viewport: { width: w, height: h } }, storage: { "dailycity:look": look }, wait: 500 });
-    const m = await p.evaluate(() => { const r = document.querySelector("#map").getBoundingClientRect(); return { w: r.width, h: r.height, sw: document.documentElement.scrollWidth, land: !!document.querySelector("#map .land") }; });
+    const m = await p.evaluate(() => { const r = document.querySelector("#map").getBoundingClientRect(); return { w: r.width, h: r.height, sw: document.documentElement.scrollWidth, land: !!document.querySelector('#map .land[d^="M"], .mx-sheet[width]') }; });
     check(!p.errs.length && m.land && m.sw <= w && m.w >= (w < 500 ? w - 40 : 700) && m.h >= 250, `dead reckoning: loads cleanly at ${w}px (${look})`, JSON.stringify(m) + " " + p.errs.join("; "));
     await ctx.close();
   }
