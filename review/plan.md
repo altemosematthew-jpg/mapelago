@@ -40,14 +40,34 @@ with that name on a tag.
 - **Mystery's map sheet fits every phone** (check W19L). On an iPhone SE the lower half of "Drop the pin here" was cut off, and with
   Safari's bars open all of it; at 320 px the world's right edge was cut too. The map now leaves room for its button (`svh`, the
   visible screen, in place of `vh`), and all dialogs are held to the visible screen the same way. On short screens the two zoom
-  buttons stand side by side, off the world. This holds for all looks.
+  buttons stand side by side, off the world. Held sideways, the title, the clues and the button stand beside the map (the button was half
+  or wholly out of sight on every phone held sideways). This holds for all looks.
+- **Mystery's map keeps up with the fingers** (check W19O): after a zoom or a drag it is painted in short steps, the old picture stays until
+  the new one is there, and a newer one replaces it (`paint(canvas, view, when)` in chart.js). On a phone slowed 4 times nothing holds
+  the page longer than about 55 ms (in one go it was 150 to 330), and the map opens in 0.3 s against 0.6 s on 0.15.91: the paths
+  that only the other five looks draw with are made when one of them draws.
 - **Also mended**: the Logbook's answer map coloured wrong options too (7 of 10 on Nos. 18 to 22); it now shows the right one and
   what its note names.
+- **Turning the phone or resizing the window** repaints the Daily Voyage's map, and the pins stay on their spot (they stood 30 degrees off).
+  Atlas's answer card gives up the room for its map once, after three seconds, when the map can't be loaded (it changed its layout
+  every three seconds). Both in check W19N.
+- **A page in view over midnight** opens the new day only once nobody has touched it for ten minutes, so whoever finishes at 23:58 keeps
+  the result (`MXS.newDay` in site.js, check W19M). A game under way is left alone, as before.
+- **In Ballast nothing covers a small country**: animals stand behind the cargo and peep over it, and the ship's mast, lantern and pennant
+  pale while a country waits in front of them (`paintMast` and `sc.pale` in ballast.js, check W19N).
+- **The Mystery country picture shows no real land** (`country()` and `nowhere()` in tools/ink-art.py): the first drawing was Madagascar, the
+  answer of No. 54. Keep it that way; any real country is some day's answer.
 - Weight, measured on a first visit: 25 KB more on the home page, 34 to 46 KB on a game page, most of it fetched after the game can be
   played. Every game is still ready in under 1.8 s on slow 4G (limit 2 s).
 - Everything respects reduced motion and stops when it is out of sight or the tab is hidden.
-- Known and left: Mystery's first full map takes about 0.17 s on a phone slowed 4 times (once per visit). At 3x in software drawing
-  Ballast makes 32 to 35 frames a second against 40 to 42 before; at the suite's own setting it is level with 0.15.91.
+- Smaller things: the home page's ship stands clear of the countdown (W19O); the link back from an old day has the look's own colour (it
+  was the browser's blue); the drawings round Mystery's world keep off its rim and off the year picker.
+- An accessibility checker (axe-core 4.14, 19 screens) finds the same on this release as on 0.15.91. Both findings are old: the Daily
+  Voyage's page has no main heading (h1), and the "Next up" link is lower than 24 px.
+- Known and left: at 3x in software drawing Ballast makes 32 to 35 frames a second against 40 to 42 before; at the suite's own setting it
+  is level with 0.15.91. On a phone slowed 4 times Crossings and Ballast are ready 0.2 to 0.3 s later than before.
+- Seven reviewers (agents) compared the release with 0.15.91; the weekly usage limit stopped them on 24 December before their last
+  round. What they had found until then is settled: mended and listed here, or checked and no fault.
 
 ## 29 December 2026: 0.15.91 is live, and the steeper week starts on No. 52 (Monday 4 January 2027)
 - **Live since 04:13 UTC on 29 December**: merge commit eae724a on `main`, the same files as f2f8abd on the branch, on which the full

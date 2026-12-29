@@ -9,7 +9,7 @@ Drawn in code with the pen in tools/inkpen.py: hand-placed paths that come out a
 the shadow side, hatching away from one warm light at the top right. Country shapes are the real outlines from
 world-lite.js, to one scale within a picture; they never have faces. Fixed seeds, so a second run changes nothing.
 """
-import gzip, json, math, os, sys
+import gzip, json, math, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
@@ -315,22 +315,33 @@ def city():
     return a.svg("#1f2f36")
 
 
+def nowhere(p, n, amp, seed, close=True):
+    """A shore that exists nowhere: each stretch between two points broken n times, its middle moved aside."""
+    r = random.Random(seed)
+    for _ in range(n):
+        q = []
+        for a, b in zip(p, p[1:] + p[:1] if close else p[1:]): d = r.uniform(-amp, amp); q += [a, ((a[0] + b[0]) / 2 - (b[1] - a[1]) * d, (a[1] + b[1]) / 2 + (b[0] - a[0]) * d)]
+        p = q if close else q + p[-1:]
+    return p
+
+
 def country():
-    a = Art(12, "A magnifying glass held over an island on a chart", (.95, .03, .9))
-    C = (59, 38); P = lambda k, cx=46.8, cy=-19: lambda lo, la: (C[0] + (lo - cx) * .945 * .11132 * k, C[1] - (la - cy) * .11132 * k)
-    near = ["Mozambique", "Tanzania", "Malawi", "Zambia", "Zimbabwe", "South Africa", "Botswana", "eSwatini", "Kenya", "Dem. Rep. Congo", "Burundi", "Rwanda", "Namibia", "Angola", "Lesotho", "Uganda"]
-    box = lambda r, m=3: crop(r, -m, -m, 120 + m, 84 + m)
-    # the chart: sea, shoals round the shore, land with its borders
+    """No real land here: every country is some day's answer (Madagascar, drawn here first, is No. 54's)."""
+    a = Art(12, "A magnifying glass held over an unnamed island on a chart", (.95, .03, .9)); C = (59, 38)
+    # the chart: sea, shoals round the shore, a coast with a river, hills and a harbour
     a.p("M-2 74Q30 68 60 -4M24 90Q34 40 26 -4M52 90Q66 40 62 -4M86 90Q96 40 98 -4M-2 14Q60 6 122 12M-2 46Q60 40 122 46M-2 72Q60 68 122 74", None, .5, o=.35)
-    rs, bs = shores(near, P(19), 1.2); d = [x for r in map(box, rs) if len(r) > 2 and area(r) > 6 for x in line(r)]
+    d = line(nowhere([(41, -5), (37, 5), (28, 9), (30, 18), (19, 23), (23, 33), (13, 38), (18, 49), (9, 54), (11, 64), (2, 69), (-5, 78), (-5, -5)], 2, .16, 5)) + line(nowhere([(101, 47), (107, 45), (110, 50), (105, 54), (100, 52)], 1, .2, 2)) + line(nowhere([(27, 69), (33, 66), (37, 70), (32, 75), (26, 74)], 1, .2, 4))
     a.p(d, None, 7, SEA2, .55, wob=.2).p(d, None, 3.5, SEA2, .8, wob=.2).p(d, PAPER, 1.1, wob=.2)
-    a.raw(a.d([x for b in bs if any(-4 < q[0] < 124 and -4 < q[1] < 88 for q in b) for x in line([q for q in b if -9 < q[0] < 129 and -9 < q[1] < 93], False)], .2), None, .5, None, .55)
-    m = [q for q in max((ring_of(p[0]) for p in world()["geo"]["Madagascar"]), key=area)]
+    a.p("M-2 30Q6 27 10 31T23 33M3 -2Q6 8 14 12T19 23", None, .9, SEA3, wob=.2).p("M3 20l3 -5 3 5M9.500 22l2.500 -4 2.500 4M21 7l2.500 -4.500 2.500 4.500M2 47l2.500 -4 2.500 4M-1 58l2.500 -4 2.500 4", None, .8)
+    a.p("M25 36.500l1 2.200M27 41.500l.200 2.400M26.500 47l-.500 2.400M26 52.500l.500 2.300M27.700 57.500l1.300 2", None, .9, RUST, wob=.1)
+    # a compass rose
+    a.ringed(103, 18, 8.6, w=.6, o=.8).ringed(103, 18, 6.6, w=.5, o=.6).p("M103 6.500L104.600 16.400L114.500 18L104.600 19.600L103 29.500L101.400 19.600L91.500 18L101.400 16.400Z", PAPER3, .8).p("M103 6.500L104.600 16.400L103 18ZM114.500 18L104.600 19.600L103 18ZM103 29.500L101.400 19.600L103 18ZM91.500 18L101.400 16.400L103 18Z", RUST, .5)
     # the lens: its shadow on the chart, the sea inside, the island close to
     a.ringed(56, 42, 27, fill=INK, w=0, o=.35); a.ringed(*C, 25.5, fill="#a9bba5", w=0)
     a.p("M40 26Q60 21 80 27M36 40Q60 35 84 41M40 54Q60 50 80 56M50 16Q46 38 52 62M70 14Q74 38 68 62", None, .5, o=.4)
-    isle = line([P(29)(*q) for q in thin(m, 34)]); a.p(isle, None, 8, SEA3, .5, wob=.1).p(isle, None, 4, SEA3, .8, wob=.1).p(isle, RUST, 1.3, wob=.1)
-    a.h(isle, 1.3, .55, .85, rim=(5, -5), wob=.1, trim=1).p("M63 26l2 -3.500 2 3.500M56.500 33.500l2.300 -4 2.200 4M61 36.500l2 -3.500 2 3.500M54 43.500l2.300 -4 2.200 4M54.500 52.500l2 -3.500 2 3.500", None, .8)
+    isle = line(nowhere([(43, 34), (47, 25), (54, 22), (61, 20.5), (69, 21), (73, 28), (72, 34), (77, 40), (74, 48), (66, 51), (62, 57), (53, 56), (49, 50), (42, 47), (45, 40)], 2, .13, 8))
+    a.p(isle, None, 8, SEA3, .5, wob=.1).p(isle, None, 4, SEA3, .8, wob=.1).p(isle, RUST, 1.3, wob=.1).h(isle, 1.3, .55, .85, rim=(5, -5), wob=.1, trim=1)
+    q = "M53.400 33.300C53.400 26 65.600 25.500 65.600 32.900C65.600 37.900 59.700 37.700 59.700 43.100M59.600 50.200h.100"; a.p(q, None, 6.8, wob=.05).p(q, None, 3.9, PAPER3, wob=.05)
     a.p("M75 21C80 26 82 32 82 38M71 17.500L73 19", None, 2, PAPER3, .85)
     # its brass rim and the handle
     a.ringed(*C, 25.5, w=5.4).ringed(*C, 25.5, w=3.2, c=OCH).p("M36 47C39 57 48 63.500 59 63.500", None, 1.2, OCH3)

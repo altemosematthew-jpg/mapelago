@@ -2076,15 +2076,15 @@ async function page(b, url, opts = {}) {
       check(got.home && got.map && got.atlas && !errs.length, "without the look's style file the home page, Crossings and Atlas are plain but whole", JSON.stringify(got) + errs.join(";")); await c.close();
     }
     // ---- W19L (0.15.92): Mystery's map sheet is in view as a whole on every phone, "Drop the pin here" included, a browser's bars open or
-    // not (the live site hid half of the button on an iPhone SE, all of it with the bars open); the world fits its frame and the zoom buttons stay off it
+    // not (the live site hid half of the button on an iPhone SE, all of it with the bars open); the world fits its frame and the zoom buttons stay off it. Held sideways, title, clues and button stand beside the map
     {
       const bad = [];
-      for (const [w, h] of [[375, 553], [320, 568], [375, 667], [390, 664]]) for (const pg of ["city", "country"]) {
+      for (const [w, h] of [[375, 553], [320, 568], [375, 667], [390, 664], [844, 390], [667, 331]]) for (const pg of ["city", "country"]) {
         const c = pg === "city", x = await page(b, U + pg + ".html#day-54", { ctx: { viewport: { width: w, height: h } }, wait: 300, storage: { [c ? "dailycity:mode" : "dailycity:country:mode"]: "quick", [c ? "dailycity:v2" : "dailycity:country:v1"]: '{"games":{},"results":{},"seenHelp":true}' } });
         await x.p.waitForFunction(() => window.__lf); await x.p.evaluate(() => [...document.querySelectorAll("button")].find((e) => /^Drop a pin/.test(e.textContent.trim()) && e.offsetParent).click());
         await x.p.waitForFunction(() => document.querySelector("#mapCv").getBoundingClientRect().width > 0 && !document.querySelector("#mapModal").hidden); await x.p.waitForTimeout(250);
         const r = await x.p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), m = document.querySelector(".mapsheet"), M = q("#map"), z = q("#zoomIn"), mid = M.top + M.height / 2; return { over: m.scrollHeight - m.clientHeight, room: Math.round(innerHeight - q("#confirmPin").bottom), cut: Math.round(q("#mapCv").width / 1.5 - M.width), clear: Math.round(z.top - mid - M.width * 0.25), pick: Math.round(z.left - q("#eraPick").right) }; });
-        if (r.over > 0 || r.room < 10 || r.cut > 2 || r.clear < 0 || r.pick < 0) bad.push([w + "x" + h, pg, r]); await x.ctx.close();
+        if (r.over > 0 || r.room < 10 || r.cut > 2 || (h > w && r.clear < 0) || r.pick < 0) bad.push([w + "x" + h, pg, r]); await x.ctx.close();
       }
       check(!bad.length, "Mystery's map sheet: whole on every phone, the pin button in view, the world uncut and clear of the zoom buttons", JSON.stringify(bad));
     }
@@ -2097,6 +2097,46 @@ async function page(b, url, opts = {}) {
         const over = f === "index.html" || (await x.p.evaluate(() => __cross.G().over)); const a = await later(4); await x.p.keyboard.press("Shift"); const b2 = await later(9), c = await later(3); out[what] = [over, a, b2, c, x.p.errs.length]; await x.ctx.close();
       }
       check(String(out.finished) === "true,0,0,1,0" && String(out.home) === "true,0,0,1,0" && String(out["under way"]) === "false,0,0,0,0", "a page in view over midnight keeps its result until nobody has touched it for ten minutes", JSON.stringify(out));
+    }
+    // ---- W19N (0.15.92): pictures that change size or place. The Daily Voyage's pins stay on their spot when the phone is turned; Atlas's answer
+    // card settles once when its map can't be loaded (it changed its layout every three seconds); Ballast's mast steps back from a waiting country
+    {
+      const x = await page(b, U + "daily.html#day-54", { wait: 900, ctx: { viewport: { width: 430, height: 932 } } }); await x.p.waitForFunction(() => window.__dv && window.__WORLD);
+      for (let i = 0; i < 40 && (await x.p.evaluate(() => __dv.LEGS[__dv.G().at].kind)) !== "pin"; i++) { await x.p.evaluate(() => { const n = document.querySelector("#next"); if (!n.hidden) return n.click(); const o = [...document.querySelectorAll(".opt")].find((e) => !e.disabled); if (o) o.click(); else { document.querySelector("#din").value = "Brazil"; document.querySelector("#dgo").click(); } }); await x.p.waitForTimeout(150); }
+      const drawn = () => x.p.evaluate(() => { const cv = document.querySelector("#pinmap"), V = cv.mxV, r = cv.getBoundingClientRect(), s = document.querySelector(".mx-pins"), q = s && s.getBoundingClientRect(); return s ? [...s.querySelectorAll("g.mx-pin")].map((g) => { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute("transform")); return [Math.round(V.lon0 + (q.left + +m[1] - r.left) / r.width * (V.lon1 - V.lon0)), Math.round(V.lat0 - (q.top + +m[2] - r.top) / r.height * (V.lat0 - V.lat1))]; }) : []; });
+      await x.p.locator("#pinmap").scrollIntoViewIfNeeded(); const at = await x.p.evaluate(() => { const cv = document.querySelector("#pinmap"), V = cv.mxV || { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }, r = cv.getBoundingClientRect(); return [r.left + (40 - V.lon0) / (V.lon1 - V.lon0) * r.width, r.top + (V.lat0 - 20) / (V.lat0 - V.lat1) * r.height]; });
+      await x.p.mouse.click(at[0], at[1]); await x.p.waitForTimeout(500); const before = await drawn(); await x.p.setViewportSize({ width: 932, height: 430 }); await x.p.waitForTimeout(700); const turned = await drawn(); await x.p.setViewportSize({ width: 430, height: 932 }); await x.p.waitForTimeout(700); const back = await drawn();
+      const near = (l) => l.length === 1 && Math.abs(l[0][0] - 40) < 4 && Math.abs(l[0][1] - 20) < 4; check(near(before) && near(turned) && near(back), "daily: the pin stays on its spot when the phone is turned, and turned back", JSON.stringify([before, turned, back])); check(!x.p.errs.length, "daily, turned: no errors", x.p.errs.join(";")); await x.ctx.close();
+    }
+    {
+      const ctx = await b.newContext({ ...PHONE, serviceWorkers: "block" }), p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); await ctx.route(/world-lite\.js/, (r) => r.abort());
+      await p.goto(U + "fathoms.html#day-54"); await p.waitForTimeout(900); for (let i = 0; i < 7 && /capital/i.test(await p.evaluate(() => document.querySelector("#ask").textContent)); i++) { await p.evaluate(() => { document.querySelector("#fpass").click(); }); await p.waitForTimeout(200); await p.evaluate(() => { document.querySelector("#fnext").click(); }); await p.waitForTimeout(200); }
+      await p.evaluate(() => { window.__h = []; new MutationObserver(() => __h.push(document.querySelector("#shown").classList.contains("mx-wait"))).observe(document.querySelector("#shown"), { attributes: true, attributeFilter: ["class"] }); document.querySelector("#fpass").click(); }); await p.waitForTimeout(7500);
+      const r = await p.evaluate(() => [__h.filter((v, i) => v !== __h[i - 1]), document.querySelector("#shown").hidden, document.querySelector("#ask").textContent]); check(String(r[0]) === "true,false" && !r[1] && !errs.length, "atlas: without its map the answer card settles once and then holds still", JSON.stringify([r, errs])); await ctx.close();
+    }
+    {
+      const x = await page(b, U + "ballast.html#day-54", { wait: 1200, storage: { "dailycity:ballast:v1": '{"tut":1,"results":{},"levels":{}}', "dailycity:coach": "1" }, ctx: { viewport: { width: 375, height: 667 } } }); await x.p.evaluate(() => { if (!__ballast.run()) __ballast.startDaily(); });
+      const small = () => x.p.evaluate(() => { const B = __ballast, lv = B.dailyLevel(50, 3); B.start(Object.assign({}, lv, { list: ["PY"].concat(lv.list.filter((c) => c !== "PY")) })); }); await small(); await x.p.waitForTimeout(1500); const beside = await x.p.evaluate(() => [Math.round(__ballast.hover()[0]), +__ballast.mast().toFixed(2)]);
+      await x.p.evaluate(() => __ballast.aim(0)); await x.p.waitForTimeout(1500); const over = await x.p.evaluate(() => [Math.round(__ballast.hover()[0]), +__ballast.mast().toFixed(2)]);
+      check(beside[0] < 0 && beside[1] < 0.3 && Math.abs(over[0]) < 3 && over[1] > 0.9, "ballast: the ship's mast steps back from a country waiting in front of it", JSON.stringify([beside, over])); check(!x.p.errs.length, "ballast, small country: no errors", x.p.errs.join(";")); await x.ctx.close();
+    }
+    // ---- W19O (0.15.92): after a zoom Mystery's map is painted in short steps. The old picture stays, moved along, until the new one is there, and
+    // that one is what a painting in one go gives, also when the map moved on meanwhile. And the ship on the home page stands clear of the countdown
+    for (const g of ["city", "country"]) {
+      const x = await page(b, U + g + ".html#day-54", { wait: 900, storage: { "dailycity:mode": "quick", "dailycity:country:mode": "quick", "dailycity:coach": "1", "dailycity:v2": '{"games":{},"results":{},"seenHelp":true}', "dailycity:country:v1": '{"games":{},"results":{},"seenHelp":true}' }, ctx: { viewport: { width: 390, height: 844 } } }); await x.p.waitForFunction(() => window.MXChart && window.__WORLD);
+      await x.p.evaluate(() => { const whole = MXChart.globe, cv = document.querySelector("#mapCv"); window.__l = []; window.__same = () => { const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; whole(c, ...__a.slice(1)); const d = (k) => new Uint32Array(k.getContext("2d").getImageData(0, 0, c.width, c.height).data.buffer), A = d(cv), B = d(c); let n = 0; for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) n++; return n; };
+        MXChart.globe = function () { const a = [...arguments], w = a[7]; window.__a = a.slice(0, 7); if (w) a[7] = () => { __l.push("there"); w(); }; const r = whole.apply(this, a); __l.push(w ? "steps " + (cv.style.transform !== "none") : "whole"); return r; }; document.querySelector("#pinBtn").click(); });
+      await x.p.waitForTimeout(500); const zoom = () => x.p.evaluate(() => { const z = [...document.querySelectorAll("#mapModal button")].find((e) => /zoom in/i.test(e.getAttribute("aria-label") || "")); if (z) z.click(); }); const now = () => x.p.evaluate(() => [__l.splice(0).join(), document.querySelector("#mapCv").style.transform, __same()]);
+      await zoom(); await x.p.waitForTimeout(1500); const one = await now(); await zoom(); await x.p.waitForTimeout(140); await zoom(); await x.p.waitForTimeout(1800); const two = await now();
+      check(one[0] === "whole,steps true,there" && one[1] === "none" && one[2] === 0, g + ": after a zoom the old map stays until the new one is painted, the same as in one go", JSON.stringify(one)); check(/there$/.test(two[0]) && two[1] === "none" && two[2] === 0, g + ": two quick zooms end on the right map", JSON.stringify(two)); check(!x.p.errs.length, g + ", map in steps: no errors", x.p.errs.join(";")); await x.ctx.close();
+    }
+    {
+      const n = Math.round((Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - Date.UTC(2026, 10, 14)) / 864e5) + 1, bad = [];
+      for (const [w, h] of [[375, 667], [390, 844], [430, 932], [768, 1024], [844, 390], [1280, 800]]) {
+        const x = await page(b, U + "index.html", { wait: 500, storage: { "dailycity:dailyvoyage:v1": JSON.stringify({ results: { [n]: { score: 50, pts: [25, 12, 12, 1] } } }) }, ctx: { viewport: { width: w, height: h } } });
+        const r = await x.p.evaluate(() => { const g = document.createRange(), l = document.querySelector("#dvLine"); g.selectNodeContents(l); const t = g.getBoundingClientRect(), s = document.querySelector(".hs .hs-s").getBoundingClientRect(); return [l.textContent, t.bottom <= s.top || t.right <= s.left, Math.round(t.bottom), Math.round(s.top)]; }); if (!/^Done for today/.test(r[0]) || !r[1]) bad.push([w, h].concat(r)); await x.ctx.close();
+      }
+      check(!bad.length, "home: the ship stands clear of the countdown", JSON.stringify(bad));
     }
     // ---- W19G (0.15.92): the Logbook's answer map shows the right option and what its note names, never the wrong options (No. 20 showed
     // New Zealand, Serbia and Montenegro next to Suriname and the Netherlands)

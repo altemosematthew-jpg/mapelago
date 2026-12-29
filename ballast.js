@@ -761,16 +761,22 @@
   // the i-th porthole's x, null after the last
   function holeX(D, i) { var n = Math.max(3, Math.round((2 * D - 40) / 33)); return i < n ? -D + 24 + i * (2 * D - 52) / (n - 1) : null; }
   // the deck's top (y = -7) and the posts are the physics' own. D: half the deck; mh: the mast
-  function paintShip(D, z, q, mh) {
-    var c = sheet(2 * D + 80, mh + 72, z, D + 40, mh + 14, q), r = rng(5), i, x, y, s, n = Math.max(3, Math.round(D / 22)), d = "M" + (6 - D) + "-18";
-    var from = function (x) { g.setTransform(z, 0, 0, z, (D + 40 + x) * z, (mh + 14) * z); };
+  // the mast with its lantern, apart from the ship: it pales while a country is in front of it. 0, 0: the deck's left end
+  function paintMast(z, q, mh) {
+    var c = sheet(48, mh + 10, z, 37, mh + 6, q);
+    inked("M-7.4 " + (3 - mh) + "L-13-14M-6.6 " + -mh * 0.72 + "L-1-10", "", 0.9, SOOT + ".75)"); inked("M-8.8-8L-8.1 " + -mh + "H-5.9L-5.2-8Z", "#96683a", 1.4); inked("M-7.9-9L-7.5 " + (1 - mh), "", 1, SOOT + ".45)"); inked("M-9-20h4M-9-21.6h4M-8.6 " + (9 - mh) + "h3.2", "", 0.9, "#e3d3a8"); dot(-7, -mh - 1.6, 2.1, BRASS, 1.2);
+    glow(-15.5, -31, 19, 0.7); inked("M-7-41.5H-15.5V-38M-11.5-41.5L-7-37", "", 1.5); inked("M-18.5-34.6h6l.9 7.2h-7.8z", "#ffe3a1", 1.2); inked("M-16.9-38h2.8l2.2 3.4h-7.2zM-19.7-27.4h8.4v2.2h-8.4zM-15.5-34v6", "#4a3a22", 1.1); // lantern
+    return { c: c, x: 37, y: mh + 6, z: z, h: mh };
+  }
+  function paintShip(D, z, q) {
+    var c = sheet(2 * D + 80, 86, z, D + 40, 28, q), r = rng(5), i, x, y, s, n = Math.max(3, Math.round(D / 22)), d = "M" + (6 - D) + "-18";
+    var from = function (x) { g.setTransform(z, 0, 0, z, (D + 40 + x) * z, 28 * z); };
     // a line along the hull, rising to bow and stern
     var at = function (x, y, up) { x /= D; return y + 1 - up * x * x * x * (x < 0 ? -3.6 : 6.4); };
     var strake = function (y, up, end) { var p = new Path2D(), x = -D - 22; p.moveTo(x, at(x, y, up)); for (; x < D + 40; x += 9) p.lineTo(x, at(x, y, up)); if (end) { p.lineTo(D + 40, 80); p.lineTo(-D - 40, 80); } return p; };
     var rope = function (d) { d = new Path2D(d); inked(d, "", 2.4); inked(d, "", 1, "#d8c69b"); g.lineCap = "butt"; g.setLineDash([0.7, 1.5]); g.strokeStyle = SOOT + ".4)"; g.stroke(d); g.setLineDash([]); };
     for (i = 1; i <= n; i++) { s = (2 * D - 12) / n; x = 6 - D + i * s; d += "Q" + (x - s / 2) + "-12.5 " + x + "-18"; if (i < n) inked("M" + x + "-7V-19", "", 2.2); } rope(d); // the far rail
-    from(-D); inked("M-7.4 " + (3 - mh) + "L-13-14M-6.6 " + -mh * 0.72 + "L-1-10", "", 0.9, SOOT + ".75)"); inked("M-8.8-8L-8.1 " + -mh + "H-5.9L-5.2-8Z", "#96683a", 1.4); inked("M-7.9-9L-7.5 " + (1 - mh), "", 1, SOOT + ".45)"); inked("M-9-20h4M-9-21.6h4M-8.6 " + (9 - mh) + "h3.2", "", 0.9, "#e3d3a8"); dot(-7, -mh - 1.6, 2.1, BRASS, 1.2);
-    glow(-15.5, -31, 19, 0.7); inked("M-7-41.5H-15.5V-38M-11.5-41.5L-7-37", "", 1.5); inked("M-18.5-34.6h6l.9 7.2h-7.8z", "#ffe3a1", 1.2); inked("M-16.9-38h2.8l2.2 3.4h-7.2zM-19.7-27.4h8.4v2.2h-8.4zM-15.5-34v6", "#4a3a22", 1.1); // lantern
+    from(-D);
     inked("M-8 1L-17 4C-21 18-20 36-15 52H-2Z", "#6b4526", 1.9); inked("M-13.5 4C-16 20-15 36-11 50", "", 0.8, SOOT + ".55)"); from(0); // rudder
     var hull = new Path2D("M" + (-D - 14) + "-15Q" + (-D - 7) + "-10.5 " + -D + "-9.5V-7H" + D + "V-9.5Q" + (D + 14) + "-10.5 " + (D + 28) + "-19C" + (D + 26) + "-4 " + (D + 19) + " 20 " + (D + 3) + " 43Q" + (D - 6) + " 54 " + (D - 22) + " 54H" + (14 - D) + "C" + (-D - 2) + " 52 " + (-D - 9) + " 18 " + (-D - 14) + "-15Z");
     g.save(); g.clip(hull); // from the rail down, each strake over the last
@@ -786,7 +792,7 @@
     // the deck: its top edge is where cargo lands
     fade(g.createLinearGradient(-D, 0, D, 0), [0, "#a97a45", 1, "#e0b878"]); g.fillRect(-D, -7, 2 * D, 6); g.beginPath(); for (x = 9 - D; x < D - 4; x += 11 + r() * 5) { g.moveTo(x, -6.6); g.lineTo(x, -1.4); } ln(0.8, SOOT + ".6)"); box(1 - D, -6, 2 * D - 2, 0.9, "rgba(255,240,205,.7)"); pen(1.9); g.strokeRect(-D, -7, 2 * D, 6);
     for (i = -1; i < 2; i += 2) { from(i * (D - 3)); box(-3, -23, 6, 16, "#b98449"); box(-3, -23, 2, 16, SOOT + ".34)"); box(-3, -23, 6, 2.6, "#dcb273"); inked("M-3-16.6l6 1M-3-14.6l6 1M-3-12.6l6 1", "", 1.1, "#efe0b8"); inked("M-3-20.4h6M-3-23h6v16h-6z", "", 1.7); }
-    return { c: c, x: D + 40, y: mh + 14, z: z, h: mh, D: D };
+    return { c: c, x: D + 40, y: 28, z: z, D: D };
   }
   function paintFoam(D, z, q) { // foam along the hull; from y = 12 the ship's shade and lamplight on the water
     var c = sheet(2 * D + 80, 34, z, D + 40, 6, q), r = rng(23), x, e, n, i; g.beginPath();
@@ -882,8 +888,9 @@
       sc.sw = sw; sc.wi = wi; r = sc.row; sc.row = [[9, 20, 12, 0.7, 0.15, "#9db5a4", "#74908a"], [17, 30, 14, 1.3, 0.6, "#7f9f95", "#5a7a75"], [25, 42, 18, 1.8, 1, "#64877f", "#44635f"], [34, 54, 24, 2.4, 1.8, "#486965", "#2f4f4e"], [51, 72, 42, 2.9, 2.2, "#2f4f4d", "#1e3839"]].map(function (a, i) {
         return { p: r && r[i].p, old: 1, y: a[0], l: a[1] + sw * (1 + i * 1.8), dn: a[2], a: a[3] + sw * a[4], c: mix(a[5], a[6]), m: i + 1, f: 0.4 + i * 0.07, i: i > 2 ? INK : ["#5d7a74", "#3a5552", "#172423"][i], w: 0.8 + i * 0.4, b: wi && i && Math.min(1, 0.35 + wi * 0.2), s: 40 + i, v: (1.3 + wi * 4.5 + sw * 0.8) * (0.35 + i * 0.2) }; });
     }
-    i = Math.round(-lineY); n = i > 87 ? 70 : i > 61 ? i - 16 : i + (wi ? 38 : 10); o = sc.ship; // the mast's top: below the flags, or on a low line behind the tag (above it in a wind)
-    if (stale(o) || o.D !== D || o.h !== n) { sc.ship = paintShip(D, z, q, n); sc.foam = paintFoam(D, z, q); if (stale(sc.bz && { z: sc.bz })) { sc.bz = z; sc.beast = {}; } if (o) return; }
+    i = Math.round(-lineY); n = i > 87 ? 70 : i > 61 ? i - 16 : i + (wi ? 38 : 10); o = sc.mast; // the mast's top: below the flags, or on a low line behind the tag (above it in a wind)
+    if (stale(o) || o.h !== n) { sc.mast = paintMast(z, q, n); if (o) return; }
+    o = sc.ship; if (stale(o) || o.D !== D) { sc.ship = paintShip(D, z, q); sc.foam = paintFoam(D, z, q); if (stale(sc.bz && { z: sc.bz })) { sc.bz = z; sc.beast = {}; } if (o) return; }
     for (i = 0; i < 5; i++) { r = sc.row[i]; if (r.old || stale(r.p)) { o = r.p; r.p = paintRow(r, W, z, q); r.old = 0; if (o) return; } }
   }
   function row(i, t) { // it slides and heaves; before the hull it tips with the ship
@@ -918,7 +925,10 @@
     // the gauge's pole, as high as the line or the stack
     y = Math.min(ly, py(-hk * S.k)) - 3; box(347.5, y, 5, h, "#8a5a2b", 1.4); dot(350, y, 3, BRASS, 1.4);
     // the ship and her crew
-    o = ship.parts[1]; g.save(); g.translate(px(o.position.x), py(o.position.y)); g.rotate(ship.angle); s = sc.ship.h; if (wi || s === 70) pennant((-D - 7) * zoom, (5.5 - s) * zoom, t, zoom * Math.min(1, s / 66)); stamp(sc.ship, 0, 0, 1);
+    o = ship.parts[1]; g.save(); g.translate(px(o.position.x), py(o.position.y)); g.rotate(ship.angle); s = sc.mast.h;
+    // the country in hand is there to be recognised: mast, lantern and pennant pale while it is in front of them
+    b = hover && state === "aim" ? hoverPos() : 0; f = b && b.x - halfWidth(hover) < 26 - D && b.y + halfHeight(hover) > o.position.y - s - 8 ? 0.16 : 1; sc.pale = reduce || !sc.pale ? f : sc.pale + (f - sc.pale) * 0.16;
+    g.globalAlpha = sc.pale; if (wi || s === 70) pennant((-D - 7) * zoom, (5.5 - s) * zoom, t, zoom * Math.min(1, s / 66)); stamp(sc.mast, -D * zoom, 0, 1); g.globalAlpha = 1; stamp(sc.ship, 0, 0, 1);
     var ct = T - crew.t, cs = crew.s; if (cs !== "watch" && ct > (cs === "cheer" ? 1400 : 700)) crew.s = cs = "watch";
     if (!jenny) { jenny = new Image(); jenny.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((window.MX_TURTLE_SVG || "").replace(/#\w{6}/g, function (c) { return { "#9fc98b": "#7d9a5a", "#ffffff": "#F6EEDC", "#dcedf5": "#E3D3A8", "#a9d3e8": "#9FB39A", "#b4237d": RUST, "#f3d98a": BRASS }[c] || INK; })); }
     if (!sc.beast.t && jenny.complete && jenny.naturalWidth) { sc.beast.t = { c: shaded(jenny, 28, 28, sc.bz), x: 17, y: 29, z: sc.bz }; g = cx; lw = 1; }
@@ -934,6 +944,8 @@
     // a country waiting at the left, low over an empty deck, stood on this tag (or its "Now" did): until the next country the tag hangs at the right end
     if (!lineEnd && state === "aim" && hover && startX() < 0) { o = hoverPos(); f = halfHeight(hover); if (px(o.x - halfWidth(hover)) < sc.tag.width / k - 20 && py(o.y + f) > ly - 19 && py(o.y - f) - 40 < ly && py(stackTop()) > ly + 14) lineEnd = 20; }
     lay(sc.tag, lineEnd ? 347 - sc.tag.width / k : -2, ly - 22);
+    // the stowaways, behind the cargo: they peep over its edge and never cover a country's outline
+    if (save.look.stow) for (i = 0; i < pieces.length; i++) { b = pieces[i]; if (!b.mxGone && b.mxStow != null) beast(b.mxStow, px(b.position.x), py(b.position.y + topAt(b.mxOutline, b.angle)) + 1, b === lastBody && state === "fall" ? "hold" : done ? "cheer" : b.mxLand != null && T - b.mxLand < 400 ? "brace" : wobbling ? "wobble" : "stand", T); }
     // the cargo; what goes overboard sinks behind the front waves
     for (i = 0; i < pieces.length; i++) {
       b = pieces[i]; o = b.mxArt || (b.mxArt = {}); f = 0;
@@ -943,7 +955,6 @@
       cargo(o, b.position.x + (!reduce && wobbling && !done ? Math.sin(T / 23 + b.id) * 0.6 : 0), b.position.y + f * f * (62 - b.bounds.min.y), b.angle + f * (b.position.x < 0 ? -0.5 : 0.5), reduce || b.mxLand == null ? 0 : Math.max(0, 1 - (T - b.mxLand) / 220));
     }
     if (save.look.stow) {
-      for (i = 0; i < pieces.length; i++) { b = pieces[i]; if (!b.mxGone && b.mxStow != null) beast(b.mxStow, px(b.position.x), py(b.position.y + topAt(b.mxOutline, b.angle)) + 1, b === lastBody && state === "fall" ? "hold" : done ? "cheer" : b.mxLand != null && T - b.mxLand < 400 ? "brace" : wobbling ? "wobble" : "stand", T); }
       for (i = 0; i < deckStow.length; i++) { o = deckStow[i]; f = reduce ? 1 : Math.min(1, (T - o.t) / 600); beast(o.id, px(o.x0 + (o.x1 - o.x0) * f), py(o.y0 + (DECK_Y - o.y0) * f - (reduce ? 0 : Math.sin(f * Math.PI) * 40)), f < 1 ? "hold" : done ? "cheer" : "stand", T); }
     }
     // the front of the sea
@@ -965,9 +976,9 @@
         g.save(); g.translate(x, py(gy)); g.rotate(hover.ang); g.scale(zoom, zoom); lw = 1 / zoom; inked(o.p, "rgba(168,68,46,.3)", 3.4, FOAM + ".75)"); g.setLineDash(DASH[3]); inked(o.p, "", 1.7, "#5e1d10"); g.restore(); lw = 1;
       }
       if (first) { s = (Math.max(halfWidth(hover), hh) + 8 + 5 * (reduce ? 0.5 : 0.5 + 0.5 * Math.sin(T / 260))) * zoom; g.setLineDash(DASH[4]); dot(x, y, s, "", 4.6); ln(2.6, LAMP); g.setLineDash(DASH[0]); }
+      if (save.look.stow && state === "aim") beast(stowFor(S.i), x, py(at.y + topAt(o.out, hover.ang)) + 1, "hold", T);
       cargo(o, at.x, at.y, hover.ang, 0);
       if (first) slip("Drag me, then let go", x, y - s - 8, 13); else if (state === "aim") say("Now", x, Math.max(13, py(at.y - hh) - (save.look.stow ? 27 : 12)), 11, PALE, 3);
-      if (save.look.stow && state === "aim") beast(stowFor(S.i), x, py(at.y + topAt(o.out, hover.ang)) + 1, "hold", T);
     }
     // the gauge's scale, in tenths
     s = py(DECK_Y) - ly; f = s * Math.max(0, Math.min(1, hk / L.lineKm)); box(343.8, ly + 2.2, 8, s, SOOT + ".55)"); box(346, ly, 8, s, PALE); box(346, ly + s - f, 8, f, over ? "#d9963a" : RUST); g.beginPath(); for (i = 1; i < 10; i++) { g.moveTo(i === 5 ? 346 : 350.4, ly + s * i / 10); g.lineTo(354, ly + s * i / 10); } ln(1); pen(1.7); g.strokeRect(346, ly, 8, s);
@@ -984,7 +995,7 @@
     k = Math.min(w / (x1 - x0), h / (42 - y0)); q = Math.min(1.6, Math.max(1, 1.7 / k)); x = X + (w - (x1 - x0) * k) / 2 - x0 * k; y = Y + h - 42 * k;
     var sea = function (at, l, a, col) { var p = paintRow({ l: l, a: a, dn: 40, m: 3, s: l, c: col, f: 0.65, i: INK, w: 1.5 }, w, k, q); c2.drawImage(p.c, X - 40, y + (at - p.up) * k); }; // the card's paper is 40 wider and 30 deeper than this box
     c2.save(); c2.beginPath(); c2.rect(X - 40, Y, w + 80, h + 30); c2.clip(); sea(8, 38, 2, "#7f9f95");
-    o = paintShip(pic.d / 2, k, q, Math.min(70, -y0 - 8)); c2.drawImage(o.c, x - o.x * k, y + (7 - o.y) * k);
+    o = paintMast(k, q, Math.min(70, -y0 - 8)); c2.drawImage(o.c, x - (pic.d / 2 + o.x) * k, y + (7 - o.y) * k); o = paintShip(pic.d / 2, k, q); c2.drawImage(o.c, x - o.x * k, y + (7 - o.y) * k);
     pic.p.forEach(function (a, i) { var out = []; for (var j = 0; j < a.length; j += 2) out.push({ x: a[j], y: a[j + 1] }); paintCargo(o = {}, out, 0, k, k * q * 0.8, "land", null, i + 5); c2.drawImage(o.c, x - o.x * k, y - o.y * k); });
     sea(27, 64, 2.6, "#486965"); c2.restore(); return true;
   }
@@ -1362,7 +1373,7 @@
       earn: function (right) { if (state === "earn") earn(right === false ? earnQ.all.findIndex(function (o) { return o !== earnQ.right; }) : earnQ.all.indexOf(earnQ.right)); }, earnQ: function () { return earnQ; }, hold: function () { return holdT; }, zoom: function () { return zoom; }, tag: function () { return lineEnd ? "right" : "left"; }, boxes: function () { // where the waiting country, the load line's tag and the "Next" ticket are, in 1/360 of the width: left, top, right, bottom
         var p = hover && hoverPos(), a = hover && halfWidth(hover), h = hover && halfHeight(hover), t = sc.tag && sc.tag.width / vk, x = lineEnd ? 347 - t : -2, y = py(DECK_Y - L.lineKm * S.k), n = nextLeft() ? 14 : 276;
         return { wait: p && [px(p.x - a), py(p.y - h) - (save.look.stow ? 36 : 20), px(p.x + a), py(p.y + h)], tag: t && [x + 3.5, y - 18, x + t - 9, y - 1], next: byCC[L.list[S.i + 1]] ? [n, 0, n + 46, 56] : null, pole: [343, y, 354, y + 400] }; },
-      L: function () { return L; }, S: function () { return S; }, LEVELS: LEVELS, start: start, gen: genLevel, area: function (cc) { return byCC[cc].a; }, dailyLevel: dailyLevel, tallest: function (lv) { return tallest(lv); }, shotH: shotH, run: function () { return RUN; }, voyage: function (i) { RUN = null; start(LEVELS[i]); }, hover: function () { return hover ? [hover.x, hover.ang, hoverPos().y, !!hover.crate] : null; }, cont: cont, asked: function () { return asked && asked.answer === null ? asked.s.cc : null; }, ghost: function () { return hover ? landY() : null; }, until: untilMidnight, tick: function (n) { for (var i = 0; i < n; i++) step(1000 / 60); }, shipAngle: function () { return ship.angle; }, fps: function () { return fpsNow; }, startDaily: startDaily, hint: function () { return state === "aim" && L.tut === 1 && S.i === 0 && !touched; }, startPractice: startPractice, startTutorial: startTutorial, home: home, TUTORIAL: TUTORIAL, drop: drop, answer: answer, move: move, aim: function (x) { if (hover) { hover.x = x; clampHover(); } }, turn: turn, state: function () { return state; }, height: heightKm, pieces: function () { return pieces; }, finish: finish, look: function () { return save.look; }, crew: function () { return [crew.s, deckStow.length, ripples.length, wobbling]; }, stowFor: stowFor, daily: dailyLevel, needs: need, list: function () { return [listA, sinkV]; }, draw: draw, captain: function () { return [isSunday(dayNo), save.captain || {}]; }, startCaptain: startCaptain, sunday: isSunday, shot: stackShot, drawShot: drawShot, save: function () { return save; } };
+      L: function () { return L; }, S: function () { return S; }, LEVELS: LEVELS, start: start, gen: genLevel, area: function (cc) { return byCC[cc].a; }, dailyLevel: dailyLevel, tallest: function (lv) { return tallest(lv); }, shotH: shotH, run: function () { return RUN; }, voyage: function (i) { RUN = null; start(LEVELS[i]); }, hover: function () { return hover ? [hover.x, hover.ang, hoverPos().y, !!hover.crate] : null; }, mast: function () { return sc.pale; }, cont: cont, asked: function () { return asked && asked.answer === null ? asked.s.cc : null; }, ghost: function () { return hover ? landY() : null; }, until: untilMidnight, tick: function (n) { for (var i = 0; i < n; i++) step(1000 / 60); }, shipAngle: function () { return ship.angle; }, fps: function () { return fpsNow; }, startDaily: startDaily, hint: function () { return state === "aim" && L.tut === 1 && S.i === 0 && !touched; }, startPractice: startPractice, startTutorial: startTutorial, home: home, TUTORIAL: TUTORIAL, drop: drop, answer: answer, move: move, aim: function (x) { if (hover) { hover.x = x; clampHover(); } }, turn: turn, state: function () { return state; }, height: heightKm, pieces: function () { return pieces; }, finish: finish, look: function () { return save.look; }, crew: function () { return [crew.s, deckStow.length, ripples.length, wobbling]; }, stowFor: stowFor, daily: dailyLevel, needs: need, list: function () { return [listA, sinkV]; }, draw: draw, captain: function () { return [isSunday(dayNo), save.captain || {}]; }, startCaptain: startCaptain, sunday: isSunday, shot: stackShot, drawShot: drawShot, save: function () { return save; } };
   }
   var dayNo = today();
   var dm = /^#day-(\d+)$/.exec(location.hash);

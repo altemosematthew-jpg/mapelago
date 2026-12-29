@@ -260,6 +260,7 @@ html.ink-ready .hero{background-image:var(--paper-tex)!important}
 /* (0.15.88) the home page's link to the other games */
 .more-link{margin:14px 0 6px;font-family:var(--hand,inherit);font-size:16px}
 .more-link a{color:#F0B070}
+:is(html[data-look="chart"],html:not([data-look])) .banner a{color:#F0B070} /* (0.15.92) it was the browser's own blue */
 .mx-four{display:inline-block;margin-left:4px;padding:1px 8px;background:#7d9a5a;color:#14110d;border:2px solid #14110d;box-shadow:2px 2px 0 #000;font-weight:800}
 /* 18. (0.15.90) the pages around the games (How to play, All games, hints, About ...): the one big link is the rust button
    the games use (it was plum with orange letters), and the clue tiles' numbers are dark on their pale tiles */
@@ -302,6 +303,7 @@ html:not([data-look]) td .sw{color:#14110d;border-color:#14110d;font-family:var(
 :is(html[data-look="chart"],html:not([data-look])) .hero p{margin:0 0 107px;line-height:1.36}
 :is(html[data-look="chart"],html:not([data-look])) .hero .act{z-index:1;text-align:center;text-wrap:balance}
 @media (min-width:700px) and (max-width:899px){:is(html[data-look="chart"],html:not([data-look])) .hero p{margin-bottom:92px}}
+@media (max-width:899px){:is(html[data-look="chart"],html:not([data-look])) .hero p{min-height:2.72em}} /* two lines, also once it is played and says less: the ship's mast stands in the second */
 :is(html[data-look="chart"],html:not([data-look])).ink-ready .hero,:is(html[data-look="chart"],html:not([data-look])).ink-ready .feat a{border-image:url(ink/frame-ink.svg?v=0.15.92) 12/12px/5px stretch!important;background-clip:padding-box!important}
 /* (a) the scene, placed by its waterline (--sea) */
 :is(html[data-look="chart"],html:not([data-look])) .hero::before{content:"";position:absolute;inset:0;border:4px solid rgba(255,246,220,.42);box-shadow:inset 0 0 0 1px #14110d;background:linear-gradient(90deg,#14110d 50%,#EFE2BC 0) 0 0/46px 3px round no-repeat,linear-gradient(90deg,#14110d 50%,#EFE2BC 0) 0 100%/46px 3px round no-repeat,linear-gradient(#14110d 50%,#EFE2BC 0) 0 0/3px 46px no-repeat round,linear-gradient(#14110d 50%,#EFE2BC 0) 100% 0/3px 46px no-repeat round;background-clip:padding-box}

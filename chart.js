@@ -56,7 +56,9 @@
   function flip(M, W, H, P, a, e) {
     for (var i = a + 2; i < e; i += 2) { var y0 = P[i - 1], y1 = P[i + 1], x0 = P[i - 2], d = (P[i] - x0) / (y1 - y0 || 1), r = Math.max(0, Math.ceil(Math.min(y0, y1) - 0.5)), n = Math.min(H, Math.ceil(Math.max(y0, y1) - 0.5)); for (; r < n; r++) { var x = Math.ceil(x0 + (r + 0.5 - y0) * d - 0.5); if (x < W) M[r * W + (x < 0 ? 0 : x)] ^= 1; } }
   }
-  function fill(M, W, H) { for (var y = 0, i = 0; y < H; y++) for (var x = 0, v = 0; x < W; x++, i++) M[i] = v ^= M[i]; }
+  function fill(M, W, H) { // four cells at a time where nothing changes
+    var Q = new Uint32Array(M.buffer, 0, M.length >> 2); for (var y = 0; y < H; y++) for (var i = y * W, e = i + W, v = 0; i < e;) if (!(i & 3) && i + 4 <= e && !Q[i >> 2]) { if (v) Q[i >> 2] = 0x1010101; i += 4; } else { M[i] = v ^= M[i]; i++; }
+  }
   // the distance from a piece of coast to the cells round it, squared
   function near(F, gw, gh, R, x0, y0, x1, y1, r) {
     var i0 = Math.max(0, Math.ceil(Math.min(x0, x1) - R)), i1 = Math.min(gw - 1, Math.floor(Math.max(x0, x1) + R)), j0 = Math.max(0, Math.ceil(Math.min(y0, y1) - R)), j1 = Math.min(gh - 1, Math.floor(Math.max(y0, y1) + R)), ex = x1 - x0, ey = y1 - y0, l = ex * ex + ey * ey || 1e-9, dx = ex / l, dy = ey / l;
@@ -81,7 +83,7 @@
   }
   function ink(A, C, M, i, e, line, brown) { for (; i < e; i++) { var v = C[i]; if (v && (v > 40 || !M[i])) A[i] = v > 127 ? blend(A[i], line, (v - 127) << 1) : blend(A[i], brown, v * 190 >> 7); } }
   // the steps from land to the sea, down and left
-  function inland(M, W, H) { for (var y = H - 1; y >= 0; y--) for (var x = 0, i = y * W; x < W; x++, i++) if (M[i]) M[i] = y === H - 1 || !x ? 90 : Math.min(90, M[i + W - 1] + 1); }
+  function inland(M, W, H) { var Q = new Uint32Array(M.buffer, 0, M.length >> 2); for (var y = H - 1; y >= 0; y--) for (var x = 0, i = y * W; x < W; x++, i++) if (M[i]) M[i] = y === H - 1 || !x ? 90 : Math.min(90, M[i + W - 1] + 1); else if (!(i & 3) && x + 4 < W && !Q[i >> 2]) { x += 3; i += 3; } }
   function shadow(A, M, row, a, b, y, up, cur, hard, soft, per, pw, len, shade) {
     for (var x = a; x < b; x++) { if (M[row + x]) { cur[x] = 0; continue; } var u = Math.min(90, up[x + 1] + 1); cur[x] = u; if (u > soft) continue; if (u <= hard) A[row + x] = blend(A[row + x], shade, 172); else { var k = (x + y) / per | 0; if (x + y - k * per < pw && u < soft * (0.5 + len[k & 1023] / 512)) A[row + x] = blend(A[row + x], shade, 118); } }
   }
@@ -91,70 +93,81 @@
 
   // The painter. o.s: device px in a css px. x = bx + lon * ax, y = by + lat * ay in css px, or V, a window in degrees. globe: Mystery's
   // projection, sheet: a flat map, both on chart paper. plain: quick, while it moves. lite: answer maps. deco: [name, lon, lat, size],
-  // put: the same in css px. rose: [x0, y0, x1, y1], where a compass rose may go
-  function paint(cv, o) {
-    var S = world(o.globe), W = cv.width, H = cv.height, s = o.s || 1, g = cv.getContext("2d"), i, j, k, x, y, a, b, q, v, f, off; if (!S || !W || !H) return false; tables();
+  // put: the same in css px. rose: [x0, y0, x1, y1], where a compass rose may go. when: paint in short tasks, so that a slow phone keeps
+  // up with the fingers, and call this once the picture is there; until then the canvas keeps its old one, and a newer call replaces it
+  function paint(cv, o, when) {
+    var job = keep.job; if (job) { keep.job = 0; if (job.cv !== cv) try { job.end(); } catch (e) {} } // they share the paint box
+    var S = world(o.globe), W = cv.width, H = cv.height, s = o.s || 1, g = cv.getContext("2d"), todo = [], x, y, q, v; if (!S || !W || !H) return false; tables(); clearTimeout(keep.t);
     if (o.V) { o.ax = W / s / (o.V.lon1 - o.V.lon0); o.bx = -o.V.lon0 * o.ax; o.ay = -H / s / (o.V.lat0 - o.V.lat1); o.by = -o.V.lat0 * o.ay; }
     var ax = o.ax * s, bx = o.bx * s, ay = o.ay * s, by = o.by * s, full = !o.plain, edge = o.globe || o.sheet, z = o.z = clamp(Math.sqrt(o.ax / 1.05), 1, 2.1) * (o.lite ? 0.85 : 1), m = 12 * z * s, tol = (full ? 0.36 : 1) * s * s;
-    var gl = new Int32Array(H), gr = new Int32Array(H).fill(W), qy = new Float32Array(H).fill(1);
-    if (edge) for (y = 0; y < H; y++) { v = (y + 0.5 - by) / ay; if (o.globe) v = latOf(v); if (v > 89.99 || v < -89.99) { gr[y] = 0; continue; } q = 180 * (qy[y] = wide(o.globe, v)) * ax; gl[y] = clamp(Math.ceil(bx - q - 0.5), 0, W); gr[y] = clamp(Math.ceil(bx + q - 0.5), 0, W); }
+    var gl = new Int32Array(H), gr = new Int32Array(H).fill(W), qy = new Float32Array(H).fill(1), seen = edge && (by + high(o.globe, 90) * ay > -5 * s || by - high(o.globe, 90) * ay < H + 5 * s); // seen: the sheet's edge
+    if (edge) for (y = 0; y < H; y++) { v = (y + 0.5 - by) / ay; if (o.globe) v = latOf(v); if (v > 89.99 || v < -89.99) { gr[y] = 0; continue; } q = 180 * (qy[y] = wide(o.globe, v)) * ax; gl[y] = clamp(Math.ceil(bx - q - 0.5), 0, W); gr[y] = clamp(Math.ceil(bx + q - 0.5), 0, W); if (bx - q > -5 * s || bx + q < W + 5 * s) seen = 1; }
+    var P = room("P", Float32Array, 6 * S.n + 64), co = [], bo = [], M = room("M", Uint8Array, W * H), Z = room("Z", Uint8Array, W * H), put;
+    var u = Math.max(1, Math.round(1.7 * z * s)), gw = (W / u | 0) + 2, gh = (H / u | 0) + 2, F;
 
     // 1. lines and land. Of a coast wholly to the left only the two ends count
-    var P = room("P", Float32Array, 6 * S.n + 64), n = 0, co = [], bo = [], M = room("M", Uint8Array, W * H), Z = room("Z", Uint8Array, W * H);
-    for (off = -360; off <= 360; off += 360) for (k = 0; k < S.use.length; k++) {
-      var use = S.use[k], B = S.box[k], l = B[0] + off, r = B[2] + off, left = edge && r < -180; if (use > (o.nob ? 1 : 2) || edge && l > 180) continue;
-      if (o.globe) { l *= l < 0 ? 0.8707 : 0.5; r *= r > 0 ? 0.8707 : 0.5; }
-      if (by + high(o.globe, B[1]) * ay < -m || by + high(o.globe, B[3]) * ay > H + m || bx + l * ax > W + m) continue; a = n;
-      if (left || bx + r * ax < -m) { if (use < 2) flip(M, W, H, [-9e4, by + S.Y[S.at[k]] * ay, -9e4, by + S.Y[S.at[k + 1] - 1] * ay], 0, 4); continue; }
-      n = project(S, k, off, bx, ax, by, ay, tol, P, n); if (use > 1) bo.push(a, n); else { co.push([a, n, B[4] * o.ax]); flip(M, W, H, P, a, n); }
-    }
-    flip(M, W, H, [-9e4, by + high(o.globe, S.south) * ay, -9e4, 9e5], 0, 4); fill(M, W, H); // Antarctica closes along the pole
+    todo.push(function () {
+      var n = 0, off, k, a; for (off = -360; off <= 360; off += 360) for (k = 0; k < S.use.length; k++) {
+        var use = S.use[k], B = S.box[k], l = B[0] + off, r = B[2] + off, left = edge && r < -180; if (use > (o.nob ? 1 : 2) || edge && l > 180) continue;
+        if (o.globe) { l *= l < 0 ? 0.8707 : 0.5; r *= r > 0 ? 0.8707 : 0.5; }
+        if (by + high(o.globe, B[1]) * ay < -m || by + high(o.globe, B[3]) * ay > H + m || bx + l * ax > W + m) continue; a = n;
+        if (left || bx + r * ax < -m) { if (use < 2) flip(M, W, H, [-9e4, by + S.Y[S.at[k]] * ay, -9e4, by + S.Y[S.at[k + 1] - 1] * ay], 0, 4); continue; }
+        n = project(S, k, off, bx, ax, by, ay, tol, P, n); if (use > 1) bo.push(a, n); else { co.push([a, n, B[4] * o.ax]); flip(M, W, H, P, a, n); }
+      }
+      flip(M, W, H, [-9e4, by + high(o.globe, S.south) * ay, -9e4, 9e5], 0, 4); fill(M, W, H); // Antarctica closes along the pole
 
     // 2. the pen
-    var big = Math.pow(Math.max(1, o.ax / 1.04), 0.55), put = (o.deco || []).map(function (d) { return [d[0], (bx + d[1] * wide(o.globe, d[2]) * ax) / s, (by + high(o.globe, d[2]) * ay) / s, d[3] * big]; });
-    if (o.rose && (q = openSea(P, co, M, W, s, o.rose))) put.push(q);
-    put.forEach(function (d) { if (d[0] === "rose") for (i = 0; i < 16; i++) { var c = Math.cos(i * 22.5 * RAD) * s, t = Math.sin(i * 22.5 * RAD) * s, L = []; for (j = d[3]; j < (W + H) / s; j += 9) L.push(d[1] * s + c * j, d[2] * s + t * j); pen(Z, W, H, L, 0, L.length, i % 4 ? 0.09 : 0.07, 0); } });
-    for (i = 0; i < bo.length; i += 2) pen(Z, W, H, P, bo[i], bo[i + 1], 0.27 * z * s, 0);
-    co.forEach(function (c) { q = c[2]; pen(Z, W, H, P, c[0], q < 1.8 ? c[0] + 2 : c[1], (q < 1.8 ? 0.8 * Math.sqrt(z) : (q < 9 ? 0.25 : q < 26 ? 0.36 : 0.47) * z) * s, 128); });
+    }, function () {
+      var big = Math.pow(Math.max(1, o.ax / 1.04), 0.55), i, j, r; put = (o.deco || []).map(function (d) { return [d[0], (bx + d[1] * wide(o.globe, d[2]) * ax) / s, (by + high(o.globe, d[2]) * ay) / s, d[3] * big]; });
+      if (o.rose && (r = openSea(P, co, M, W, s, o.rose))) put.push(r);
+      put.forEach(function (d) { if (d[0] === "rose") for (i = 0; i < 16; i++) { var c = Math.cos(i * 22.5 * RAD) * s, t = Math.sin(i * 22.5 * RAD) * s, L = []; for (j = d[3]; j < (W + H) / s; j += 9) L.push(d[1] * s + c * j, d[2] * s + t * j); pen(Z, W, H, L, 0, L.length, i % 4 ? 0.09 : 0.07, 0); } });
+      for (i = 0; i < bo.length; i += 2) pen(Z, W, H, P, bo[i], bo[i + 1], 0.27 * z * s, 0);
+    }, function () {
+      co.forEach(function (c) { var q = c[2]; pen(Z, W, H, P, c[0], q < 1.8 ? c[0] + 2 : c[1], (q < 1.8 ? 0.8 * Math.sqrt(z) : (q < 9 ? 0.25 : q < 26 ? 0.36 : 0.47) * z) * s, 128); });
+    });
 
-    // 3. how far the sea is from a coast, on a coarse grid; an islet gets one ring
-    var u = Math.max(1, Math.round(1.7 * z * s)), gw = (W / u | 0) + 2, gh = (H / u | 0) + 2, un = u / s / z, R = 10.8 / un, F;
-    if (full) {
-      F = room("F", Float32Array, gw * gh).fill(1e6);
+    // 3. how far the sea is from a coast, on a coarse grid; an islet gets one ring. Then the land from the sea
+    if (full) todo.push(function () {
+      var un = u / s / z, R = 10.8 / un, i; F = room("F", Float32Array, gw * gh).fill(1e6);
       co.forEach(function (c) {
-        a = c[0]; b = c[1]; var t = none(); if (c[2] < 4.5) { for (j = a; j < b; j += 2) grow(t, P[j] / u, P[j + 1] / u); x = (t[0] + t[2]) / 2; y = (t[1] + t[3]) / 2; near(F, gw, gh, R, x, y, x, y, 4.6 / un - Math.max(t[2] - t[0], t[3] - t[1]) / 2); return; }
+        var a = c[0], b = c[1], t = none(), j, x, y; if (c[2] < 4.5) { for (j = a; j < b; j += 2) grow(t, P[j] / u, P[j + 1] / u); x = (t[0] + t[2]) / 2; y = (t[1] + t[3]) / 2; near(F, gw, gh, R, x, y, x, y, 4.6 / un - Math.max(t[2] - t[0], t[3] - t[1]) / 2); return; }
         var px = P[a] / u, py = P[a + 1] / u; for (j = a + 2; j < b; j += 2) { var vx = P[j] / u, vy = P[j + 1] / u; if (j < b - 2 && Math.abs(vx - px) + Math.abs(vy - py) < 2.4 * s / u) continue; near(F, gw, gh, R, px, py, vx, vy, 0); px = vx; py = vy; }
       });
       for (i = 0; i < gw * gh; i++) F[i] = F[i] < 1e6 ? Math.sqrt(F[i]) * un : 99;
-    }
+    }, function () { inland(M, W, H); });
 
     // 4. the picture, brightest at the top right
     var im = keep.im; if (!im || im.width !== W || im.height !== H) im = keep.im = g.createImageData(W, H);
     var A = new Uint32Array(im.data.buffer), fr = o.frame || [0, 0, W / s, H / s], gx = new Int16Array(W), nx = new Uint8Array(W), ox = Math.round(-o.bx) & 1023, oy = Math.round(-o.by) & 1023;
     for (x = 0; x < W; x++) { q = clamp((x / s - fr[0]) / fr[2], 0, 1); gx[x] = 255 * (0.5 * (1 - q) + 0.12 * Math.pow(Math.abs(2 * q - 1), 4)); nx[x] = (x / s + ox) & 127; }
     var K = new Uint8Array(1024), ln = [[3.2, 0.5, 0.5], [6, 0.44, 0.36], [9.2, 0.38, 0.24]].slice(0, o.lite ? 2 : 3);
-    for (i = 0; i < 384; i++) ln.forEach(function (l, n) { var d = i / 32; if (d < l[0]) K[i] = Math.max(K[i], 3 - n); K[512 + i] = Math.max(K[512 + i], clamp(0.5 - (Math.abs(d - l[0]) * z - l[1]) * s, 0, 1) * l[2] * 255); });
+    ln.forEach(function (l, n) { for (var i = 0; i < 384; i++) { var d = i / 32; if (d < l[0]) K[i] = Math.max(K[i], 3 - n); K[512 + i] = Math.max(K[512 + i], clamp(0.5 - (Math.abs(d - l[0]) * z - l[1]) * s, 0, 1) * l[2] * 255); } });
     var up = new Uint8Array(W + 1).fill(90), cur = new Uint8Array(W + 1).fill(90), per = Math.max(3, Math.round(3.1 * s)), pw = Math.max(1, Math.round(0.75 * s)), hard = Math.round(1.05 * z * s), soft = Math.round(3.3 * z * s), lim = Math.round(2.6 * z * s);
     var step = o.ax * 30 < 95 ? 30 : o.ax * 15 < 95 ? 15 : o.ax * 10 < 110 ? 10 : 5, gy = new Uint8Array(H); for (q = -90 + step; q < 90; q += step) { y = Math.floor(by + high(o.globe, q) * ay - 0.5); if (y >= 0 && y < H) gy[y] = 1; }
-    if (full) inland(M, W, H);
-    for (y = 0; y < H; y++) {
-      var row = y * W, L = gl[y], E = Math.max(L, gr[y]); v = clamp((y / s - fr[1]) / fr[3], 0, 1); var ty = 255 * (0.36 * v + 0.12 * Math.pow(Math.abs(2 * v - 1), 4)) | 0, cy = ((y / s + oy) & 127) << 7;
-      flat(A, M, row, 0, L, T.paper, T.paper, gx, ty, T.grain, cy, nx); flat(A, M, row, E, W, T.paper, T.paper, gx, ty, T.grain, cy, nx); if (E <= L) continue;
-      flat(A, M, row, L, E, T.sh[0], T.land, gx, ty, T.grain, cy, nx); if (full) shore(A, M, row, L, E, F, (y / u | 0) * gw, gw, u, y / u % 1, K, 1 / z, gx, ty, cy, nx, T.sh, T.wob, T.lift, T.grain, T.line);
-      if (((y / s + oy) & 7) < 5) for (n = -540; n <= 540; n += step) { x = Math.floor(bx + n * qy[y] * ax); if (x >= L && x < E && !M[row + x] && (!edge || n > -180 && n < 180)) A[row + x] = blend(A[row + x], T.line, 42); }
-      if (gy[y]) for (x = L; x < E; x++) if ((nx[x] & 7) < 5 && !M[row + x]) A[row + x] = blend(A[row + x], T.line, 42);
-      if (full) { up.fill(90, E); shadow(A, M, row, L, E, y, up, cur, hard, soft, per, pw, T.len, T.shade); q = up; up = cur; cur = q; up.fill(90, 0, L); hatch(A, M, row, L, E, y, lim, per, pw, T.len, T.wob, cy, nx, T.brown); }
-      ink(A, Z, M, row + L, row + E, T.coast, T.brown);
-    }
-    g.putImageData(im, 0, 0); clearTimeout(keep.t); keep.t = setTimeout(function () { keep = {}; }, 20000); // an iPhone's memory
+    var rows = function (y, end) {
+      for (; y < end; y++) {
+        var row = y * W, L = gl[y], E = Math.max(L, gr[y]), v = clamp((y / s - fr[1]) / fr[3], 0, 1), ty = 255 * (0.36 * v + 0.12 * Math.pow(Math.abs(2 * v - 1), 4)) | 0, cy = ((y / s + oy) & 127) << 7, n, x, q;
+        flat(A, M, row, 0, L, T.paper, T.paper, gx, ty, T.grain, cy, nx); flat(A, M, row, E, W, T.paper, T.paper, gx, ty, T.grain, cy, nx); if (E <= L) continue;
+        flat(A, M, row, L, E, T.sh[0], T.land, gx, ty, T.grain, cy, nx); if (full) shore(A, M, row, L, E, F, (y / u | 0) * gw, gw, u, y / u % 1, K, 1 / z, gx, ty, cy, nx, T.sh, T.wob, T.lift, T.grain, T.line);
+        if (((y / s + oy) & 7) < 5) for (n = -540; n <= 540; n += step) { x = Math.floor(bx + n * qy[y] * ax); if (x >= L && x < E && !M[row + x] && (!edge || n > -180 && n < 180)) A[row + x] = blend(A[row + x], T.line, 42); }
+        if (gy[y]) for (x = L; x < E; x++) if ((nx[x] & 7) < 5 && !M[row + x]) A[row + x] = blend(A[row + x], T.line, 42);
+        if (full) { up.fill(90, E); shadow(A, M, row, L, E, y, up, cur, hard, soft, per, pw, T.len, T.shade); q = up; up = cur; cur = q; up.fill(90, 0, L); hatch(A, M, row, L, E, y, lim, per, pw, T.len, T.wob, cy, nx, T.brown); }
+        ink(A, Z, M, row + L, row + E, T.coast, T.brown);
+      }
+    };
+    for (v = Math.ceil(H / (when ? 6 : 1)), y = 0; y < H; y += v) todo.push(rows.bind(null, y, Math.min(H, y + v)));
 
     // 5. lakes, older borders, the sheet's edge, the drawings
-    var rim = function (t) { g.beginPath(); for (i = -180; i < 180; i++) { f = i < 0 ? i + 90 : 90 - i; q = i < 0 ? 1 : -1; g.lineTo(bx + q * (180 * wide(o.globe, f) * ax + t), by + high(o.globe, f) * ay - t * f / 90); } g.closePath(); };
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = "round";
-    if (o.over) { g.save(); rim(0); g.clip(); o.over(g); g.restore(); }
-    if (edge) [["#14110d", 4.5, 0], ["#F1E8D0", 2.3, 0], ["#2b3a38", 2.3, 8 * s]].forEach(function (c) { rim(1.75 * s); g.strokeStyle = c[0]; g.lineWidth = c[1] * s; g.setLineDash(c[2] ? [c[2], c[2]] : []); g.stroke(); });
-    g.restore(); put.concat(o.put || []).forEach(function (d) { stamp(g, d[0], d[1] * s, d[2] * s, d[3] * s / 50); });
-    return true;
+    todo.push(function () {
+      g.putImageData(im, 0, 0); keep.t = setTimeout(function () { keep = {}; }, 20000); // an iPhone's memory
+      var rim = function (t) { g.beginPath(); for (var i = -180; i < 180; i++) { var f = i < 0 ? i + 90 : 90 - i, q = i < 0 ? 1 : -1; g.lineTo(bx + q * (180 * wide(o.globe, f) * ax + t), by + high(o.globe, f) * ay - t * f / 90); } g.closePath(); };
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = "round";
+      if (o.over) { g.save(); if (seen) { rim(0); g.clip(); } o.over(g); g.restore(); }
+      if (seen) [["#14110d", 4.5, 0], ["#F1E8D0", 2.3, 0], ["#2b3a38", 2.3, 8 * s]].forEach(function (c) { rim(1.75 * s); g.strokeStyle = c[0]; g.lineWidth = c[1] * s; g.setLineDash(c[2] ? [c[2], c[2]] : []); g.stroke(); });
+      g.restore(); put.concat(o.put || []).forEach(function (d) { stamp(g, d[0], d[1] * s, d[2] * s, d[3] * s / 50); });
+    });
+    job = { cv: cv, end: function () { while (todo.length) todo.shift()(); if (when) when(); } }; if (!when) { job.end(); return true; }
+    keep.job = job; (function next() { if (keep.job !== job) return; todo.shift()(); if (todo.length) setTimeout(next, 0); else { keep.job = 0; when(); } })(); return true;
   }
   // a rose in the widest open sea of r, or nothing
   function openSea(P, co, M, W, s, r) {
@@ -209,16 +222,16 @@
   function pair(a, b, cls) { return [a && b && ["line", a, b], b && ["flag", b, GREEN, 0.86], a && ["pin", a, RUST, 0.95, cls]].filter(Boolean); }
 
   // Mystery. P: its projection, T: its zoom, m: [margin, margin, width, height] of the view, inner: an older map's borders
-  function round(cv, P, k, x, y, s, inner, lakes, o) {
+  function round(cv, P, k, x, y, s, inner, lakes, o, when) {
     var c = P.scale() * RAD * k, t = P.translate(); o.globe = 1; o.s = s; o.ax = c; o.ay = -c; o.bx = t[0] * k + x; o.by = t[1] * k + y; o.nob = !!inner;
     o.over = function (g) { if (o.first) o.first(g); g.setTransform(s * k, 0, 0, s * k, s * x, s * y); g.lineWidth = 0.55 * o.z / k; if (inner) { g.strokeStyle = "#4a3212bd"; g.stroke(inner); } if (lakes) { g.fillStyle = "#a5c0b1"; g.fill(lakes); g.strokeStyle = "#2b1f0e"; g.stroke(lakes); } };
-    return paint(cv, o);
+    return paint(cv, o, when);
   }
   // on the paper round a world map, or in its corners. top: the paper above it, put: where a point of the view lies now
-  function corners(top, w, h, q, put) { var r = Math.min(46, top * 0.35), l = []; (top > 74 ? [["rose", 42, Math.min(46, top * 0.5), 27], ["ship", w * 0.68, top * 0.5, r]].concat(top > 96 || w > 460 ? [["serpent", w * 0.44, h - top * 0.71, Math.min(36, top * 0.33)]] : []) /* on a short map the year picker would lie on it */ : [["rose", 44, 46, 30], ["ship", w - 42, 42, 28]]).forEach(function (d) { l.push([d[0]].concat(put(d[1], d[2]), d[3] * q)); }); return l; }
-  function globe(cv, P, T, m, s, inner, lakes) {
-    if (!on()) return false; var k = T.k, x = m[0] + T.x, y = m[1] + T.y; cv.classList.add("mx-globe");
-    return round(cv, P, k, x, y, s, inner, lakes, { frame: m, deco: k < 1.9 ? [] : SEA, put: corners(P.translate()[1] - high(1, 90) * RAD * P.scale(), m[2], m[3], Math.min(k, 1.6), function (a, b) { return [x + a * k, y + b * k]; }) });
+  function corners(top, w, h, q, put) { var r = Math.min(46, top * 0.35), z = Math.min(36, top * 0.33), t = top > 66 ? 1 : 0.74, l = []; (top > 74 ? [["rose", 42, Math.min(46, top * 0.5), 27], ["ship", w * 0.68, top * 0.5, r]].concat(top > 116 || w > 460 ? [["serpent", w * 0.44, h - Math.min(top * 0.71, top - 8 - z), z]] : []) /* clear of the world's rim, and on a phone of the year picker */ : [["rose", 44 * t, 46 * t, 30 * t], ["ship", w - 42 * t, 42 * t, 28 * t]]).forEach(function (d) { l.push([d[0]].concat(put(d[1], d[2]), d[3] * q)); }); return l; }
+  function globe(cv, P, T, m, s, inner, lakes, when) {
+    if (!on()) { if (keep.job && keep.job.cv === cv) keep.job = 0; return false; } var k = T.k, x = m[0] + T.x, y = m[1] + T.y; cv.classList.add("mx-globe");
+    return round(cv, P, k, x, y, s, inner, lakes, { frame: m, deco: k < 1.9 ? [] : SEA, put: corners(P.translate()[1] - high(1, 90) * RAD * P.scale(), m[2], m[3], Math.min(k, 1.6), function (a, b) { return [x + a * k, y + b * k]; }) }, when);
   }
   // [point, distance]; a pin on the answer makes room for its flag
   function apart(was, at, h) { return was.map(function (p) { return [at(p.ll), p.d]; }).filter(function (p) { return !h || Math.hypot(p[0][0] - h[0], p[0][1] - h[1]) > 7; }); }

@@ -694,11 +694,13 @@ ${p.site}/fathoms.html#c-${k}-${T()}`;function La(){i("#play").hidden=!0,i("#sho
   let was = "", late;
   const look = (again) => {
     const li = [...dots.querySelectorAll("li.done")], st = { down: !shown.hidden, over: !done.hidden, D: li.map((l) => 10 * parseFloat(l.style.getPropertyValue("--d")) || 0), M: li.map((l) => (l.querySelector("svg") || {}).outerHTML || "") };
-    const key = [st.down, st.over, st.D].join(), go = was && key !== was; if (key === was && !again) return; was = key;
+    const key = [st.down, st.over, st.D].join(), fresh = key !== was, go = was && fresh; if (!fresh && !again) return; was = key;
     $(".app").style.setProperty("--p", Math.min(6, st.D.length));
-    // room for the answer's map; a capital mostly has none
-    const wait = st.down && !/capital/i.test($("#ask").textContent); shown.classList.toggle("mx-wait", wait);
-    clearTimeout(late); if (wait) late = setTimeout(() => $("canvas.mx-mini:not([hidden])") || shown.classList.remove("mx-wait"), 3000);
+    // room for the answer's map; a capital mostly has none. When no map has come after three seconds the room is given up, for good
+    if (fresh) {
+      const wait = st.down && !/capital/i.test($("#ask").textContent); shown.classList.toggle("mx-wait", wait);
+      clearTimeout(late); if (wait) late = setTimeout(() => $("canvas.mx-mini:not([hidden])") || shown.classList.remove("mx-wait"), 3000);
+    }
     requestAnimationFrame(() => { draw(side, 1, st, go); draw(card, 0, st, go); });
   };
   const mo = new MutationObserver(() => look()), hid = { attributes: true, attributeFilter: ["hidden"] };

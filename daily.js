@@ -199,6 +199,9 @@
     return out;
   }
   function drawMap(cv, pin, ans, moving) {
+    // turn the phone, or change the window, and the map has another size: it is painted for that one, with its pins where they belong
+    cv.mxFor = cv.clientWidth; cv.mxAgain = function () { drawMap(cv, pin, ans, true); };
+    if (!cv.mxSees && window.ResizeObserver) { cv.mxSees = new ResizeObserver(function () { var w = cv.clientWidth; if (w && w !== cv.mxFor) cv.mxAgain(); }); cv.mxSees.observe(cv); }
     if (seaChart(cv, pin, ans, moving)) return; // the standard look, once chart.js is here (0.15.92)
     decode(); var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / Math.max(1, w * h))); /* at most 2x and 4 million pixels (iPhone memory) */ cv.width = w * dpr; cv.height = h * dpr;
     var g = cv.getContext("2d"), cs = getComputedStyle(document.documentElement), col = function (v, d) { return cs.getPropertyValue(v).trim() || d; };
