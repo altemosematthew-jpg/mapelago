@@ -1,3 +1,43 @@
+# The steeper week, measured (0.15.91, 29 December 2026)
+
+Every game from No. 52 (Monday 4 January 2027), twelve weeks, printed by `node tools/difficulty.js`. The "typical player" is
+a stated guess (places or names 90%, 60% or 30% of countries by three tiers of how well known they are), so read the climb
+from Monday to Saturday, not the exact figures. No real player's score is in here. For three days played on the real pages, with
+guesses and times, see review/playthrough.md.
+
+| Nos. 52 to 135, average by weekday | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+|---|---|---|---|---|---|---|---|
+| Daily Voyage: Bigger, of 25 | 17.1 | 16.5 | 15.8 | 15.2 | 14.2 | 13.7 | 15.2 |
+| Daily Voyage: Crossing, of 25 | 21.5 | 19.2 | 18.2 | 16.6 | 16.0 | 12.3 | 17.9 |
+| Daily Voyage: the stop that changes, of 25 | 18.0 | 16.9 | 16.3 | 16.5 | 15.9 | 11.9 | 16.6 |
+| Daily Voyage: Pin, the last stop, of 25 | 16.3 | 12.6 | 11.1 | 7.4 | 5.1 | 2.5 | 9.2 |
+| Daily Voyage: days on which the last stop is the hardest, % | 58 | 100 | 100 | 100 | 100 | 100 | 100 |
+| Daily Voyage: total, of 100 | 73 | 65 | 61 | 56 | 51 | 40 | 59 |
+| Atlas: prompts of seven a typical player can answer | 6.3 | 5.9 | 5.5 | 4.6 | 3.7 | 3.1 | 5.0 |
+| Atlas: the same for its first two and last two | 3.5 | 3.4 | 3.2 | 2.6 | 2.2 | 1.8 | 2.9 |
+| Crossings: par | 2.0 | 2.0 | 3.0 | 3.0 | 4.0 | 4.0 | 3.0 |
+| Crossings: how well known the route's countries are, % | 76 | 59 | 79 | 56 | 70 | 57 | 59 |
+| Mystery country: area, thousand km² | 3,682 | 1,001 | 533 | 75 | 20 | 2 | 175 |
+| Mystery country: how well known, % | 75 | 70 | 65 | 63 | 43 | 38 | 65 |
+| Mystery city: its difficulty rating in the list | 1.0 | 2.0 | 2.0 | 3.0 | 4.0 | 5.0 | 3.0 |
+| Ballast: levels 1 to 8 a plain test bot clears, % | 75 | 79 | 59 | 52 | 53 | 55 | 56 |
+
+The Ballast row covers the first six weeks (Nos. 52 to 93).
+
+- **Daily Voyage**: Monday 73 to Saturday 40 for the same player. The target in this file is a median of 60 to 80% of the
+  maximum; Monday to Wednesday sit inside it, Thursday to Sunday below it. The pin's scoring is Matthew's rule (200 km off is
+  about half marks, stricter on Saturday). It is the hardest stop on 401 of the plan's 420 days, so it is now the last one.
+- **Atlas**: a typical player can answer six of Monday's seven prompts and three of Saturday's; every day opens with one of its
+  easiest and ends with one of its hardest.
+- **Crossings**: par two on Monday and Tuesday, three midweek and Sunday, four on Friday and Saturday.
+- **Mystery**: the week's largest country on Monday, its smallest on Saturday; the city's rating rises from 1 to 5.
+- **Ballast**: the test bot drops every piece in the middle or to alternate sides, so it only shows the slope, and it finds Tuesdays
+  a little easier than Mondays and Thursday to Saturday about alike. A steadier test player, over the 24 weeks from No. 45,
+  places 40 countries on a Monday, then 37, 34, 32 and 29, and 27 on a Saturday (31 on a Sunday). On 0.15.87 it places 56 to 62
+  on every day of the week.
+
+---
+
 # Difficulty (standards 5 and 6): first pass
 
 Target: inside a round, about 90%, 65% and 35% right by thirds; a median score of 60-80% of the maximum; a weekly arc. One note on the target: a two-choice game cannot go below 50% right by guessing, so its hardest third bottoms out near 55-60%, not 35%.
@@ -91,7 +131,7 @@ Target: a simple player's median between 60 and 80% of the top score, with Frida
 | Logbook | the closest-dates tolerance narrows by weekday: 3, 5, 4, 4, 3, 3, 2 years (Sun to Sat) | 630 → 620 of 800 (78%); Mon 645, Sat 550. The event schedule itself is fixed, so this is as far as it goes without new content |
 | Stamps | the wheel's order depends on the day: Monday to Wednesday best-known first, Thursday to Sunday least-known first | median 4 of 6 (67%) either way; Mon and Wed 5, Thu, Sat and Sun 3 |
 | Bigger? | every pair's gap is cut by the day's share (Mon 0.9 down to Sat 0.24), and the closest pairs may be 6% apart (was 15%) | expected right of 10: 8.2 → 7.4 median; Mon 8.1, Sat 6.3 |
-| Ballast | from level 2 no single piece is as tall as the load line (a too-long piece is swapped for the country nearest its size that fits under it, in the same region; where the region has no such country the line goes just above it); the line is a share of the cargo that grows 7% a level | a plain bot (drop from the middle, flat or not) still clears 70 of 72 levels on days 16–24, so most of the challenge is now in the naming questions and the hold |
+| Ballast | from level 2 no single piece is as tall as the load line, going by its area and shape (a drawn outline can be taller, so what stops one country clearing a load is that three must be aboard) (a too-long piece is swapped for the country nearest its size that fits under it, in the same region; where the region has no such country the line goes just above it); the line is a share of the cargo that grows 7% a level | a plain bot (drop from the middle, flat or not) still clears 70 of 72 levels on days 16–24, so most of the challenge is now in the naming questions and the hold |
 | Daily Voyage | every stop is tuned to the day (H = 0 on Monday to 1 on Saturday): Pin from better-known cities early in the week to less-known places later, scored on 1,380 km down to 900 km; Bigger pairs 1.56× down to 1.06× apart; Crossing between top-70 countries on Monday, ranks 90–160 on Saturday; the mark's wrong cities nearer (600–3,000 km on Saturday); Logbook dates 25–120 years apart on Monday, 8–30 on Saturday; the Fathoms stop uses Fathoms' rule for the smallest countries | not measured with a bot |
 | Dead Reckoning | the five cities come from less-known tiers later in the week: Monday to Wednesday tiers 1–5 (one per round), Thursday 1,3,3,4,5, Friday 2,3,4,4,5, Saturday 3,4,4,5,5, Sunday 2,3,3,4,5 (tier 5 is used at most eight times a week, so its 83 places still rest 60 days) | not measured with a bot (scoring by distance needs a model of where people tap) |
 | Fathoms | depth is still each answer's place in that prompt's own list; the ten smallest countries by area (Vatican City, Monaco, Nauru, Tuvalu, San Marino, Liechtenstein, Marshall Islands, Saint Kitts and Nevis, Maldives, Malta) now sit halfway down instead of at the bottom | naming the tiniest country no longer wins every prompt it fits |

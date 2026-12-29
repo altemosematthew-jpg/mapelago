@@ -1,5 +1,12 @@
-# Cloudflare Pages reads this file. Old and mistyped game addresses go to the game that replaced them.
+# Only the Cloudflare previews read this file. mapelago.com is on GitHub Pages, which ignores it: there, 404.html's script
+# sends these addresses on (checked 23 December 2026). Old and mistyped game addresses go to the game that replaced them.
 /deadreckoning.html /daily.html 301
 /deadreckoning /daily.html 301
 /logbook.html /daily.html 301
 /logbook /daily.html 301
+# The working folders are not for visitors. mapelago.com leaves them out (_config.yml); a preview copies every file, so it
+# sends anyone who asks for one of these to the home page instead.
+/review/* / 302
+/tests/* / 302
+/tools/* / 302
+/copy/* / 302

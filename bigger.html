@@ -16,9 +16,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/overpass-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/overpass-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/overpass-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/patrick-hand-sc-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#e6f1f7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mapelago">
@@ -28,7 +28,7 @@
 <meta property="og:image" content="https://mapelago.com/og-bigger.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Fathoms on Mapelago: a turtle and the words How deep can you go?">
+<meta property="og:image:alt" content="Bigger city? on Mapelago: a turtle and the words Which city has more people?">
 <meta name="twitter:card" content="summary_large_image">
 <script>
 // Use the look the player picked in the mystery city game.
@@ -296,7 +296,7 @@ a.act{text-decoration:none}
 [data-look="postcard"] .stat{flex-direction:row;align-items:baseline;justify-content:center;gap:5px;padding:2px 2px 8px}
 [data-look="postcard"] .stat + .stat{border-left:0}
 [data-look="postcard"] .stat b{font-size:22px;font-variant-numeric:normal}
-[data-look="postcard"] .stat span{font-size:14px;white-space:nowrap}
+[data-look="postcard"] .stat span{font-size:12px;white-space:normal}
 [data-look="postcard"] .pins{height:auto;gap:2px;align-self:center}
 [data-look="postcard"] .pins svg{width:17px;height:17px}
 [data-look="postcard"] #guesses{color:var(--accent-ink)}
@@ -366,7 +366,7 @@ a.act{text-decoration:none}
 .dots li.now{border:3px solid var(--accent);background:var(--paper)}
 .dots li.harbor{border-bottom-width:6px}
 .dots svg{display:block}
-#say{min-height:26px;margin:12px 0 0;font-size:17px;font-weight:800}
+#say{margin:10px 0 0;font-size:16px;font-weight:800}#say:empty{margin:0}
 .panel{position:relative;background:var(--paper);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);padding:14px 14px 16px}
 .panel h2{margin:0;font-size:24px;font-weight:800;line-height:1.15}
 .panel .note{color:var(--ink-2)}
@@ -419,7 +419,7 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}
 #done .score b{font-size:48px}#bqRecap{margin:10px 0;padding-left:20px}#bqRecap li{margin:3px 0}#bqRecap li.w{opacity:.75}#bqRecap span{color:var(--ink-2);font-size:13px}
 #before .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.87">
+<link rel="stylesheet" href="ink.css?v=0.15.91">
 </head>
 <body>
 <div class="app">
@@ -454,7 +454,7 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}
   </section>
   <section id="before" class="panel" hidden>
     <h2>Before the merge</h2>
-    <p>Bigger city? and Bigger country? became one game, Bigger?, on Episode 14. Earlier episodes are on their own pages.</p>
+    <p>Bigger city? and Bigger country? became one game, Bigger?, on No. 14. Earlier days are on their own pages.</p>
     <div class="row2"><a class="act" href="bigger-city.html">Bigger city?</a><a class="act" href="bigger-country.html">Bigger country?</a></div>
   </section>
   <section id="done" hidden>
@@ -479,9 +479,9 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}
   </footer>
 </div>
 <div id="toast" role="status"></div>
-<script src="site.js?v=0.15.87"></script>
-<script src="bigger-data.js?v=0.15.87"></script>
-<script src="bigger.js?v=0.15.87"></script>
-<script src="analytics.js?v=0.15.87" defer></script>
+<script src="site.js?v=0.15.91"></script>
+<script src="bigger-data.js?v=0.15.91"></script>
+<script src="bigger.js?v=0.15.91"></script>
+<script src="analytics.js?v=0.15.91" defer></script>
 </body>
 </html>

@@ -5,6 +5,124 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
+## 29 December 2026: 0.15.91 goes live, and the steeper week starts on No. 52 (Monday 4 January 2027). Start here
+- Matthew wrote "Put 0.15.91 live" on 29 December. The start planned for No. 45 (Monday 28 December) had passed, so it moved
+  to the next Monday, as this file said it should: `STEEP` in site.js is 52. It is the only change of rule or date in the
+  release, and it keeps the version 0.15.91, because the build with No. 45 (7753f82) was never live.
+- **One fault found on the way and fixed:** on one day in five Crossings' finish ran 4 to 29 px past a small phone's screen
+  (375 x 667) and cut off the line about today. 0.15.90 had made the finish map taller (190 px there; 0.15.87 has 150). The map
+  now takes what the screen has left, 150 to 280 px, and a name with no room nearby looks further to the sides. Nos. 45 to 124:
+  the finish fits on 375 x 667 every day, and no name is covered or cut from 320 px wide up to a desktop.
+- It slipped through on 24 December because `tests/screen.js` plays only the day it is run on. `DAY=57 node tests/screen.js [game]`
+  now plays any day: run a few before a release. The five games fit on every day from No. 45 to No. 63.
+- **Nos. 1 to 51 are what the live site (0.15.87) deals.** The suite's fingerprints of all ten games match the live copy on every
+  one of these days. Nos. 45 to 51 were also played on both versions with the same moves, by a good, a middling and a bad
+  player: the same points and saves in the Daily Voyage, Crossings, Atlas and Mystery, and every one of 538 countries dropped in
+  Ballast came to rest at the same height. A week of live saves opens with the same streaks, and 77 rounds begun on 0.15.87 and
+  finished on this build (Nos. 45 and 46 of every game, No. 47 of three) end with the same points and saves. Three corrected facts in Mystery show before
+  No. 52: Macau's population on its finish card (No. 46), Ufa's continent, now Europe (No. 48), and Shah Alam's size (No. 51).
+  Mystery country No. 51, Australia, can be found now; on 0.15.87 no pin could find it.
+- The twelve weeks from No. 52 were measured again (review/difficulty.md, review/playthrough.md): they still climb from Monday to Saturday.
+- **For the visual pass (0.15.92), built on 7753f82:** merge this commit before anything else (`git fetch`, then `git merge
+  origin/claude/charming-bardeen-967w66`). Expect clashes in generated files (daily-plan.js, tests/golden.json, the numbers in
+  `data-from` and `data-until`): keep `STEEP = 52`, run `tools/build.sh`, then `node tests/run.js --update-golden`, and check that
+  Nos. 1 to 51 in golden.json are the ones in this commit. Every rule after this one starts at its own number, two days ahead or more.
+- To undo the release: `git revert -m 1 <the merge commit on main>` (review/how-to-go-live.md).
+
+## 0.15.91 (24 December 2026): the last points of Item W, on top of 0.15.90. Then read "State at 0.15.90"
+Item W (below) was carried out in 0.15.78 to 0.15.86. Every point of it was checked again on the pages on 24 December, on
+phones from 320 px wide and on desktops. These were still open and are done here. No rule, puzzle or score changes, so
+nothing needs a start day of its own.
+Order of the releases: 0.15.90 is eb6851d; this one is a single commit on top of it; the visual pass is 0.15.92, by another
+session, on top of this commit. Merging this one puts 0.15.90 live with it.
+- **Atlas says how rare a pick is** ("A rare pick, by our estimate."): the fixed estimate Matthew called fine. It is worked out
+  from how well known each country is. Nobody's picks are counted, and the page says so. **For Matthew: the three lists of
+  countries in review/atlas-rarity.md are our own judgement; please look them over.**
+- **The Logbook's first 22 days can be reached again**, from a link at the foot of the Daily Voyage. The list there shows those 22
+  only (the later ones led straight back to the Daily Voyage), and the page no longer promises a new logbook every day.
+- **The old Logbook's year slider starts at its left end.** It started in the middle, where "Lock in" pressed without sliding
+  scored on 4 of the 55 slider questions of those days.
+- **Mystery's share picture is a JPEG** of about 0.12 MB, as in the other games; it was a PNG of 0.9 MB.
+- **Bahrain and Micronesia have a finer outline** (tools/outlines.js, from the same map maker's detailed map). A pin on the archived
+  No. 27 (Bahrain) can read up to 4 km differently; of 6,000 pins tried, none changed between found and missed.
+- **Crossings: every name on the map can be read** (W3, "keep every route label"). On about one finish in four (live too) one name lay
+  on top of another, "Honduras" under "Nicaragua": widths were measured in the page's font, not the map's, a third too narrow, and
+  a name without a free place was printed small on top. Each name now takes the nearest free place, tied to its country by a short
+  line if it had to move; names keep their places while you play. Nos. 45 to 124 on five screen sizes: no overlap, nothing cut.
+- Tarnovo stays off the Logbook's map: neither the 22 old days nor the stop up to No. 200 ever asks it.
+- `tools/build.sh OLD NEW` no longer rewrites the notes that say in which release a thing came in.
+- Tests: tests/leftovers.test.js, called from run.js.
+- **Ballast's frame-rate check is noisy, not the page:** one 3-second reading of the same page ranges from 37 to 54 on a quiet machine,
+  and the floor is 45. If it fails, run live and the new version in turn and compare the medians (24 December: 54 to 55 for both).
+  Taking the best of three is no fix: a page a third slower passes too.
+
+## State at 0.15.90 (24 December 2026)
+- 0.15.88 and 0.15.89 were never merged; 0.15.90 replaces both and goes live inside 0.15.91. Merging to `main` = going
+  live (GitHub Pages). Never do that without Matthew's OK, given in the chat for that release.
+- **The steeper week starts at one number: `STEEP` in site.js (No. 52, Monday 4 January 2027).** Every page reads it as
+  `MXS.steep`; the wording reads it too (`[[from steep|...]]` and `[[until steep|...]]` in copy/copy.json; `data-from="52"
+  data-steep` and its `data-until` half in the pages, which copy/apply.py renumbers). Once it has begun the number never moves again.
+- Days 1 to 51 are frozen: tests/golden.json holds a fingerprint of each one, and Nos. 14 to 44 were played on the live site
+  and on this release with the same moves (24 December): the same puzzles, points and saves in all five games. The only
+  differences are labels ("Episode 30" is "No. 30") and three corrected sentences.
+- **What 0.15.90 changes** (0.15.89's list is below it):
+  - Atlas: no trick prompts (review/atlas-prompts.md): no prompt whose answers mislead, no two prompts in a day with the same
+    answers, every prompt has a 1,000-point answer, and days ranked by area use the UN's figures (`MXAREA`).
+  - Daily Voyage: the pin follows Matthew's rule again: 200 km off is about half marks, stricter on Saturday. 0.15.89 had
+    one rule all week (half marks at 350 km). The plan's 420 pins were checked against GeoNames (Zhongshan and
+    Exuma were in the wrong place) and against the site's own shapes (Panmunjom's label named the wrong Korea). From No. 52 the
+    voyage opens with Bigger and ends on the pin, its hardest stop on 401 of 420 days (scorecard 6: "the last stop is the hardest").
+    The plan also keeps away for a year what the days before it asked. No pin lies within 25 km of another from the last 120 days. The pin can be placed with the arrow keys.
+  - Mystery: a round in either mode counts as today's game everywhere; Saturday's Quick miss costs 225 from No. 52, so a find
+    on the fifth pin still beats a loss; the climate clue says the latitude band, which is what it always measured; the city
+    list was checked from No. 46 (continents, coast, languages, sizes, eight entries that were not cities: see
+    review/data-changes.md); no country comes back within 95 days (it was 59) from No. 214.
+  - Ballast: a run is shorter, 33 countries over an average week against 59 for the same test player (loads of 4, 5 from level 5,
+    6 from level 9; the line climbs faster and stops at 65% of a load's size, because without a stop no load at level 10 could be
+    cleared, and at half of it on level 1, where Chile or Argentina had pushed it to 73% on a dozen days a year); each country waits beside the ship, so level 1 needs aiming; two lost to the sea no longer make a small load
+    impossible; a full name typed counts on Continue.
+  - Crossings and Ballast: the country typed in full comes first in the list.
+  - Found by a last look with fresh eyes, all live too: a page left open overnight now opens the new day when you come back
+    (the home page said "Done for today" the next morning), never in the middle of a game (MXS.newDay in site.js); Ballast's
+    board no longer covers its menu and result on a desktop; Crossings' finish map on a phone keeps every name; the map after an
+    answer shows a country across the date line once and large (Russia, Fiji, New Zealand, the United States); Mystery's tiles
+    keep their size when the window changes in Quick; the offline page's links work from any address; the Daily Voyage saves
+    the site for offline play like the other games.
+  - Shared: friend links read right on Saturdays; Quick results on the share picture say "3/5 pins"; "Your streaks" at the foot of every game.
+- `node tools/playthrough.js` plays a Monday, a Wednesday and a Saturday of every game on the real pages with modelled players
+  (review/playthrough.md); `node tools/difficulty.js` measures twelve weeks (review/difficulty.md).
+- Generated pages: `tools/build.sh` after any change to a list, a rule or a text; it runs every builder in the right order.
+- WebKit check without Playwright's build (its download hosts are blocked here): `apt-get install webkit2gtk-driver xvfb`,
+  then drive MiniBrowser through WebKitWebDriver.
+- Left over, none of it urgent: Mystery city's Mondays turn hard from No. 605 (July 2028), when the list runs short of easy
+  cities; five coastal questions in facts-to-check.md (Rotterdam, Hamburg, Guangzhou, Jiangmen, Foshan); six
+  districts in the city list to swap for cities (data-changes.md; the first is played in June 2027); Ballast's tilt on hard
+  levels is drawn, not physical; and Ballast opens a little slower every day, live too, because each opening deals every day
+  since No. 1 again (measured with the processor slowed four times: a freeze of about 0.4 s on No. 45, 0.9 s on No. 172 in May
+  2027, 2 s on No. 420 in January 2028; half of what it was, since each outline is now measured once). A stored list of the cargo
+  already dealt, like daily-plan.js, would end that.
+
+### 0.15.89 (never merged; all of it is in 0.15.90)
+- Fixed in 0.15.89: the share picture (a stray comment in 0.15.88's site.js broke it in every game, and made the test suite
+  hang; tests/stay.js now stops a stuck page and names it); the hints page (it had shown the wrong city every Saturday and
+  Sunday since No. 22, live too); the Daily Voyage's naming stop refused Canada, Nigeria, Norway and ten more; Enter on
+  that stop skipped the answer; Atlas refused Vatican City, Montenegro and Kosovo for the euro.
+- New in 0.15.89: the Daily Voyage's stops come from a 60-week plan (daily-plan.js, built by tools/daily-plan-build.js):
+  nothing repeats, and each week runs from easy to hard. Atlas orders each week's prompts the same way (MxWeek). How to
+  play, All games and every "?" were rewritten shorter; a rule that has not started yet is hidden until it does.
+- **Australia could not be found** in Mystery country: its number on the map (036) is also the Ashmore and Cartier Islands',
+  and the page kept the later one. It is No. 51 (Sunday 3 January 2027). Both Mystery pages now
+  take the first shape, and tests/run.js W13b measures every country and city against its own shape.
+- Both Mystery maps show the whole world, centred (they were a fifth too wide and shifted left twice). Crossings has two
+  columns on a desktop (the box to type in was below the map). Home shows its four cards in one row on a desktop. The list
+  under a game leaves out the game you are on.
+- The steeper week is now measured, not just set: `node tools/difficulty.js`. Ballast had been flat (a test bot cleared as
+  many levels on Friday as on Monday); its deck, line, sea and wind now follow the day (`bite` in ballast.js). Atlas mixes
+  easy and hard prompts every day and shifts the mix through the week (`MxMix`), deals each kind evenly, and keeps a prompt
+  away for 28 days or more (Nos. 52 to 600).
+- City names: 27 gazetteer spellings show their common English form from No. 52 (Helwan, Izmir, Hodeidah), with the letter
+  clue to match (`MxE2` in city.html, read by tools/hints-build.js).
+
 ## State when this was written
 - 0.15.76 (78ec9b4): animated result reveals (Dead Reckoning, Daily Voyage, Crossings), one Atlas result card, feel
   lifts for Logbook, Bigger? and Ballast. Its suite was running.
@@ -92,7 +210,7 @@ Then report SCORECARD READY.
 - Still to do in W3 (Crossings): short map names (DR Congo), keep every route label (more label spots), legend in portrait,
   320 px comma, share image size cap (JPEG) for iPhone; screen.js "Crossings after four guesses" one-screen fail on long names.
 - Then W4-W8 as listed above. Ballast's Saturday bite is in W7. Ballast fps check is noisy on this machine.
-- 0.15.79 = 22ccdf8 (merged). Hosting is Cloudflare Pages (reads _redirects), but tests/run.js 1k forbids files starting
+- 0.15.79 = 22ccdf8 (merged). (Corrected 23 Dec 2026: mapelago.com is served by GitHub Pages, checked by its response headers; only the branch previews are on Cloudflare Pages, and only they read _redirects.) tests/run.js 1k forbids files starting
   with "_" (a Jekyll rule from GitHub Pages days): drop that rule before adding _redirects. Script + noscript redirects work now.
 - W3 (Crossings) in progress: short map names, more label spots, legend in portrait, JPEG share cap. Step 5 also: make the
   Logbook stop fit the phone screen (Matthew, 6 Dec).
@@ -126,6 +244,8 @@ Then report SCORECARD READY.
   anyone who has played keeps Tiles; tests set window.__mxTiles in tests/stay.js to keep Tiles first). Ballast's
   share picture is now the tallest stack of the run, not the last one. Help text says new players start in Quick.
   Still open, for Matthew: Kosovo in Fathoms (needs sourced data), Ballast "one fail system".
+- Since then both came with 0.15.88: Kosovo is in Atlas, and Ballast has one fail system, hearts everywhere. 0.15.91 closes the
+  last open points; see the top of this file.
 
 ## Open for Matthew (8 Dec 2026; scorecard 6 running, no site changes until it returns)
 Ballast "one fail system". Today a load fails two ways (3 overboard, or the stack below the line when cargo runs out),
@@ -149,3 +269,41 @@ changes prompt answer lists).
   _redirects sends /deadreckoning(.html) and /logbook(.html) to /daily.html with 301s, and 404.html has a script
   fallback; 404 uses root paths for its CSS (the button lost its colour on nested paths), says "Play today's games",
   and its footer has Home. tests/server.js now honours _redirects and serves 404.html for missing pages.
+- 0.15.88 (chunks 2 and 3 together: they touch the same files, so they ship as one tested release).
+  Phone and copy: the game is called Atlas wherever players see it (fathoms.html keeps its address; the share line says
+  Atlas, and a pass has its own share mark ⏭️); seven progress boxes fit at 375 px; a bigger reveal map. Mystery: the
+  map stays open after a miss and the toast moves to the top while it is open; every clue so far shows (2 columns);
+  Quick keeps the wide layout; Done today only when both modes are done; one difficulty label; copy matches Quick (five
+  pins at 200) and "every missed pin costs 150" is gone. Ballast: the naming box and Continue sit above the deck, Space
+  never scrolls, Continue closes an open question as unnamed. Daily Voyage: Sail on scrolls to the new stop; the pin
+  map is capped on desktop so Lock in stays above the fold; the tan band near 70°N (Russia and Fiji drawn across 180°)
+  is gone from the Voyage and reveal maps. Home: one streak sentence, a plain count, "No. N" everywhere. How to play
+  describes the five games.
+  Difficulty from No. 28 (never live; from No. 52 since 0.15.91, see the top), stated in How to play:
+  Mystery country follows the week (MxWk sorts each week's MxPick countries by area: Monday largest, Saturday smallest;
+  Mystery city's list already does this by its d rating); Quick opens two clues on Monday and Tuesday (MxQe); the open
+  map says "Last pin: X km off, head Y"; 75 km find radius on screens 600 px or less (city). Crossings: par 2 Mon/Tue,
+  3 Wed/Thu/Sun, 4 Fri/Sat (lists3, routes from Nos. 1-27 excluded), a hint caps the score at 600, Hard practice.
+  Daily Voyage: pin points 25·exp(-km/290) (Saturday 175), the last stop the hardest (H4), closer Bigger pairs, more
+  Crossing options on easy days, Logbook single-date events with closer gaps. Atlas: depth takes turns by number (No. % 3:
+  1 area, 2 coastline from the CIA World Factbook with landlocked deepest, 0 largest city); shallowest answer 0; Kosovo (Pristina 204,925, Kosovo Agency of Statistics 2024 census; area 10,905
+  sq km, Britannica) joins from No. 28. Ballast: Voyages have 3 hearts per level; Daily deck 16 px narrower (since 0.15.89 it follows the day, see the top), loads of
+  5+ carry one fewer (line scaled), six choices from level 3, a wrong name -5 (save.run.wrong), Saturday one overboard.
+- 0.15.88 fixes after its first suite and the read-only review (workflow wf_eb12db96-cb1, findings against 3e355c4):
+  Ballast saves the wrong-name count with the run, the Saturday spare is 1 (it was NaN), the load that drops a country
+  keeps the line above the tallest piece and avoids sets an earlier day used, Continue cannot fire twice, the end card
+  shows the -5s. Atlas deck no longer repeats within 20 days after Kosovo joined (wa() deals without XK, then adds it
+  where it fits; the near-tie rule ignores XK); Kosovo has phone/currency/driving facts (MxPF); a right answer at 0
+  shows as right; the answer map is 120 px on screens under 700 px high. Mystery: compact clue cards so a phone keeps
+  the board on one screen; one mode counts as played today again for streak warnings and copied results (Done today
+  still needs both); the weekday label changes from No. 28 only; Quick copy no longer promises one clue or a fixed 200.
+  Antarctica is drawn as it is on whole-world maps (the 180° unwrap skipped it). Daily Voyage: a Voyage stop always has
+  four real choices (No. 89 had a window with three), Saturday Logbook gaps 2 to 8 years. Copy: Crossings Saturday and
+  par from No. 28, Ballast Saturday and level 3-4 choices, 75 km on phones, "No. N" on the share card, Bigger? schema.
+- Left for the next session (not in 0.15.88):
+  - (0.15.89: done) Mystery country's weekly order keeps every country at least 49 days apart; the Daily Voyage's naming
+    prompts are ordered by difficulty like everything else in its plan; archive replays keep their own day's rules; the
+    six choices fit a 375x667 phone (tested).
+  - Atlas trick-prompt audit (no prompt whose answer list misleads) not done; the scorecard detail was not available.
+  - (0.15.89: done as measurements) The Monday, Wednesday and Saturday comparison for every game is in review/difficulty.md,
+    "The steeper week, measured"; `node tools/difficulty.js` prints it again.

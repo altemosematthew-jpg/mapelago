@@ -3,6 +3,7 @@
 // that iOS keeps (canvas backing at most 4.2 million pixels each and 8 million in all, map path data under 450 KB, and no
 // hatch texture on a 3x screen; every visible canvas at least as large as it shows). Crossings is played through and its Share image opened; every game draws its share card.
 // Run: node tests/iphone.js   (needs Playwright's WebKit: npx playwright install webkit && npx playwright install-deps webkit)
+process.env.TZ = "UTC"; // the tests count days in UTC, whatever the machine's own timezone (set before the browser starts)
 const { webkit, devices } = require("playwright"); const start = require("./server.js");
 const DAY = 20;
 const PAGES = [
@@ -12,7 +13,7 @@ const PAGES = [
 ];
 const CARD = "Mapelago Daily Voyage No. 20 \u{1F422} 78 of 100\n⚓\u{1F9ED}⚓\u{1F30A}\nPin ⚓ · Bigger \u{1F9ED} · Crossing ⚓ · Logbook \u{1F30A}\nFour stops, one voyage. mapelago.com/daily.html";
 (async () => {
-  const srv = await start(), b = require("./stay.js")(await webkit.launch()); let bad = 0; const rows = [];
+  const srv = await start(), b = require("./stay.js")(await webkit.launch(), { stall: 120 }); let bad = 0; const rows = [];
   for (const dev of ["iPhone 13", "iPhone SE"]) {
     for (const [id, f] of PAGES) {
       const ctx = await b.newContext(Object.assign({}, devices[dev], { deviceScaleFactor: 3 }));

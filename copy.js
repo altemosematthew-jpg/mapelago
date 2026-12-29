@@ -14,8 +14,8 @@ window.MXCOPY = {
   "biggercity": "Ten pairs, one minute. Can you beat my row?"
  },
  "cards": {
-  "city": "Guess the city, or switch to the country: slide tiles for clues, then pin it.",
-  "country": "Guess the country: slide tiles for clues, then pin it on the map.",
+  "city": "One clue, five pins: find today's city, or today's country.",
+  "country": "One clue, five pins: find today's country.",
   "bigger": "Cities by people, countries by land: tap the bigger one. Ten pairs.",
   "bigcountry": "Which covers more land? Ten pairs, closer as you go.",
   "voyage": "Ten islands of trivia. Keep your points or sail on.",

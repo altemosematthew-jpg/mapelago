@@ -12,6 +12,11 @@
   var POOLS = [1, 2, 3, 4, 5].map(function (t) { return P.filter(function (p) { return !p.lm && p.tier === t; }).map(function (p) { return p.i; }); });
   var LPOOLS = [1, 2, 3].map(function (d) { return P.filter(function (p) { return p.lm && !p.pack && p.diff === d; }).map(function (p) { return p.i; }); });
   var LM_FROM = 14; // Nos. 1 to 13 stay exactly as they were
+  // Sao Paulo, Krakow and Gdansk are in both lists (cities, landmarks), spelled with and without accents: from the start of the
+  // steeper week a place asked under one spelling rests under the other too (0.15.90)
+  var TWIN = {}, STEEP = (window.MXS && MXS.steep) || 52;
+  (function () { var at = {}; P.forEach(function (p) { var k = p.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "") + "|" + p.country; if (at[k] === undefined) at[k] = p.i; else { TWIN[p.i] = at[k]; TWIN[at[k]] = p.i; } }); })();
+  function rest(i, d) { last[i] = d; if (d >= STEEP && TWIN[i] !== undefined) last[TWIN[i]] = d; }
   var MYST = window.DR_MYSTERY || [];
   var $ = function (s) { return document.querySelector(s); };
 
@@ -72,7 +77,7 @@
           var lp = (d >= PACK_FROM ? LPOOLS2 : LPOOLS)[lmAt[t].df], LL = lp.length, lk = Math.floor(lmAt[t].k * LL), lc = -1;
           for (var jj = 0; jj < LL && lc < 0; jj++) { var c = lp[(lk + jj) % LL]; if (last[c] === undefined || d - last[c] > (d >= NR ? Math.max(GAP, LL - 3) : GAP)) lc = c; }
           if (lc < 0) lc = lp[lk];
-          last[lc] = d; pick.push(lc); continue;
+          rest(lc, d); pick.push(lc); continue;
         }
         var pool = POOLS[d >= HARD_FROM ? TIERS[(d + 5) % 7][t] - 1 : t], L = pool.length, k = Math.floor(r() * L), chosen = -1;
         for (var pass = 0; pass < 2 && chosen < 0; pass++)
@@ -83,7 +88,7 @@
             chosen = p.i; break;
           }
         if (chosen < 0) chosen = pool[k];
-        last[chosen] = d; used[P[chosen].country] = 1; pick.push(chosen);
+        rest(chosen, d); used[P[chosen].country] = 1; pick.push(chosen);
       }
       sched.push(pick);
     }
@@ -158,7 +163,7 @@
       var pts = [];
       r.forEach(function (ai, k) { var a = ai < 0 ? arcs[~ai].slice().reverse() : arcs[ai]; (k ? a.slice(1) : a).forEach(function (p) { pts.push(p); }); });
       // break the ring where it jumps across the date line, so no stripe crosses the map
-      // 0.15.87 (iPhone memory): points closer than the map can show are dropped (0.25 degrees on the world map, under a
+      // 0.15.88 (iPhone memory): points closer than the map can show are dropped (0.25 degrees on the world map, under a
       // pixel at its closest zoom; 0.02 on the detailed map), which more than halves the path
       var d = "", prev = null, kept = null, tol = detailAsked ? 0.02 : 0.25, dp = detailAsked ? 2 : 1;
       if (!detailAsked) { var x0 = 999, x1 = -999, y0 = 999, y1 = -999; pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); if (x1 - x0 < 0.2 && y1 - y0 < 0.2) return ""; } // an islet too small to see
