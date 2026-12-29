@@ -23,35 +23,41 @@ jobs:
         run: |
           npm i --silent --prefix "$RUNNER_TEMP/pw" playwright@1.63.0 && "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium > /dev/null
           PLAYWRIGHT_AT="$RUNNER_TEMP/pw" node web-tests/run.mjs site
-  mac: # four Macs at once, so one slow simulator doesn't hold up the rest
-    strategy: { fail-fast: false, matrix: { part: [iPhone, small iPhone, iPad, store] } }
-    name: ${{ matrix.part }}
+  mac: # one Mac for everything: GitHub rarely has four free at once, and gives up on a job that waits 15 minutes
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v5
       - name: Build
+        id: build
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
           tools/ci.sh project; tools/ci.sh build
       - name: Test on an iPhone
-        if: matrix.part == 'iPhone'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: tools/ci.sh test "iPhone 17 Pro Max"
-      - name: Test on a small iPhone with iOS 18
-        if: matrix.part == 'small iPhone'
-        run: tools/ci.sh test "iPhone SE (3rd generation)" 18 "MapelagoTests/PageTests MapelagoUITests"
-      - name: Test on an iPad
-        if: matrix.part == 'iPad'
-        run: tools/ci.sh test "iPad Pro 13-inch (M5)" "" "MapelagoTests/PageTests MapelagoUITests"
-      - name: Build it the way Apple gets it
-        if: matrix.part == 'store'
-        run: tools/ci.sh release
-      - name: Store pictures
-        if: matrix.part == 'store'
+      - name: Store pictures, iPhone
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: true
-        timeout-minutes: 35
+        timeout-minutes: 15
+        run: tools/shots.sh "iPhone 17 Pro Max" iphone
+      - name: Test on an iPad
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: tools/ci.sh test "iPad Pro 13-inch (M5)" "" "MapelagoTests/PageTests MapelagoUITests"
+      - name: Store pictures, iPad
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 25
+        run: tools/shots.sh "iPad Pro 13-inch (M5)" ipad
+      - name: Keep the pictures
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: true
         run: |
-          tools/shots.sh "iPhone 17 Pro Max" iphone
-          tools/shots.sh "iPad Pro 13-inch (M5)" ipad
           cd out/shots && for f in */*.png; do sips -s format jpeg -s formatOptions 92 "$f" --out "${f%.png}.jpg" >/dev/null; done && mkdir ../pub && cp -R iphone ipad ../pub/ && rm -f ../pub/*/*.png
           cd ../pub && cp -R ../../Mapelago.xcodeproj . && git init -q -b ios-app-pictures && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Store pictures from $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-app-pictures
+      - name: Test on a small iPhone with iOS 18
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: tools/ci.sh test "iPhone SE (3rd generation)" 18 "MapelagoTests/PageTests MapelagoUITests"
+      - name: Build it the way Apple gets it
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: tools/ci.sh release
