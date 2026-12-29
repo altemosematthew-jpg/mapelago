@@ -6,8 +6,9 @@ iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scor
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
 ## 0.15.92 (24 to 29 December 2026): richer pictures in every game, on top of 0.15.91. Start here, then read the two sections below
-**Status, 29 December: finished and reviewed. The full suite, iphone.js included, runs on this very commit; its result stands in the RELEASE
-READY report. It goes live only with Matthew's OK.** Best before Monday 4 January: one flaw it mends (Ballast's "Next" box lying over the
+**Status, 29 December: RELEASE READY is 09b5b32, reported to Matthew; it goes live only with Matthew's OK.** The full suite passed on that commit:
+run.js 1,381, history.js 81, iphone.js 22, repeat.js 10 of 10, screen.js clean on the day itself and on Nos. 54, 57 and 60. What came after it
+on the branch is notes only. Best before Monday 4 January: one flaw it mends (Ballast's "Next" box lying over the
 waiting country) shows on levels of the steeper week that starts then.
 Matthew, 24 December: "can you also look at making the game look even better and maybe look at making graphics even better".
 The same Ink & Lantern style, drawn in more depth. Only the standard look changes; the other five looks were compared screen by
@@ -83,6 +84,11 @@ with that name on a tag.
 - Known and left: at 3x in software drawing Ballast makes 32 to 35 frames a second against 40 to 42 before; at the suite's own setting it
   is level with 0.15.91. On a phone slowed 4 times Crossings and Ballast are ready 0.2 to 0.3 s later than before,
   and while Mystery's zoomed map is flicked about quickly 12 to 14 % of it is bare sea (9 % before), but no frame takes longer than 50 ms (67 to 133 before).
+- For the next release, all of it on the live site too: Ballast and Bigger? say "the Czechia" (`tn` in ballast.js and `the()` in bigger.js look
+  for "Czech", meant for "Czech Republic"); on a 375 px phone Nagoya, the Daily Voyage's pin on No. 61, lies under the map's "−" button, so
+  that pin needs a zoom or a drag first; held sideways, "Lock in my pin" is below the screen, and the help of Atlas and Ballast opens
+  at its foot; the picture shared after one of Ballast's
+  voyages names neither the voyage nor the score, and its seal is empty.
 - Seven reviewers (agents) compared the release with 0.15.91; the weekly usage limit stopped them on 24 December before their last
   round. Three more looked at it on 29 December: the painter that works in steps, a week of play on small phones, and what changes for
   people who already play. The last one found no changed rule, puzzle, score, save, streak or shared text: 36 of 36 rounds begun on
