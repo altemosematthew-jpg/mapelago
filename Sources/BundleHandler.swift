@@ -37,7 +37,10 @@ final class BundleHandler: NSObject, WKURLSchemeHandler {
         let url = task.request.url!
         // The files are small and local, so each is answered at once; a task can't be cancelled halfway.
         guard let file = Self.file(for: url), let data = try? Data(contentsOf: file) else {
-            task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/plain"])!)
+            // A page the app doesn't have (the website has more than the app) leads back to the games; anything else is simply missing.
+            let isPage = url.pathExtension.isEmpty || url.pathExtension == "html"
+            task.didReceive(HTTPURLResponse(url: url, statusCode: isPage ? 200 : 404, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/html; charset=utf-8"])!)
+            if isPage { task.didReceive(Data("<!doctype html><script>location.replace('/index.html')</script>".utf8)) }
             task.didFinish()
             return
         }

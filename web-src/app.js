@@ -120,6 +120,7 @@
       '<a href="school.html"><span class="ic ink-ic" aria-hidden="true"><img src="ink/art/reckoning.svg" alt="" width="60" height="42"></span><b>Map School</b><span>Learn every country: its name, its place, its capital.</span><span class="mxa-tag">' + (known ? known + " of 194 known" : "South America is free") + "</span></a>" +
       '<a href="past.html"><span class="ic ink-ic" aria-hidden="true"><img src="ink/art/history.svg" alt="" width="60" height="42"></span><b>Past days</b><span>Every puzzle since No. 1, one day at a time.</span><span class="mxa-tag">' + n.toLocaleString("en-US") + " puzzles</span></a></nav></div>");
     var foot = D.querySelector(".app footer"); foot.parentNode.insertBefore(more, foot);
+    W.addEventListener("load", function () { setTimeout(function () { var n = D.querySelector("#inkTbc"); if (n) more.parentNode.insertBefore(n, more); }, 60); }); // "5 games to play today" belongs to today's games
     D.querySelector(".top").appendChild(el('<a class="mxa-gear" href="settings.html" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></a>'));
   }
   function ribbon() {

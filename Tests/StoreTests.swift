@@ -13,6 +13,13 @@ final class StoreTests: XCTestCase {
         session.resetToDefaultState()
         session.disableDialogs = true
         session.clearTransactions()
+        // The test before this one may have left a purchase that takes a moment to clear.
+        for _ in 0..<50 {
+            var left = false
+            for await _ in Transaction.currentEntitlements { left = true }
+            if !left { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
     }
 
     override func tearDown() async throws { session.clearTransactions() }

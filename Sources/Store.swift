@@ -48,6 +48,9 @@ final class Store: ObservableObject {
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let t) = entitlement, t.productID == Self.plusID, t.revocationDate == nil { owned = true }
         }
+        #if DEBUG
+        if memory.bool(forKey: "pretendPlus") { owned = true } // the store pictures: -pretendPlus YES
+        #endif
         plus = owned
         memory.set(owned, forKey: "plus")
     }

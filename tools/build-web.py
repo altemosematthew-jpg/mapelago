@@ -11,6 +11,13 @@ APP = pathlib.Path(__file__).resolve().parent.parent; SITE = pathlib.Path(sys.ar
 PAGES = ["index.html", "daily.html", "crossings.html", "ballast.html", "fathoms.html", "city.html", "country.html", "games/index.html", "how-to-play/index.html", "about/index.html"]
 LEAVE = ("analytics.js", "manifest.webmanifest", "sw.js", "icon-180.png", "offline.html")   # never in the app
 
+# sentences that make no sense inside an app
+WORDS = [
+    (' The Logbook\'s first 22 days, eight questions each, are still open: <a href="history.html#past-22">past logbooks</a>.', "", "daily.html"),
+    ("with no account and nothing to install", "with no account", "games/index.html"),
+    ("with no account and nothing to install", "with no account", "how-to-play/index.html"),
+]
+
 shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir()
 want, seen = list(PAGES), set()
 def local(base, ref):
@@ -22,6 +29,10 @@ def page(rel, s):
     s = re.sub(r'\s*<script[^>]*src="[^"]*analytics\.js[^"]*"[^>]*></script>', "", s)
     s = re.sub(r'\s*<script type="application/ld\+json">.*?</script>', "", s, flags=re.S)
     s = re.sub(r'\s*<(?:meta|link)[^>]*(?:property="og:|name="twitter:|rel="canonical"|rel="manifest"|rel="apple-touch-icon"|rel="icon")[^>]*>', "", s)
+    for old, new, where in WORDS:
+        if rel == where:
+            assert old in s, f"{rel} no longer says: {old}"   # the website changed its words: look at them again
+            s = s.replace(old, new)
     m = re.search(r"<meta charset=[^>]*>", s); assert m, rel
     # the style layer goes last in the head, so it can hide what the page shows; the script goes first, before any other
     s = s[:m.end()] + f'\n<script src="{up}app.js"></script>' + s[m.end():]

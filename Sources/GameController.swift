@@ -168,13 +168,6 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         if action.navigationType == .linkActivated || action.targetFrame?.isMainFrame == true { leave(to: url) }
     }
 
-    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void) {
-        if response.isForMainFrame, (response.response as? HTTPURLResponse)?.statusCode == 404 {
-            decisionHandler(.cancel) // a page the app doesn't have: back to the games
-            webView.load(URLRequest(url: BundleHandler.home))
-        } else { decisionHandler(.allow) }
-    }
-
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = action.request.url { leave(to: url) }
         return nil

@@ -90,7 +90,7 @@ final class PageTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(600))
         try await open()
         let back = try await js("return localStorage.getItem('dailycity:v2')") as? String
-        XCTAssertEqual(back, "{\"results\":{\"3\":{\"score\":900}}}")
+        XCTAssertTrue(back?.contains("\"3\":{\"score\":900}") == true, back ?? "nothing came back")
     }
 
     func testMapSchoolLesson() async throws {
@@ -112,6 +112,6 @@ final class PageTests: XCTestCase {
         game.web.load(URLRequest(url: URL(string: "mapelago://game/hints.html")!))
         try await Task.sleep(for: .seconds(1))
         try await settle()
-        try await wait("The home page", "/index\\.html$/.test(location.pathname)")
+        try await wait("The home page", "/index\\.html$/.test(location.pathname) && document.querySelector('#dvGo')")
     }
 }

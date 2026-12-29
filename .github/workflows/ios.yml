@@ -3,30 +3,33 @@ on:
   push:
     branches: [ios-app]
 permissions:
-  contents: read
+  contents: write # only to keep the store pictures on their own branch
 concurrency:
   group: ios-app
   cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Newest Xcode
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
           tools/ci.sh project
       - name: Build
         run: tools/ci.sh build
+      - name: Store pictures
+        run: |
+          tools/shots.sh "iPhone 17 Pro Max" iphone
+          tools/shots.sh "iPad Pro 13-inch (M5)" ipad
+          cd out/shots && for f in */*.png; do sips -s format jpeg -s formatOptions 92 "$f" --out "${f%.png}.jpg" >/dev/null; done && mkdir ../pub && cp -R iphone ipad ../pub/ && rm -f ../pub/*/*.png
+          cd ../pub && cp -R ../../Mapelago.xcodeproj . && git init -q -b ios-app-pictures && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Store pictures from $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-app-pictures
       - name: Test on an iPhone
         run: tools/ci.sh test "iPhone 17 Pro Max"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: results
-          retention-days: 14
-          path: |
-            out
-            !out/result.xcresult
-            Mapelago.xcodeproj
+      - name: Test on a small iPhone with iOS 18
+        run: tools/ci.sh test "iPhone SE (3rd generation)" 18 "MapelagoTests/PageTests MapelagoUITests"
+      - name: Test on an iPad
+        run: tools/ci.sh test "iPad Pro 13-inch (M5)" "" "MapelagoTests/PageTests MapelagoUITests"
+      - name: Build it the way Apple gets it
+        run: tools/ci.sh release
