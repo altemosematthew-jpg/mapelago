@@ -4,16 +4,20 @@ on:
     branches: [ios-app]
 permissions:
   contents: read
+concurrency:
+  group: ios-app
+  cancel-in-progress: true
 jobs:
   probe:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - name: What this Mac has
+      - uses: actions/checkout@v4
+      - name: What this machine has
         run: |
-          sw_vers
-          ls /Applications | grep -i xcode
-          xcodebuild -version
-          xcrun simctl list devices available | head -60
-          which xcodegen || brew list --versions xcodegen || true
+          uname -a
+          if command -v xcodebuild; then sw_vers; ls /Applications | grep -i xcode; xcodebuild -version; xcrun simctl list devices available | head -60; which xcodegen || brew list --versions xcodegen || true; fi
