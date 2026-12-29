@@ -114,4 +114,18 @@ final class PageTests: XCTestCase {
         try await settle()
         try await wait("The home page", "/index\\.html$/.test(location.pathname) && document.querySelector('#dvGo')")
     }
+
+    /// iOS can end a page's process at any time to free memory. The player gets the page back, never an empty screen.
+    func testAnEmptyScreenNeverStays() async throws {
+        game = GameController(store: Store(memory: memory))
+        game.saves = saves
+        window.rootViewController = game // starts opening its first page
+        game.web.stopLoading() // and is stopped before anything has come
+        game.webViewWebContentProcessDidTerminate(game.web)
+        try await wait("The home page, after a false start", "document.querySelector('#dvGo')")
+        try await go("crossings.html")
+        game.webViewWebContentProcessDidTerminate(game.web)
+        try await settle()
+        try await wait("The same page again", "/crossings\\.html$/.test(location.pathname)&&document.body.innerText.length>60")
+    }
 }

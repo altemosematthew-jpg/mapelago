@@ -50,8 +50,20 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         tellNextPages()
         // The App Store's answer can arrive while a page is open (a restored purchase, a refund, the price).
         watch.append(store.objectWillChange.sink { [weak self] _ in DispatchQueue.main.async { self?.stateChanged() } })
-        web.load(URLRequest(url: startPage))
+        open()
     }
+
+    /// Opens the first page. Now and then a web view starts without a word and shows nothing (a phone short of memory);
+    /// nobody should be left looking at an empty screen, so it is asked again until a page has come.
+    private var pageCame = false
+    private func open(tries: Int = 4) {
+        web.load(URLRequest(url: startPage))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            if let self, !self.pageCame, tries > 1 { self.open(tries: tries - 1) }
+        }
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { pageCame = true }
 
     private var startPage: URL {
         #if DEBUG
@@ -178,7 +190,10 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         UIApplication.shared.open(url)
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+    /// iOS ended the page's process, usually to free memory. A page that had come is opened again; if none had, the first one is.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if webView.backForwardList.currentItem == nil { pageCame = false; open() } else { webView.reload() }
+    }
 
     #if DEBUG
     // For the store pictures: -first "script" runs on the first page, then -page opens again and -then "script" runs there.
