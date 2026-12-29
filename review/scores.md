@@ -87,3 +87,15 @@ Real players' scores are the test of all of these.
 **29 December 2026:** the build that goes live starts the steeper week on No. 52 (Monday 4 January 2027) instead of No. 45, because the
 OK came after 28 December. Crossings' finish fits a small phone on every day again. Nothing else about the games changed, so no score moves. The first Monday's Mystery country is hard for the
 modelled players (review/playthrough.md); over twelve weeks Mondays are still its easiest day.
+
+## 0.15.92: richer pictures (my own judgement; no player data). Only the art and the feel move: rules, puzzles and scores are the same
+| Game | 0.15.91 | 0.15.92 | What is new, and what still holds it back |
+|---|---|---|---|
+| Home page | 9.0 | 9.1 | the voyage as a chart with its ship, new game pictures, a "Done" stamp on what is finished |
+| Daily Voyage | 9.1 | 9.2 | pins on an inked sea chart, the four stops as a strip with a ship that sails on; Thursday to Sunday sit below the 60% target |
+| Crossings | 9.1 | 9.2 | the finished route is inked over the map, country by country; a full 1,000 is still common early in the week |
+| Mystery | 9.1 | 9.2 | an inked world that opens twice as fast and fills in while it is swiped, its button in sight on every small phone; hard city days still ask for places few people know |
+| Atlas | 9.1 | 9.2 | the answers hang in the deep and the lead goes down to yours; it is still a typing game |
+| Ballast | 8.9 | 9.1 | a wooden ship at sea instead of flat shapes, and nothing covers a small country; the tilt on hard levels is still drawn, not physical, and a phone that draws in software makes fewer frames a second than before |
+
+Real players' scores are the test of all of these.

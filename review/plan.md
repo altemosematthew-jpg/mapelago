@@ -6,10 +6,14 @@ iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scor
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
 ## 0.15.92 (24 to 29 December 2026): richer pictures in every game, on top of 0.15.91. Start here, then read the two sections below
-**Status, 29 December: pushed so that nothing is lost. The last review and the full suite are still to run: not RELEASE READY yet.**
+**Status, 29 December: finished and reviewed. The full suite, iphone.js included, runs on this very commit; its result stands in the RELEASE
+READY report. It goes live only with Matthew's OK.** Best before Monday 4 January: one flaw it mends (Ballast's "Next" box lying over the
+waiting country) shows on levels of the steeper week that starts then.
 Matthew, 24 December: "can you also look at making the game look even better and maybe look at making graphics even better".
 The same Ink & Lantern style, drawn in more depth. Only the standard look changes; the other five looks were compared screen by
-screen with 0.15.91 and are the same. No rule, puzzle, score, save or share text changes, so nothing needs a start day.
+screen with 0.15.91 and are the same, but for the side of Ballast's "Next" box and its reworded line, Mystery's map sheet on small and
+sideways phones (all below), and the browser bar, dark until the page's script runs. No rule, puzzle, score, save or share text changes,
+so nothing needs a start day.
 One wording change: Ballast's instructions say "load line" where they said "dashed line", because the line is now a flagged rope
 with that name on a tag.
 - **Maps are inked sea charts** (chart.js, new, about 13 KB, loaded after the map data and only where a map shows): dark coast, pale
@@ -21,38 +25,45 @@ with that name on a tag.
 - **Home page and pictures** (tools/ink-art.py, tools/inkpen.py, tools/inkscene.py bake them; a second run gives the same files): the Daily
   Voyage's chart with its ship, thirteen new game pictures, a "Done" stamp on a finished game.
 - **Finishes** (finish.js, new, loaded late): Crossings inks the finished route over its map and still names every other guess in sight
-  (small, on their own countries, or tied to them by a line); every finish has a worn rubber stamp and a rank tag. The Daily Voyage's
+  (small, on their own countries, or tied to them by a line); every finish has a worn rubber stamp; Atlas's rank and Mystery's points stand on a tag. The Daily Voyage's
   four stops are a strip of sea chart with a ship that sails on with you. On a desktop Crossings' result stands above the list of
   guesses, so the stamp and "Copy result" are in view. The route goes on drawing itself when a phone's keyboard closes meanwhile.
 - **Atlas** hangs its answers in the deep (tools/ink-sea.py: ink/deep.svg, boat.svg, marks.svg, sounding.svg); emoji on the pages are inked
   drawings (tools/ink-kit.py), while the characters stay for screen readers and copying.
 - **Share pictures**: the Daily Voyage's sea, Crossings' own chart of the day with only its two ends named (`MX_SHARE_CHART` in
   crossings.html), Atlas's soundings over the deep, Ballast's ship. Mystery shows the player's own pins on a strip, one stone per pin by
-  how hot it was, never the way or the distance.
+  how hot it was, never the way; after a loss it names the closest distance, as the shared text always has.
 - **Files**: every drawing in ink/ is fetched with the release number in its address (`inkPic` in site.js, `?v=` in ink.css, sw.js and
   fathoms.html; build.sh bumps them), so nobody sees a saved old picture after a release. A page whose ink.css fails to load is plain
   but whole: what hides or places a new drawing is in the page itself (checks W19J and W19K).
-- **Link previews** (the picture a chat app shows for a link): twelve of the thirteen were still the white cards of November. All are drawn in
-  the inked style now by tools/og.js (`og-*.jpg`, 1200 by 630, under 70 KB). The old `og-*.png` stay for links already posted.
+- **Link previews** (the picture a chat app shows for a link): ten of the twelve were still the white cards of November, and Mystery city
+  had none of its own. All thirteen are drawn in the inked style now by tools/og.js (`og-*.jpg`, 1200 by 630, under 70 KB). The old `og-*.png` stay for links already posted.
 - **Browser bar and the installed app's start screen** are dark from the first moment in the standard look (they were light blue until
   the page's script ran). The app icon is still the light blue turtle: that is the brand, so it is Matthew's decision. A redraw in the
   game's colours is in review/icon-inked.svg (same turtle, same shape); it replaces favicon.svg and icon-180/512/1024.png if he says yes.
 - **Mystery's map sheet fits every phone** (check W19L). On an iPhone SE the lower half of "Drop the pin here" was cut off, and with
   Safari's bars open all of it; at 320 px the world's right edge was cut too. The map now leaves room for its button (`svh`, the
   visible screen, in place of `vh`), and all dialogs are held to the visible screen the same way. On short screens the two zoom
-  buttons stand side by side, off the world. Held sideways, the title, the clues and the button stand beside the map (the button was half
-  or wholly out of sight on every phone held sideways). This holds for all looks.
-- **Mystery's map keeps up with the fingers** (check W19O): after a zoom or a drag it is painted in short steps, the old picture stays until
-  the new one is there, and a newer one replaces it (`paint(canvas, view, when)` in chart.js). On a phone slowed 4 times nothing holds
+  buttons stand side by side, off the world; on low, wide ones (a 360 px phone held sideways) one above the other beside it, or "+" lay
+  on New Zealand. Held sideways, the title, the clues and the button stand beside the map (the button was half
+  or wholly out of sight on every phone held sideways). Left: on the first iPhone SE (320 by 454 with Safari's bars), and at 667 by 287,
+  the year picker lies on the tip of South America until the map is zoomed. When a small phone is turned with the map open, the map fits its frame again (it
+  kept the size of the other way up). This holds for all looks.
+- **Mystery's map keeps up with the fingers** (check W19O): after a zoom or a drag it is painted in short steps, and the old picture stays
+  until the new one is there (`paint(canvas, view, when)` in chart.js). A painting under way is always finished; the next one waits for a
+  rest of 110 ms, or starts at once when the old picture no longer fills the frame (`MxOut`, `MxNext` in city.html and country.html). So
+  while the zoomed map is swiped about, 1.6 % of it is bare sea against 9.2 % on 0.15.91 (one long drag: 0.3 against 7.1 %). On a phone slowed 4 times nothing holds
   the page longer than about 55 ms (in one go it was 150 to 330), and the map opens in 0.3 s against 0.6 s on 0.15.91: the paths
-  that only the other five looks draw with are made when one of them draws.
+  that only the other five looks draw with are made when one of them draws. Picking the standard look on a page opened in another one
+  brings the inked map at once.
 - **Also mended**: the Logbook's answer map coloured wrong options too (7 of 10 on Nos. 18 to 22); it now shows the right one and
   what its note names.
 - **Turning the phone or resizing the window** repaints the Daily Voyage's map, and the pins stay on their spot (they stood 30 degrees off).
   Atlas's answer card gives up the room for its map once, after three seconds, when the map can't be loaded (it changed its layout
   every three seconds). Both in check W19N.
 - **A page in view over midnight** opens the new day only once nobody has touched it for ten minutes, so whoever finishes at 23:58 keeps
-  the result (`MXS.newDay` in site.js, check W19M). A game under way is left alone, as before.
+  the result (`MXS.newDay` in site.js; Mystery has its own copy of the rule, it used to jump at 00:00; check W19M). A game under way is
+  left alone, as before. Atlas keeps its result and says that a new day is here, as before.
 - **In Ballast nothing covers a small country**: animals stand behind the cargo and peep over it, and the ship's mast, lantern and pennant
   pale while a country waits in front of them (`paintMast` and `sc.pale` in ballast.js, check W19N).
 - **The Mystery country picture shows no real land** (`country()` and `nowhere()` in tools/ink-art.py): the first drawing was Madagascar, the
@@ -60,14 +71,22 @@ with that name on a tag.
 - Weight, measured on a first visit: 25 KB more on the home page, 34 to 46 KB on a game page, most of it fetched after the game can be
   played. Every game is still ready in under 1.8 s on slow 4G (limit 2 s).
 - Everything respects reduced motion and stops when it is out of sight or the tab is hidden.
-- Smaller things: the home page's ship stands clear of the countdown (W19O); the link back from an old day has the look's own colour (it
+- Smaller things: the home page's ship stands clear of the countdown (W19O); with enlarged text the "Done" stamp stands below a long name; the link back from an old day has the look's own colour (it
   was the browser's blue); the drawings round Mystery's world keep off its rim and off the year picker.
-- An accessibility checker (axe-core 4.14, 19 screens) finds the same on this release as on 0.15.91. Both findings are old: the Daily
+- An accessibility checker (axe-core 4.14, 19 screens, then 46 less visited ones) finds the same on this release as on 0.15.91. Both findings are old: the Daily
   Voyage's page has no main heading (h1), and the "Next up" link is lower than 24 px.
+- Found by the last review and mended (check W19P): after a wrong answer on a voyage of Ballast the crate that waited was drawn in the
+  country's shape, a style for Mystery's clue tiles made the numbers in How to play's table unreadable, the small map on Mystery's
+  finish cut the head off a pin or the flag that stood at its top, and a guessed Liechtenstein or Monaco lost its name on Crossings'
+  finished map. In Ballast the sign "Load 1 more" now hangs behind the country that waits and beside its "Now", which is left out where it
+  would lie on the sign.
 - Known and left: at 3x in software drawing Ballast makes 32 to 35 frames a second against 40 to 42 before; at the suite's own setting it
-  is level with 0.15.91. On a phone slowed 4 times Crossings and Ballast are ready 0.2 to 0.3 s later than before.
+  is level with 0.15.91. On a phone slowed 4 times Crossings and Ballast are ready 0.2 to 0.3 s later than before,
+  and while Mystery's zoomed map is flicked about quickly 12 to 14 % of it is bare sea (9 % before), but no frame takes longer than 50 ms (67 to 133 before).
 - Seven reviewers (agents) compared the release with 0.15.91; the weekly usage limit stopped them on 24 December before their last
-  round. What they had found until then is settled: mended and listed here, or checked and no fault.
+  round. Three more looked at it on 29 December: the painter that works in steps, a week of play on small phones, and what changes for
+  people who already play. The last one found no changed rule, puzzle, score, save, streak or shared text: 36 of 36 rounds begun on
+  0.15.91 go on, and 63 of 63 copied results are the same. Everything all ten found is settled: mended and listed here, or left as listed here.
 
 ## 29 December 2026: 0.15.91 is live, and the steeper week starts on No. 52 (Monday 4 January 2027)
 - **Live since 04:13 UTC on 29 December**: merge commit eae724a on `main`, the same files as f2f8abd on the branch, on which the full

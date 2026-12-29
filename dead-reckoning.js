@@ -196,7 +196,7 @@
   // 0.15.92: in the standard look the world is an inked sea chart (chart.js) on a canvas over this SVG, which keeps the touches
   var home = view, cv = null;
   function sea(moving) {
-    var X = window.MXChart; if (!X) return false; if (!cv) { cv = document.createElement("canvas"); cv.className = "mx-sheet"; cv.setAttribute("aria-hidden", "true"); svg.parentNode.insertBefore(cv, svg.nextSibling); }
+    var X = window.MXChart; if (!X) return false; if (!cv) { cv = document.createElement("canvas"); cv.className = "mx-sheet"; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none"; cv.setAttribute("aria-hidden", "true"); svg.parentNode.insertBefore(cv, svg.nextSibling); }
     if (!X.live(cv, function (w, h) {
       var k = w / view.w, f = home.w / w; // drawings on the paper round the world; zoomed in, or on a wide map, in its oceans
       return { ax: k, bx: (180 - view.x) * k, ay: -k, by: (90 - view.y) * k, sheet: 1, deco: k < 1.5 ? [] : X.sea, put: home.y / f > -74 ? [] : X.corners(-home.y / f, w, home.h / f + 32, Math.min(home.w / view.w, 1.6), function (a, b) { return [(home.x + a * f - view.x) * k, (home.y + b * f - view.y) * k]; }) };

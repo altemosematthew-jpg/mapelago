@@ -133,7 +133,7 @@
   var ship = null, inked = function () { return !!(window.MXS && MXS.inkOn && MXS.inkOn()); };
   function coin(c) { var o = 'a7.4 7.4 0 1 1 14.8 0a7.4 7.4 0 1 1-14.8 0Z" fill="'; return '<path d="M-8.2 1' + o + '#14110d"/><path d="M-7.4 0' + o + c + '" stroke-width="1.3"/>'; }
   function seal(p) { var k = p >= 20 ? 2 : p >= 8 ? 1 : 0; return coin(SEA[k]) + '<g stroke-width="1.5">' + SIGNS[k] + "</g>"; }
-  function badge(p) { return '<svg class="seal" viewBox="-9 -8.5 18 18" stroke="#14110d" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + mark(p) + '">' + seal(p) + "</svg>"; }
+  function badge(p, w) { return '<svg class="seal" width="' + w + '" height="' + w + '" viewBox="-9 -8.5 18 18" stroke="#14110d" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + mark(p) + '">' + seal(p) + "</svg>"; }
   var SHIP = '<path d="M-10 5C-9 8-7.5 10-5.5 10H6C8.5 9 10 6.5 11.5 4L8 5H-7.5Z" fill="#7a5230"/><path d="M-8 7.2H8.4" stroke="#c08a50" stroke-width=".9"/><path d="M-4 5V-9M4 5V-12" fill="none" stroke-width="1.3"/><path d="M-8.4-6.5Q-4-5-.8-6.5Q.6-2-.8 2.4Q-5 4-8.8 2Q-6.8-2-8.4-6.5ZM.2-9Q5-7 9-9Q11-4 9 1.2Q4.4 3 .8 1.2Q2.6-4 .2-9Z" fill="#F6EEDC"/><path d="M4-12L9.5-13.6L4-15.4Z" fill="#A8442E"/><path d="M-13 11.5q2.2-1.8 4.4 0t4.4 0t4.4 0t4.4 0t4.4 0" fill="none" stroke-opacity=".8"/>';
   function isle(i, top) { var p = '<path d="' + ISLES[i % 2] + '" transform="', lie = "scale(1 " + (i < 2 ? 1 : -1) + ')" '; return p + lie + 'fill="none" stroke="#dfe8d6" stroke-opacity=".38" stroke-width="5.6"/>' + p + "translate(-1.1 1.3) " + lie + 'fill="#5e4520"/>' + p + lie + 'fill="#C9A257" stroke-width="1.2"/><g stroke-width="1">' + SIGHTS[i] + "</g>" + top; }
   function lane(x) { return 21.5 + 2.6 * Math.sin(x / 24.5 + 1.2); }
@@ -355,7 +355,7 @@
     var res = save.results[N], mine = window.MXS && MXS.info ? MXS.info().filter(function (x) { return x.game.id === "daily"; })[0] : null, st = mine || (window.MXS ? MXS.streak(save.results, N) : { cur: 1, best: 1 });
     G.pts = res.pts.slice(0, 4); $("#play").hidden = true; $("#done").hidden = false; chart(); // a finished day opened again shows its marks on the route
     $("#big").textContent = res.score; $("#grid").textContent = res.pts.map(mark).join(" "); var gk = $("#gridKey"); if (!gk) { gk = document.createElement("p"); gk.id = "gridKey"; gk.className = "note"; $("#grid").insertAdjacentElement("afterend", gk); } gk.textContent = "\u2693 20 to 25 points \u00B7 \u{1F9ED} 8 to 19 \u00B7 \u{1F30A} under 8";
-    if (inked()) { $("#grid").innerHTML = res.pts.map(badge).join(""); gk.innerHTML = badge(20) + " 20 to 25 points \u00B7 " + badge(8) + " 8 to 19 \u00B7 " + badge(0) + " under 8"; } // the strip's own marks (0.15.92)
+    if (inked()) { $("#grid").innerHTML = res.pts.map(function (p) { return badge(p, 33); }).join(""); gk.innerHTML = badge(20, 15) + " 20 to 25 points \u00B7 " + badge(8, 15) + " 8 to 19 \u00B7 " + badge(0, 15) + " under 8"; } // the strip's own marks (0.15.92)
     $("#legs").innerHTML = res.pts.map(function (p, i) { return '<li style="--p:' + p * 4 + '%">' + LEGS[i].name + ": " + p + " of 25</li>"; }).join("");
     $("#shareText").textContent = shareText();
     var best = Math.max.apply(null, Object.keys(save.results).map(function (k) { return save.results[k].score; })), y = save.results[N - 1];

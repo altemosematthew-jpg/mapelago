@@ -86,7 +86,11 @@
     var u = Math.max((b[2] - b[0]) / (cw - (cw < 450 ? 68 : 112)), (b[3] - b[1]) / (ch - (ch < 200 ? 30 : 88)), 13 / cw), mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
     var W = { view: { lon0: o.view.lon0, k: o.view.k, box: [mx - cw * u / 2, my - ch * u / 2, mx + cw * u / 2, my + ch * u / 2] } }, go = [], el = null, D = null;
     // the other guesses in the picture: each keeps its name, at the roomiest place you can see of it
-    var also = function (c) { if (!M.geom(c.id)) return null; var r = land(c.id), b = within(bounds(flat(r)), W.view.box), g = b[0] < b[2] && b[1] < b[3] && squares(r, b), m = g && Math.max.apply(0, g.room); return m > 0 ? { name: c.name, at: g.at(g.room.indexOf(m)) } : null; };
+    // (Liechtenstein and Monaco are lines without a width in the map data: they get it at their middle, if all of them is in sight)
+    var also = function (c) {
+      if (!M.geom(c.id)) return null; var r = land(c.id), a = bounds(flat(r)), b = within(a, W.view.box), g = b[0] < b[2] && b[1] < b[3] && squares(r, b), m = g ? Math.max.apply(0, g.room) : 0;
+      return m > 0 ? { name: c.name, at: g.at(g.room.indexOf(m)) } : a.join() === b.join() ? { name: c.name, at: [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2] } : null;
+    };
     W.make = function (path) { D = draw(o, W.view.box, u, cw, ch, pts, path, bounds(flat(rings[n])), (o.also || []).map(also).filter(Boolean)); };
     W.show = function () { o.box.insertAdjacentHTML("beforeend", D.svg); el = o.box.lastChild; };
 
