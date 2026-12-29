@@ -8,16 +8,25 @@ concurrency:
   group: ios-app
   cancel-in-progress: true
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: What this machine has
+      - name: Newest Xcode
         run: |
-          uname -a
-          if command -v xcodebuild; then sw_vers; ls /Applications | grep -i xcode; xcodebuild -version; xcrun simctl list devices available | head -60; which xcodegen || brew list --versions xcodegen || true; fi
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+          tools/ci.sh project
+      - name: Build
+        run: tools/ci.sh build
+      - name: Test on an iPhone
+        run: tools/ci.sh test "iPhone 17 Pro Max"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          retention-days: 14
+          path: |
+            out
+            !out/result.xcresult
+            Mapelago.xcodeproj

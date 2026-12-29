@@ -1,0 +1,19 @@
+{
+  "appPolicies" : { "eula" : "", "policies" : [ { "locale" : "en_US", "policyText" : "", "policyURL" : "" } ] },
+  "identifier" : "4D4150454C41474F",
+  "nonRenewingSubscriptions" : [ ],
+  "products" : [
+    {
+      "displayPrice" : "6.99",
+      "familyShareable" : true,
+      "internalID" : "6900000001",
+      "localizations" : [ { "description" : "Map School and every past day", "displayName" : "Mapelago Plus", "locale" : "en_US" } ],
+      "productID" : "com.mattaltemose.mapelago.plus",
+      "referenceName" : "Mapelago Plus",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_failTransactionsEnabled" : false, "_locale" : "en_US", "_storefront" : "USA", "_storeKitErrors" : [ ] },
+  "subscriptionGroups" : [ ],
+  "version" : { "major" : 4, "minor" : 0 }
+}

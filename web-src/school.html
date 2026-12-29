@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD:Map School}}
+</head>
+<body class="mxa-page">
+<div class="app">
+  <header class="top">
+    <a class="mxa-back" href="./" aria-label="Back to the games"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="mark"><div class="name"><p class="word">Map School</p><span class="no">Every country, one region at a time</span></div></div>
+  </header>
+  <main id="home">
+    <div class="ms-world"><canvas id="msWorld" role="img" aria-label="World map: the countries you know are gold"></canvas></div>
+    <p class="ms-count" id="count"></p>
+    <button class="act" id="go" type="button"></button>
+    <h2 class="sec">Regions</h2>
+    <ul class="ms-list" id="list"></ul>
+    <p class="mxa-note">Each country has three steps: name it, find it, and its capital. Steps come back after 1, 3, 7, 21 and 60 days, so they stay learned.</p>
+  </main>
+  <main id="lesson" hidden>
+    <div class="ms-top"><button class="mxa-back" id="quit" type="button" aria-label="Leave the lesson"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><ol class="ms-dots" id="dots"></ol></div>
+    <h1 class="ms-ask" id="ask" aria-live="polite"></h1>
+    <div class="ms-map"><canvas id="msMap" role="img"></canvas><div class="ms-zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div></div>
+    <div class="ms-opts" id="opts"></div>
+    <p class="ms-say" id="say" role="status"></p>
+    <button class="act" id="next" type="button">Next</button>
+  </main>
+  <main id="end" class="ms-end" hidden>
+    <h2 id="endH"></h2>
+    <p id="endLine"></p>
+    <p class="ms-count" id="endAll"></p>
+    <div id="endNewH" hidden><b>New countries you know</b><ul class="ms-new" id="endNew"></ul></div>
+    <button class="act" id="endNext" type="button"></button>
+    <button class="act plain" id="endShare" type="button">Share</button>
+    <button class="act plain" id="endHome" type="button">All regions</button>
+  </main>
+</div>
+<script src="site.js"></script>
+<script src="world-lite.js"></script>
+<script src="school-data.js"></script>
+<script src="school.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+import StoreKit
+import StoreKitTest
+import XCTest
+@testable import Mapelago
+
+/// Buys, restores and refunds Mapelago Plus against Apple's own test store on the simulator.
+@MainActor
+final class StoreTests: XCTestCase {
+    var session: SKTestSession!
+
+    override func setUp() async throws {
+        session = try SKTestSession(configurationFileNamed: "Mapelago")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+    }
+
+    override func tearDown() async throws { session.clearTransactions() }
+
+    private func fresh() -> Store { Store(memory: UserDefaults(suiteName: UUID().uuidString)!) }
+
+    private func wait(_ what: String, until done: () -> Bool) async throws {
+        for _ in 0..<80 { if done() { return }; try await Task.sleep(for: .milliseconds(100)) }
+        XCTFail(what + " never happened")
+    }
+
+    func testPriceBuyAndRememberOffline() async throws {
+        let memory = UserDefaults(suiteName: UUID().uuidString)!, store = Store(memory: memory)
+        await store.start()
+        XCTAssertFalse(store.plus)
+        XCTAssertEqual(store.price, "$6.99")
+        let r = await store.buy(from: nil)
+        XCTAssertEqual(r["plus"] as? Bool, true, "\(r)")
+        XCTAssertTrue(store.plus)
+        XCTAssertTrue(Store(memory: memory).plus, "Plus should be on at once the next time the app opens")
+    }
+
+    func testAnotherInstallFindsThePurchase() async throws {
+        try await session.buyProduct(identifier: Store.plusID)
+        let store = fresh()
+        await store.start()
+        XCTAssertTrue(store.plus)
+    }
+
+    func testARefundTakesPlusBack() async throws {
+        let store = fresh()
+        await store.start()
+        _ = await store.buy(from: nil)
+        XCTAssertTrue(store.plus)
+        let bought = try XCTUnwrap(session.allTransactions().first)
+        try session.refundTransaction(identifier: UInt(bought.identifier))
+        try await wait("The refund") { !store.plus }
+    }
+
+    func testACancelledOrFailedPurchaseChangesNothing() async throws {
+        let store = fresh()
+        await store.start()
+        try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase)
+        let r = await store.buy(from: nil)
+        XCTAssertFalse(store.plus)
+        XCTAssertEqual(r["plus"] as? Bool, false)
+        try await session.setSimulatedError(nil, forAPI: .purchase)
+    }
+
+    func testAskToBuyWaitsThenOpens() async throws {
+        session.askToBuyEnabled = true
+        let store = fresh()
+        await store.start()
+        let r = await store.buy(from: nil)
+        XCTAssertEqual(r["pending"] as? Bool, true, "\(r)")
+        XCTAssertFalse(store.plus)
+        let waiting = try XCTUnwrap(session.allTransactions().first)
+        try session.approveAskToBuyTransaction(identifier: UInt(waiting.identifier))
+        try await wait("The approval") { store.plus }
+    }
+}
