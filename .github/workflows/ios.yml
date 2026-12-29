@@ -8,29 +8,48 @@ concurrency:
   group: ios-app
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on: macos-15
-    timeout-minutes: 75
+  web: # the games as they are in the app, in a browser, against the website's own record of every day's puzzle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - name: Newest Xcode
+      - id: site
+        run: python3 -c "import json; print('commit='+json.load(open('tools/site-version.json'))['commit'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with: { ref: "${{ steps.site.outputs.commit }}", path: site }
+      - name: Nothing in Web was edited by hand
+        run: python3 tools/build-web.py site && git diff --exit-code --stat -- Web
+      - name: Play it in a browser
+        run: |
+          npm i --silent --prefix "$RUNNER_TEMP/pw" playwright@1.63.0 && "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium > /dev/null
+          PLAYWRIGHT_AT="$RUNNER_TEMP/pw" node web-tests/run.mjs site
+  mac: # four Macs at once, so one slow simulator doesn't hold up the rest
+    strategy: { fail-fast: false, matrix: { part: [iPhone, small iPhone, iPad, store] } }
+    name: ${{ matrix.part }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
-          tools/ci.sh project
-      - name: Build
-        run: tools/ci.sh build
+          tools/ci.sh project; tools/ci.sh build
       - name: Test on an iPhone
+        if: matrix.part == 'iPhone'
         run: tools/ci.sh test "iPhone 17 Pro Max"
       - name: Test on a small iPhone with iOS 18
+        if: matrix.part == 'small iPhone'
         run: tools/ci.sh test "iPhone SE (3rd generation)" 18 "MapelagoTests/PageTests MapelagoUITests"
       - name: Test on an iPad
+        if: matrix.part == 'iPad'
         run: tools/ci.sh test "iPad Pro 13-inch (M5)" "" "MapelagoTests/PageTests MapelagoUITests"
       - name: Build it the way Apple gets it
+        if: matrix.part == 'store'
         run: tools/ci.sh release
       - name: Store pictures
-        if: ${{ !cancelled() }}
+        if: matrix.part == 'store'
         continue-on-error: true
-        timeout-minutes: 25
+        timeout-minutes: 35
         run: |
           tools/shots.sh "iPhone 17 Pro Max" iphone
           tools/shots.sh "iPad Pro 13-inch (M5)" ipad

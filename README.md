@@ -14,9 +14,11 @@ This branch holds only the app. The website lives on `main`, and nothing here ch
 | `tools/` | Everything that runs by itself |
 
 ## Bring in a new website release
-    python3 tools/build-web.py <folder of the website>
-    node web-tests/run.mjs <folder of the website>
-Push the result. GitHub's Mac builds the app, takes the store pictures (branch `ios-app-pictures`) and tests it on two iPhones and an iPad. If the website changed a sentence the app rewrites, or a puzzle that has already been played, one of these steps fails and says which.
+    tools/follow-site.sh && git push origin HEAD:ios-app
+
+It compares the app with `main`, and stops there when nothing the app carries has changed. Otherwise it rebuilds `Web/` and saves one commit. Pushing starts GitHub's machines: a browser plays every game and checks every past day against the website's own record, then a Mac builds the app, tests it on two iPhones and an iPad, and takes the store pictures (branch `ios-app-pictures`). If the website changed a sentence the app rewrites, or a puzzle that has already been played, one of these steps fails and says which.
+
+To run the browser tests yourself: `npm i --prefix /tmp/pw playwright@1.63.0`, then `PLAYWRIGHT_AT=/tmp/pw node web-tests/run.mjs <folder of the website>`.
 
 ## Open it in Xcode
     brew install xcodegen && xcodegen && open Mapelago.xcodeproj

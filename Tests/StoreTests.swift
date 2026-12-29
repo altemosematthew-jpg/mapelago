@@ -46,7 +46,7 @@ final class StoreTests: XCTestCase {
         try await session.buyProduct(identifier: Store.plusID)
         let store = fresh()
         await store.start()
-        XCTAssertTrue(store.plus)
+        try await wait("The purchase from the other device") { store.plus } // the test store takes a moment to pass it on
     }
 
     func testARefundTakesPlusBack() async throws {
