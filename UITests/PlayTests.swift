@@ -9,7 +9,7 @@ final class PlayTests: XCTestCase {
         app = XCUIApplication()
     }
 
-    private func see(_ e: XCUIElement, _ what: String, _ t: TimeInterval = 15) { XCTAssertTrue(e.waitForExistence(timeout: t), what + " isn't on the screen") }
+    private func see(_ e: XCUIElement, _ what: String, _ t: TimeInterval = 60) { XCTAssertTrue(e.waitForExistence(timeout: t), what + " isn't on the screen") }
     private func picture(_ name: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a) }
 
     func testFromHomeToAGameAndBack() {

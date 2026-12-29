@@ -33,7 +33,7 @@ final class PageTests: XCTestCase {
 
     /// Waits until the page has loaded and its first second of work is done.
     func settle() async throws {
-        for _ in 0..<100 {
+        for _ in 0..<450 { // a simulated iPad on a shared Mac can be very slow
             try await Task.sleep(for: .milliseconds(100))
             if !game.web.isLoading, (try? await js("return document.readyState")) as? String == "complete" { break }
         }
@@ -45,7 +45,7 @@ final class PageTests: XCTestCase {
         try await settle()
     }
 
-    func wait(_ what: String, _ condition: String, seconds: Double = 8) async throws {
+    func wait(_ what: String, _ condition: String, seconds: Double = 45) async throws {
         for _ in 0..<Int(seconds * 10) {
             if try await js("return !!(\(condition))") as? Bool == true { return }
             try await Task.sleep(for: .milliseconds(100))

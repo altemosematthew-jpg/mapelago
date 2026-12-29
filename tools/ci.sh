@@ -14,7 +14,9 @@ release) # the same build Apple gets, only unsigned
   xcodebuild build $P -configuration Release -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | quiet release
   du -sh build/Build/Products/Release-iphoneos/Mapelago.app ;;
 test) # device, iOS version (any when empty), which tests (all when empty)
-  U=$(device "$2" "${3:-}"); [ -n "$U" ] || { echo "no $2 with iOS ${3:-}"; exit 1; }; echo "== $2, iOS ${3:-newest}"; xcrun simctl boot "$U" 2>/dev/null || true; xcrun simctl bootstatus "$U" >/dev/null; rm -rf out/result.xcresult
+  U=$(device "$2" "${3:-}"); [ -n "$U" ] || { echo "no $2 with iOS ${3:-}"; exit 1; }; echo "== $2, iOS ${3:-newest}"; xcrun simctl shutdown all 2>/dev/null || true; xcrun simctl boot "$U" 2>/dev/null || true; xcrun simctl bootstatus "$U" >/dev/null; rm -rf out/result.xcresult
+  # open the app once first: the very first start on a new simulator can take minutes
+  xcrun simctl install "$U" build/Build/Products/Debug-iphonesimulator/Mapelago.app && { perl -e "alarm shift; exec @ARGV" 300 xcrun simctl launch "$U" com.mattaltemose.mapelago >/dev/null || true; sleep 25; xcrun simctl terminate "$U" com.mattaltemose.mapelago || true; }
   xcodebuild test-without-building $P -destination "platform=iOS Simulator,id=$U" -derivedDataPath build -resultBundlePath out/result.xcresult $(for t in ${4:-}; do echo "-only-testing:$t"; done) 2>&1 | quiet test
   xcrun xcresulttool get test-results summary --path out/result.xcresult | python3 -c "import json,sys; d=json.load(sys.stdin); print('passed',d.get('passedTests'),'failed',d.get('failedTests')); [print('FAILED',f.get('testName'),'|',f.get('failureText','')[:400]) for f in d.get('testFailures',[])]; sys.exit(1 if d.get('failedTests') or not d.get('passedTests') else 0)"
   xcrun simctl shutdown "$U" || true ;;

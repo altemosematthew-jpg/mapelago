@@ -1,1 +1,1 @@
-(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),b=t=>[...document.querySelectorAll('button,a')].find(b=>b.offsetParent&&b.textContent.trim()===t),s=b('Skip');s&&s.click();await w(500);for(let k=0;k<3;k++){for(let i=0;i<9;i++){document.querySelector('#rightBtn').click();await w(40)}await w(200);document.querySelector('#dropBtn').click();await w(3400)}})()
+(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));await w(600);for(let k=0;k<2;k++){document.querySelector('#dropBtn').click();await w(3600)}window.scrollTo(0,0)})()
