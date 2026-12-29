@@ -9,10 +9,17 @@ number at least two days ahead; saves, streaks and past days from every release 
 - Matthew wrote "Put 0.15.91 live" on 29 December. The start planned for No. 45 (Monday 28 December) had passed, so it moved
   to the next Monday, as this file said it should: `STEEP` in site.js is 52. It is the only change of rule or date in the
   release, and it keeps the version 0.15.91, because the build with No. 45 (7753f82) was never live.
+- **One fault found on the way and fixed:** on one day in five Crossings' finish ran 4 to 29 px past a small phone's screen
+  (375 x 667) and cut off the line about today. 0.15.90 had made the finish map taller (190 px there; 0.15.87 has 150). The map
+  now takes what the screen has left, 150 to 280 px, and a name with no room nearby looks further to the sides. Nos. 45 to 124:
+  the finish fits on 375 x 667 every day, and no name is covered or cut from 320 px wide up to a desktop.
+- It slipped through on 24 December because `tests/screen.js` plays only the day it is run on. `DAY=57 node tests/screen.js [game]`
+  now plays any day: run a few before a release. The five games fit on every day from No. 45 to No. 63.
 - **Nos. 1 to 51 are what the live site (0.15.87) deals.** The suite's fingerprints of all ten games match the live copy on every
   one of these days. Nos. 45 to 51 were also played on both versions with the same moves, by a good, a middling and a bad
   player: the same points and saves in the Daily Voyage, Crossings, Atlas and Mystery, and every one of 538 countries dropped in
-  Ballast came to rest at the same height. A week of live saves opens with the same streaks. Three corrected facts in Mystery show before
+  Ballast came to rest at the same height. A week of live saves opens with the same streaks, and 77 rounds begun on 0.15.87 and
+  finished on this build (Nos. 45 and 46 of every game, No. 47 of three) end with the same points and saves. Three corrected facts in Mystery show before
   No. 52: Macau's population on its finish card (No. 46), Ufa's continent, now Europe (No. 48), and Shah Alam's size (No. 51).
   Mystery country No. 51, Australia, can be found now; on 0.15.87 no pin could find it.
 - The twelve weeks from No. 52 were measured again (review/difficulty.md, review/playthrough.md): they still climb from Monday to Saturday.

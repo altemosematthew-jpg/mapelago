@@ -44,7 +44,7 @@ const GAMES = [
   { id: "ballast", name: "Ballast", page: "ballast.html", strict: true, first: "#sea", read: "#tip, #play .note, #play .lede", hint: "!!window.__ballast && __ballast.hint()", ready: "!!window.__ballast && __ballast.state() === 'aim'",
     states: async (p, m) => {
       await p.evaluate(() => { __ballast.drop(); __ballast.tick(200); }); await m("mid-play");
-      await p.evaluate(() => __ballast.startDaily()); await p.waitForTimeout(300); await p.evaluate(() => { __ballast.drop(); __ballast.tick(150); }); await m("question");
+      await p.evaluate(() => __ballast.startDaily()); await p.waitForTimeout(300); await p.evaluate(() => { __ballast.aim(0); /* from MXS.steep a country waits beside the ship */ __ballast.drop(); __ballast.tick(150); }); await m("question");
       await p.click("#nameOpts .opt"); await m("after an answer");
       await p.evaluate(() => { const B = __ballast; B.run().lives = 1; B.run().cleared = 3; B.run().lvl = 4; B.S().cleared = false; B.finish(); }); await p.waitForTimeout(500); await m("finish"); await m("finish: the daily line", ["#doneTitle", "#shareBtn", ".mx-daily"]);
     } },
@@ -128,6 +128,10 @@ const ACT = {
 // (0.15.79) Logbook and Dead Reckoning are Daily Voyage stops whose pages hand today over to daily.html: still measured, no longer must-pass
 const MUST = ["ballast", "bigger", "bigcountry", "city", "voyage", "crossings", "country", "stamps", "fathoms", "daily", "home"];
 
+// It plays today's puzzles, and a layout can break on one day's long names only (0.15.91: Crossings' finish, one day in five).
+// DAY=57 node tests/screen.js [game] plays another day; run a few before a release.
+const when = (g) => g.at || (+process.env.DAY ? new Date(Date.UTC(2026, 10, 13 + +process.env.DAY, 12)).toISOString() : null);
+
 // known slow starts that do not count as regressions yet (none now)
 const SLOW = [];
 
@@ -136,7 +140,7 @@ const SLOW = [];
   for (const g of GAMES) { if (only && g.id !== only) continue;
     const row = { g, A: [], B: [], D: ["no finish screen reached"], F: 0, errs: [] };
     let ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: "block" }), p = await ctx.newPage(); p.on("pageerror", (e) => row.errs.push(e.message));
-    if (g.at) await p.clock.install({ time: new Date(g.at) });
+    if (when(g)) await p.clock.install({ time: new Date(when(g)) });
     await p.goto(srv.url + g.page, { waitUntil: "load" }); await ready(p, g).catch(() => {}); await p.waitForTimeout(1100);
     row.A = (await first(p, g)).why;
     const m = async (state, must) => {
@@ -149,10 +153,10 @@ const SLOW = [];
     await ctx.close();
     ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: "block" }); p = await ctx.newPage(); const c = await ctx.newCDPSession(p);
     await c.send("Network.enable"); await c.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }); await c.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    if (g.at) await p.clock.install({ time: new Date(g.at) });
+    if (when(g)) await p.clock.install({ time: new Date(when(g)) });
     const t0 = Date.now(); await p.goto(srv.url + g.page, { waitUntil: "commit", timeout: 60000 }); await ready(p, g).catch(() => {}); row.F = Date.now() - t0; await ctx.close();
     ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: "block" }); p = await ctx.newPage();
-    if (g.at) await p.clock.install({ time: new Date(g.at) });
+    if (when(g)) await p.clock.install({ time: new Date(when(g)) });
     await p.goto(srv.url + g.page, { waitUntil: "load" }); await ready(p, g).catch(() => {}); await p.waitForTimeout(900);
     row.R = await p.evaluate((act) => new Promise((done) => {
       const app = document.querySelector(".app"), snap = () => app.innerHTML.length + "|" + [...app.querySelectorAll("[class]")].map((e) => e.className.length || 0).join("") + "|" + (window.__ballast ? __ballast.state() : ""), before = snap(), t0 = performance.now();

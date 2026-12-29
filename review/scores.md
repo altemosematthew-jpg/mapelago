@@ -85,5 +85,5 @@ Real players' scores are the test of all of these.
 Real players' scores are the test of all of these.
 
 **29 December 2026:** the build that goes live starts the steeper week on No. 52 (Monday 4 January 2027) instead of No. 45, because the
-OK came after 28 December. Nothing else about the games changed, so no score moves. The first Monday's Mystery country is hard for the
+OK came after 28 December. Crossings' finish fits a small phone on every day again. Nothing else about the games changed, so no score moves. The first Monday's Mystery country is hard for the
 modelled players (review/playthrough.md); over twelve weeks Mondays are still its easiest day.
