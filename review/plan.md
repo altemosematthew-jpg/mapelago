@@ -6,7 +6,10 @@ iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scor
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
 ## 0.15.93 (30 December 2026): the redrawn app icon, on top of 0.15.92. No game changes. Start here, then read the three sections below
-**Status, 30 December: in test, not released.** Matthew, 30 December, on the picture with the old and the redrawn icon: "Use redrawn icon".
+**Status, 30 December: RELEASE READY is a9548b2, reported to Matthew; it goes live only with Matthew's OK.** The full suite passed on it: run.js
+1,388, history.js 81, iphone.js 22, repeat.js 10 of 10, screen.js without regressions. It contains 0.15.92, so one go-live brings both; best before Monday
+4 January (the 0.15.92 section says why). Every later commit on the branch is notes only. Matthew, 30 December, on the picture with the old and the
+redrawn icon: "Use redrawn icon".
 - **One drawing, `favicon.svg`**: the same turtle in the colours of Ink & Lantern. `node tools/icons.js` bakes the pictures from it: icon-180
   (iPhone home screen), icon-512 and icon-1024. Against the picture Matthew saw, only slips of the pen are mended: a dark line along the lower
   edge, two strokes across the face, strokes that left the turtle's outline, and two on each back flipper that ran together.
@@ -113,7 +116,7 @@ with that name on a tag.
   that pin needs a zoom or a drag first; held sideways, "Lock in my pin" is below the screen, and the help of Atlas and Ballast opens
   at its foot; the picture shared after one of Ballast's
   voyages names neither the voyage nor the score, and its seal is empty; on a 320 px phone the title of Dead Reckoning's past days lies over
-  the sound button.
+  the sound button; in the Logbook's past days the "next" button can end just below a 375x667 screen (11 px, after answer 7 of No. 47).
 - Seven reviewers (agents) compared the release with 0.15.91; the weekly usage limit stopped them on 24 December before their last
   round. Three more looked at it on 29 December: the painter that works in steps, a week of play on small phones, and what changes for
   people who already play. The last one found no changed rule, puzzle, score, save, streak or shared text: 36 of 36 rounds begun on
