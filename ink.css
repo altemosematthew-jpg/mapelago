@@ -589,3 +589,15 @@ html.ink-ready:is([data-look="chart"],:not([data-look])) .mx-hand,html.ink-ready
 html.ink-ready:is([data-look="chart"],:not([data-look])) body::after,:is(html[data-look="chart"],html:not([data-look])) body:not(:has(.app))::after{background:url(ink/lamp.svg?v=0.15.93) calc(100% - 4.5vw + 54px) -14px/160px auto no-repeat,url(ink/desk.svg?v=0.15.93) 0 calc(100% + 40px)/540px auto no-repeat}
 html.ink-ready:is([data-look="chart"],:not([data-look])) body:has(.hero)::after{background-image:none,url(ink/desk.svg?v=0.15.93)}
 }
+/* 0.15.93: the small turtle beside the title is the one on the app icon (favicon.svg at the size of a tab), on every page. The children of its drawing: body, two eyes,
+   shell, nine tiles with the pin after the fifth. The other looks keep their own colours */
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:is(g,rect){stroke:#14110d!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>g{fill:#a9c77a!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>circle{fill:#14110d!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:is(:nth-child(4),:nth-child(10)){fill:#F6EEDC!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:is(:nth-child(5),:nth-child(14)){fill:#EFE6CF!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:is(:nth-child(6),:nth-child(15)){fill:#C9A257!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:is(:nth-child(7),:nth-child(13)){fill:#7E9C93!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:nth-child(8){fill:#8ba36c!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:is(:nth-child(9),:nth-child(11)){fill:#A8442E!important}
+:is(html[data-look="chart"],html:not([data-look])) :is(#logoMascot,a.top)>svg>:nth-child(12){fill:#E0B65C!important}

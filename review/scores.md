@@ -99,3 +99,7 @@ modelled players (review/playthrough.md); over twelve weeks Mondays are still it
 | Ballast | 8.9 | 9.1 | a wooden ship at sea instead of flat shapes, and nothing covers a small country; the tilt on hard levels is still drawn, not physical, and a phone that draws in software makes fewer frames a second than before |
 
 Real players' scores are the test of all of these.
+
+## 0.15.93: the redrawn app icon. No score moves
+The icon now looks like the games it opens. It is what people see before the first tap, so it belongs to no game's score; whether it brings more
+people back is for real players to show.

@@ -5,19 +5,24 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## 0.15.93 (30 December 2026): the redrawn app icon, on top of 0.15.92. Nothing else changes. Start here, then read the three sections below
+## 0.15.93 (30 December 2026): the redrawn app icon, on top of 0.15.92. No game changes. Start here, then read the three sections below
 **Status, 30 December: in test, not released.** Matthew, 30 December, on the picture with the old and the redrawn icon: "Use redrawn icon".
 - **One drawing, `favicon.svg`**: the same turtle in the colours of Ink & Lantern. `node tools/icons.js` bakes the pictures from it:
   icon-180 (iPhone home screen), icon-512, icon-1024, and icon-mask-512, new, for Android, which cuts icons to a circle; until now it put the
-  whole square on a white disc. Against the picture Matthew saw, three small slips are mended: a dark line along the lower edge, two pen strokes
-  across the face, and strokes that left the turtle's outline.
+  whole square on a white disc. Against the picture Matthew saw, only slips of the pen are mended: a dark line along the lower edge, two strokes
+  across the face, strokes that left the turtle's outline, and two on each back flipper that ran together.
 - **In a browser tab** (up to 40 px) the same drawing leaves out its fine lines and has a lighter sea, or it was hard to make out in a dark tab.
+  Firefox drew a black bar across the shell at 16 px, in the old icon as well; that is mended.
+- **The small turtle beside each page's title** has the icon's colours too (ink.css, last lines; the standard look only). Until now it had the old
+  icon's colours on 16 pages and a third, pale set on Mystery, Atlas and the Logbook.
 - **Every address of the icon ends in `?i=2`**, in the pages, the manifest, sw.js and tools/hints-build.js: browsers and installed apps keep an icon
   until its address changes. It is not the release number, because an installed app would then report a new icon at every release. After a change to
-  the drawing: `node tools/icons.js 3`. Check W20A guards the addresses, the sizes, and that the baked pictures are today's drawing.
+  the drawing: `node tools/icons.js 3`. Check W20A guards the addresses, the sizes, that the baked pictures are today's drawing, that a new
+  drawing gets a new number, and the turtle beside the title.
 - Seen in a real Chrome window: the tab changes on the first visit after the release, and offline it is the new icon as well. An iPhone that
   already has Mapelago on its home screen keeps the old picture; that is how iPhones work.
 - **The iPhone app** (branch `ios-app`, another session's work) has its own redraw of the turtle, on a lighter sea. This release does not touch it.
+  Tried on a copy: its `tools/build-web.py` takes this release as it is, and its 49 browser tests pass with it.
 
 ## 0.15.92 (24 to 29 December 2026): richer pictures in every game, on top of 0.15.91. Read this, then the two sections below
 **Status, 29 December: RELEASE READY is 09b5b32, reported to Matthew; it goes live only with Matthew's OK.** The full suite passed on that commit:
@@ -101,7 +106,8 @@ with that name on a tag.
   for "Czech", meant for "Czech Republic"); on a 375 px phone Nagoya, the Daily Voyage's pin on No. 61, lies under the map's "−" button, so
   that pin needs a zoom or a drag first; held sideways, "Lock in my pin" is below the screen, and the help of Atlas and Ballast opens
   at its foot; the picture shared after one of Ballast's
-  voyages names neither the voyage nor the score, and its seal is empty.
+  voyages names neither the voyage nor the score, and its seal is empty; on a 320 px phone the title of Dead Reckoning's past days lies over
+  the sound button.
 - Seven reviewers (agents) compared the release with 0.15.91; the weekly usage limit stopped them on 24 December before their last
   round. Three more looked at it on 29 December: the painter that works in steps, a week of play on small phones, and what changes for
   people who already play. The last one found no changed rule, puzzle, score, save, streak or shared text: 36 of 36 rounds begun on
