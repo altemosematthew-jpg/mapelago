@@ -9,22 +9,28 @@
   "theme_color": "#101316",
   "icons": [
     {
-      "src": "icon-180.png",
+      "src": "icon-180.png?i=2",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?i=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-1024.png",
+      "src": "icon-1024.png?i=2",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-mask-512.png?i=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -38,7 +44,7 @@
       "url": "city.html",
       "icons": [
         {
-          "src": "icon-180.png",
+          "src": "icon-180.png?i=2",
           "sizes": "180x180",
           "type": "image/png"
         }
@@ -50,7 +56,7 @@
       "url": "crossings.html",
       "icons": [
         {
-          "src": "icon-180.png",
+          "src": "icon-180.png?i=2",
           "sizes": "180x180",
           "type": "image/png"
         }
@@ -61,7 +67,7 @@
       "url": "games/",
       "icons": [
         {
-          "src": "icon-180.png",
+          "src": "icon-180.png?i=2",
           "sizes": "180x180",
           "type": "image/png"
         }

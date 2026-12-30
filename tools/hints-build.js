@@ -30,8 +30,8 @@ const page = `<!DOCTYPE html>
 <title>${T}</title>
 <meta name="description" content="${D}">
 <link rel="canonical" href="https://mapelago.com/hints.html">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg?i=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?i=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#101316">
 <meta property="og:type" content="website">

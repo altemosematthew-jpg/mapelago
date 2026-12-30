@@ -10,8 +10,8 @@ if (location.hash.length > 1 || /[?&](q|city)=/.test(location.search)) location.
 
 <meta name="description" content="Today's Daily Voyage, four stops in a few minutes, and four more free daily geography games: cross borders, find a city, stack countries, name the least obvious answer. The same puzzles for everyone, nothing to sign up for.">
 <link rel="canonical" href="https://mapelago.com/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg?i=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?i=2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -410,7 +410,7 @@ h2.sec{font-size:18px;margin:0 0 8px}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}.more a{grid-template-columns:auto 1fr;padding:10px}.more b{font-size:15px}.more span{font-size:12.5px}
 @media (min-width:900px){.app{max-width:760px}.feat{grid-template-columns:repeat(3,1fr)}.more{grid-template-columns:repeat(4,1fr)}}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.92">
+<link rel="stylesheet" href="ink.css?v=0.15.93">
 </head>
 <body>
 <div class="app">
@@ -451,7 +451,7 @@ h2.sec{font-size:18px;margin:0 0 8px}
   </footer>
 </div>
 <div id="toast" role="status"></div>
-<script src="site.js?v=0.15.92"></script>
+<script src="site.js?v=0.15.93"></script>
 <script>
 // a tick on the games already played today, and the voyage button says when today's is done
 (function () { try {
@@ -465,6 +465,6 @@ h2.sec{font-size:18px;margin:0 0 8px}
 // the voyage scene holds still while it is out of sight
 (function () { var s = document.querySelector(".hs"); if (s && window.IntersectionObserver) new IntersectionObserver(function (e) { s.classList.toggle("off", !e[e.length - 1].isIntersecting); }).observe(s); })();
 </script>
-<script src="analytics.js?v=0.15.92" defer></script>
+<script src="analytics.js?v=0.15.93" defer></script>
 </body>
 </html>

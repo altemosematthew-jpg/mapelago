@@ -2152,6 +2152,26 @@ async function page(b, url, opts = {}) {
       await w.p.evaluate(() => { const X = __cross, P = X.P(), all = X.C.map((_, i) => i); X.guess(all.find((i) => X.name(i) === "Liechtenstein")); let at = P.from; while (X.dist[at][P.to] > 1) { at = all.find((n) => X.dist[at][n] === 1 && X.dist[n][P.to] === X.dist[at][P.to] - 1); X.guess(at); } }); await w.p.waitForSelector("#map .way", { timeout: 8000 }).catch(() => {});
       const named = await w.p.evaluate(() => [...document.querySelectorAll("#map .way .lbs text")].map((t) => t.textContent)); check(named.includes("Liechtenstein") && named.includes("Austria"), "crossings: a guessed Liechtenstein keeps its name on the finished map", JSON.stringify(named)); check(!w.p.errs.length, "crossings, Liechtenstein: no errors", w.p.errs.join(";")); await w.ctx.close();
     }
+    // ---- W20A (0.15.93): the redrawn app icon (tools/icons.js). Every address of it carries the same ?i= number, or browsers would go on showing
+    // the old one; the pictures have the size the manifest names, are the drawing in favicon.svg, and have no see-through spot (an iPhone fills
+    // those with black); where Android cuts the icon to a circle nothing of the turtle is lost; and the offline copy knows the same addresses
+    {
+      const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = (f) => fs.readFileSync(path.join(root, f), "utf8"), RE = /(favicon\.svg|icon-(?:mask-)?\d+\.png)(\?i=\d+)?/g;
+      const pages = fs.readdirSync(root).filter((f) => f.endsWith(".html")).concat(["about", "games", "how-to-play", "privacy", "teachers"].map((d) => d + "/index.html")).filter((f) => /rel="icon"/.test(read(f)));
+      const seen = {}, bare = []; pages.concat("sw.js", "manifest.webmanifest", "tools/hints-build.js").forEach((f) => { for (const m of read(f).matchAll(RE)) { seen[m[2]] = 1; if (!m[2]) bare.push(f + ": " + m[1]); } });
+      const whole = pages.every((f) => /rel="icon" href="[^"]*favicon\.svg\?i=\d+" type="image\/svg\+xml"/.test(read(f)) && /rel="apple-touch-icon" href="[^"]*icon-180\.png\?i=\d+"/.test(read(f)));
+      check(pages.length >= 22 && whole && Object.keys(seen).length === 1 && !bare.length, "app icon: every page, the manifest and the offline list ask for the same new icon", JSON.stringify([pages.length, whole, Object.keys(seen), bare.slice(0, 5)]));
+      const N = Object.keys(seen)[0], pre = read("sw.js").split("const PRE")[1].split("];")[0]; check(pre.includes('"favicon.svg' + N + '"') && pre.includes('"icon-180.png' + N + '"'), "app icon: it is saved for offline", N);
+      const icons = JSON.parse(read("manifest.webmanifest")).icons, size = (f) => { const d = fs.readFileSync(path.join(root, f.split("?")[0])); return d.readUInt32BE(16) + "x" + d.readUInt32BE(20); };
+      check(icons.every((i) => size(i.src) === i.sizes) && icons.filter((i) => i.purpose === "maskable").length === 1 && size("icon-180.png") === "180x180", "app icon: the pictures have the sizes they are listed with", JSON.stringify(icons.map((i) => [i.src, i.sizes, size(i.src)])));
+      const x = await page(b, U + "offline.html", { wait: 300 }), art = await x.p.evaluate(async (files) => {
+        const px = async (src, n) => { const im = new Image(), c = document.createElement("canvas"); im.src = src; await im.decode(); c.width = c.height = n; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; }, out = {};
+        for (const [f, n] of files) { const a = await px(f, n), o = { hole: 0, off: 0, cut: 0 }, d = /mask/.test(f) ? null : await px("favicon.svg", n);
+          for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 255) o.hole++; if (d && Math.abs(a[i] - d[i]) + Math.abs(a[i + 1] - d[i + 1]) + Math.abs(a[i + 2] - d[i + 2]) > 60) o.off++;
+            const k = i / 4, r = Math.hypot(k % n + 0.5 - n / 2, Math.floor(k / n) + 0.5 - n / 2) / n, like = (c) => Math.abs(a[i] - c[0]) + Math.abs(a[i + 1] - c[1]) + Math.abs(a[i + 2] - c[2]) < 30; if (!d && r > 0.4 && (like([125, 154, 90]) || like([246, 238, 220]))) o.cut++; }
+          o.off /= n * n; out[f] = o; } return out; }, [["icon-180.png", 180], ["icon-512.png", 512], ["icon-1024.png", 1024], ["icon-mask-512.png", 512]]);
+      check(Object.values(art).every((o) => !o.hole && o.off < 0.01 && !o.cut), "app icon: every picture is today's drawing, full to its corners, and Android's circle cuts nothing off", JSON.stringify(art)); await x.ctx.close();
+    }
     // ---- W19O (0.15.92): after a zoom Mystery's map is painted in short steps. The old picture stays, moved along, until the new one is there, and
     // that one is what a painting in one go gives, also when the map moved on meanwhile. And the ship on the home page stands clear of the countdown
     for (const g of ["city", "country"]) {

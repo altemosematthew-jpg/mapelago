@@ -7,8 +7,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Atlas","url":"https://mapelago.com/fathoms.html","description":"Seven prompts a day, each with many right answers. The less obvious your country, the deeper it scores. A free daily geography naming game from Mapelago.","image":"https://mapelago.com/og-atlas.jpg","applicationCategory":"GameApplication","genre":["Puzzle","Geography","Word"],"operatingSystem":"Any","browserRequirements":"Requires JavaScript","gamePlatform":"Web browser","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Mapelago","url":"https://mapelago.com/"}}</script>
 <meta name="description" content="Seven prompts a day, each with many right answers. The less obvious your country, the deeper it scores. A free daily geography naming game from Mapelago.">
 <link rel="canonical" href="https://mapelago.com/fathoms.html">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg?i=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?i=2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -415,7 +415,7 @@ button#fpass.act.pass{margin-top:10px;min-height:48px;font-size:17px}</style>
 /* in view after every answer on a laptop too: the bigger answer map (0.15.88) had pushed it off the window */
 #fnext{position:sticky;bottom:10px;z-index:2}
 </style>
-<link rel="stylesheet" href="ink.css?v=0.15.92">
+<link rel="stylesheet" href="ink.css?v=0.15.93">
 </head>
 <body>
 <div class="app mx-deep">
@@ -514,8 +514,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 <style>.mx-practicing .mx-daily,.mx-practicing .mx-today{display:none}</style>
-<script src="copy.js?v=0.15.92"></script>
-<script src="site.js?v=0.15.92"></script>
+<script src="copy.js?v=0.15.93"></script>
+<script src="site.js?v=0.15.93"></script>
 <script>"use strict";(()=>{var Ma=[[900,"Legend"],[750,"Voyager"],[550,"Navigator"],[300,"Paddler"],[0,"Hatchling"]];function q(a){let n=Ma.find(([e])=>a>=e);return n?n[1]:"Hatchling"}function G(a){let n=a+1831565813|0,e=Math.imul(n^n>>>15,1|n);return e=e+Math.imul(e^e>>>7,61|e)^e,[((e^e>>>14)>>>0)/4294967296,n]}var Ua=Math.PI/180;function aa(a,n){return Math.round((Date.UTC(a.y,a.m-1,a.d)-Date.UTC(n.y,n.m-1,n.d))/864e5)+1}function na(a=new Date){return{y:a.getFullYear(),m:a.getMonth()+1,d:a.getDate()}}var ea=new Map;function N(a,n,e,c,r={}){let s=r.spread!==!1,f=Math.floor(a/3),g=`${a}|${n}|${s}|${!!r.inOrderFirst}`,A=ea.get(g);A||ea.set(g,A=[]);let S=A,t=m=>{for(let u=S.length;u<=m;u++){let h=Array.from({length:a},(V,w)=>w);if(u>0||!r.inOrderFirst){let V=n+u*7919;for(let w=a-1;w>0;w--){let[K,H]=G(V);V=H;let R=Math.floor(K*(w+1));[h[w],h[R]]=[h[R],h[w]]}if(s&&u>0&&f>0){let w=new Set(S[u-1].slice(a-f)),K=h.filter(R=>!w.has(R)).slice(0,f),H=new Set(K);h=[...K,...h.filter(R=>!H.has(R))]}}S.push(h)}return S[m]},o=[];for(let m=e;o.length<Math.min(c,a);m++){let u=t(Math.floor(m/a))[m%a];o.includes(u)||o.push(u)}return o}var b={version:2,prompts:7,dealFrom:10,deepest:1e3,shallowest:250};function Sa(a){let n=ta.get(a);return n||ta.set(a,n=wa(a)),n}var ta=new WeakMap;/* Kosovo (from MXS.steep) makes no new prompt and drops none: the deck is built from the list without it, exactly as before,
    and only each prompt's answers are worked out again with Kosovo in. (A deck built with it would gain and lose prompts,
    and the dealer, which replays earlier days, would deal some again early: 0.15.88 review.) */
@@ -675,7 +675,7 @@ ${p.site}/fathoms.html#c-${k}-${T()}`;function La(){i("#play").hidden=!0,i("#sho
     // u: pixels to a fathom
     const y0 = parseFloat(getComputedStyle(box).getPropertyValue("--sky")), k = big ? 1 : .8, u = (H - y0) * .00092, X = (i) => r1(big ? 54 + i * (W - 90) / 6 : W * .6), Y = (d) => r1(y0 + 14 * k + d * (u - .014 * k));
     const n = st.D.length, down = st.down && n, at = big ? Math.min(6, down ? n - 1 : n) : 0, d = down ? st.D[n - 1] : 0, x = X(at), b = big ? 60 : 44, late = go ? ' class="late"' : "";
-    let s = `<image href="ink/boat.svg?v=0.15.92" width="${b}" height="${b * .72}" x="${x - b * .47}" y="${y0 - b * .6}"${big && go && !down && at ? ` class="row" style="--from:${r1(X(0) - X(1))}px"` : ""}/>` + fill(crests(W, y0 - 2) + `V${y0 + 7}H-5z`, "#8fada4") + pen(crests(W, y0 - 2), INK, 1.8);
+    let s = `<image href="ink/boat.svg?v=0.15.93" width="${b}" height="${b * .72}" x="${x - b * .47}" y="${y0 - b * .6}"${big && go && !down && at ? ` class="row" style="--from:${r1(X(0) - X(1))}px"` : ""}/>` + fill(crests(W, y0 - 2) + `V${y0 + 7}H-5z`, "#8fada4") + pen(crests(W, y0 - 2), INK, 1.8);
     for (let i = 250; i < 1001; i += 250) { const y = r1(y0 + i * u); s += pen(`M0 ${y}h${big ? 9 : 6}`, CREAM, 1.6) + (big ? pen(`M34 ${y}H${W}`, CREAM, 1, 'stroke-dasharray="2 7" opacity=".3"') : "") + (big || i % 500 === 0 && Math.abs(i - d) > 160 ? `<text x="${big ? 11 : 8}" y="${y + 4}">${num(i)}</text>` : ""); }
     if (big) { // the day's soundings
       const P = st.D.slice(0, down ? -1 : n).map((d, i) => [X(i), Y(d), num(d)]);
@@ -710,6 +710,6 @@ ${p.site}/fathoms.html#c-${k}-${T()}`;function La(){i("#play").hidden=!0,i("#sho
   addEventListener("load", first);
 })();
 </script>
-<script src="analytics.js?v=0.15.92" defer></script>
+<script src="analytics.js?v=0.15.93" defer></script>
 </body>
 </html>

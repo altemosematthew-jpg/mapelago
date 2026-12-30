@@ -5,7 +5,21 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## 0.15.92 (24 to 29 December 2026): richer pictures in every game, on top of 0.15.91. Start here, then read the two sections below
+## 0.15.93 (30 December 2026): the redrawn app icon, on top of 0.15.92. Nothing else changes. Start here, then read the three sections below
+**Status, 30 December: in test, not released.** Matthew, 30 December, on the picture with the old and the redrawn icon: "Use redrawn icon".
+- **One drawing, `favicon.svg`**: the same turtle in the colours of Ink & Lantern. `node tools/icons.js` bakes the pictures from it:
+  icon-180 (iPhone home screen), icon-512, icon-1024, and icon-mask-512, new, for Android, which cuts icons to a circle; until now it put the
+  whole square on a white disc. Against the picture Matthew saw, three small slips are mended: a dark line along the lower edge, two pen strokes
+  across the face, and strokes that left the turtle's outline.
+- **In a browser tab** (up to 40 px) the same drawing leaves out its fine lines and has a lighter sea, or it was hard to make out in a dark tab.
+- **Every address of the icon ends in `?i=2`**, in the pages, the manifest, sw.js and tools/hints-build.js: browsers and installed apps keep an icon
+  until its address changes. It is not the release number, because an installed app would then report a new icon at every release. After a change to
+  the drawing: `node tools/icons.js 3`. Check W20A guards the addresses, the sizes, and that the baked pictures are today's drawing.
+- Seen in a real Chrome window: the tab changes on the first visit after the release, and offline it is the new icon as well. An iPhone that
+  already has Mapelago on its home screen keeps the old picture; that is how iPhones work.
+- **The iPhone app** (branch `ios-app`, another session's work) has its own redraw of the turtle, on a lighter sea. This release does not touch it.
+
+## 0.15.92 (24 to 29 December 2026): richer pictures in every game, on top of 0.15.91. Read this, then the two sections below
 **Status, 29 December: RELEASE READY is 09b5b32, reported to Matthew; it goes live only with Matthew's OK.** The full suite passed on that commit:
 run.js 1,381, history.js 81, iphone.js 22, repeat.js 10 of 10, screen.js clean on the day itself and on Nos. 54, 57 and 60. What came after it
 on the branch is notes only. Best before Monday 4 January: one flaw it mends (Ballast's "Next" box lying over the
@@ -40,8 +54,7 @@ with that name on a tag.
 - **Link previews** (the picture a chat app shows for a link): ten of the twelve were still the white cards of November, and Mystery city
   had none of its own. All thirteen are drawn in the inked style now by tools/og.js (`og-*.jpg`, 1200 by 630, under 70 KB). The old `og-*.png` stay for links already posted.
 - **Browser bar and the installed app's start screen** are dark from the first moment in the standard look (they were light blue until
-  the page's script ran). The app icon is still the light blue turtle: that is the brand, so it is Matthew's decision. A redraw in the
-  game's colours is in review/icon-inked.svg (same turtle, same shape); it replaces favicon.svg and icon-180/512/1024.png if he says yes.
+  the page's script ran). The app icon is still the light blue turtle in this release; the next one, 0.15.93, changes it.
 - **Mystery's map sheet fits every phone** (check W19L). On an iPhone SE the lower half of "Drop the pin here" was cut off, and with
   Safari's bars open all of it; at 320 px the world's right edge was cut too. The map now leaves room for its button (`svh`, the
   visible screen, in place of `vh`), and all dialogs are held to the visible screen the same way. On short screens the two zoom
