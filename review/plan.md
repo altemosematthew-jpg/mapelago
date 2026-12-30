@@ -5,7 +5,31 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
-## 0.15.93 (30 December 2026): the redrawn app icon, on top of 0.15.92. No game changes. Start here, then read the three sections below
+## 0.15.94 (30 December 2026): the small things left on the list, on top of 0.15.93. Start here, then read the four sections below
+**Status, 30 December: RELEASE READY, reported to Matthew; it goes live only with Matthew's OK.** The full suite passed on it: run.js 1,400, history.js 81,
+repeat.js 10 of 10, screen.js without regressions, webkit.js 10 of 10 pages. iphone.js could not run on this machine (it needs Playwright's WebKit) and last passed on 0.15.93. One go-live brings 0.15.92, 0.15.93 and 0.15.94. No rule, puzzle, score, save or share text changes, so nothing needs a start day. Made by
+another session than 0.15.90 to 0.15.93, after those were reported ready.
+- **No place lies under the zoom buttons of the Daily Voyage's map.** They sit bottom left, side by side, in the south-east Pacific, the one
+  corner where nothing is ever asked. At the top right they lay on Japan and Korea: of the 420 planned days, 9 had their answer under a button
+  on a 375 px phone (Nagoya, Kyoto, Osaka, Sapporo), 19 at 320 px. On that map the compass rose moved to the North Pacific and the serpent
+  to the sea off Peru (`PINSEA` in daily.js). The test tries all of the game's places on 13 screens.
+- **A phone held sideways** shows the pin's whole stop at once: the map beside its question, "Lock in my pin", then the answer. The button was
+  150 px below the screen. The other stops start higher, without the instruction line and the strip.
+- **Help opens at its first line** in Ballast and Atlas when it is longer than the screen (it opened at "Got it").
+- **Ballast works out its cargo faster**: dealing the earlier days again on opening keeps what it has worked out. The growth is still there (on a phone slowed 4 times
+  about 0.12 s now, 0.27 s in May 2027, 0.7 s in January 2028; it was 0.16, 0.48 and 1.1). All 21,064 levels of days 1 to 1100, practice and the
+  Captain's run are the same as before.
+- **Share pictures**: Atlas's asks "How deep can you go?" (it said "To be continued..."); after a Ballast voyage or a practice run there is no picture button any more,
+  because there is no result text and the picture came out blank.
+- **Words**: "Czechia", not "the Czechia", in Ballast and Bigger?.
+- **For keyboards and screen readers**: the Daily Voyage's page has a main heading, "Next up" is 29 px tall (21 before), and Mystery's result opens on "Copy result".
+- Dead Reckoning's name stays clear of the sound button at 320 px.
+- Tests: tests/small.test.js, called from run.js. Ten of its twelve checks fail on 0.15.93.
+- Left as it is: in the Logbook's past days "next" can end 11 px below a 375 x 667 screen (after answer 7 of No. 47).
+- **Visitors** (Cloudflare Web Analytics, read on 30 December, a 1-in-10 sample): about 90 page views and 70 visits from 1 to 30 December, mostly on the 5th; the counter works.
+  The launch plan (Matthew's doc) now has the better claim on time than more polish.
+
+## 0.15.93 (30 December 2026): the redrawn app icon, on top of 0.15.92. No game changes. Read this, then the three sections below
 **Status, 30 December: RELEASE READY is a9548b2, reported to Matthew; it goes live only with Matthew's OK.** The full suite passed on it: run.js
 1,388, history.js 81, iphone.js 22, repeat.js 10 of 10, screen.js without regressions. It contains 0.15.92, so one go-live brings both; best before Monday
 4 January (the 0.15.92 section says why). Every later commit on the branch is notes only. Matthew, 30 December, on the picture with the old and the

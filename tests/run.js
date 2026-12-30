@@ -193,7 +193,7 @@ async function page(b, url, opts = {}) {
       // Daily Voyage: the pin map zooms, and a miss says which way and where
       { const { ctx, p } = await page(b, U + "daily.html#day-20", { storage: { "dailycity:dailyvoyage:v1": "{}" }, wait: 900 });
         await p.click("#zin"); const z = await p.evaluate(() => document.querySelector("#pinmap").mxV.lon1 - document.querySelector("#pinmap").mxV.lon0);
-        await p.click("#zout"); const bx = await p.locator("#pinmap").boundingBox(); await p.mouse.click(bx.x + 10, bx.y + bx.height - 10); await p.click("#lock"); await p.waitForTimeout(300);
+        await p.click("#zout"); const bx = await p.locator("#pinmap").boundingBox(); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height - 10); /* the far south, clear of the zoom buttons */ await p.click("#lock"); await p.waitForTimeout(300);
         const say = await p.evaluate(() => ({ t: document.querySelector("#say").textContent, a: !!document.querySelector('#say a[href*="wikipedia.org"]') }));
         check(z === 180 && /is to the (north|south|east|west|northeast|northwest|southeast|southwest) of your pin\. It's in /.test(say.t) && say.a, "daily voyage: the pin map zooms; a miss gives the direction, where it is and a link to read about it", JSON.stringify([z, say]));
         await ctx.close(); }
@@ -2506,6 +2506,8 @@ async function page(b, url, opts = {}) {
     await require("./leftovers.test.js")({ b, U, page, check });
     // Atlas's sounding chart and the pictures over the emoji (tests/sea.test.js)
     await require("./sea.test.js")({ b, U, page, check });
+    // small things mended in 0.15.94 (tests/small.test.js)
+    await require("./small.test.js")({ b, U, page, check });
   } finally { await b.close(); srv.close(); }
   console.log(`\n${passed} passed, ${failed.length} failed`);
   failed.forEach((f) => console.log("  FAIL " + f));

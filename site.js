@@ -355,7 +355,7 @@
     + '.mx-card a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start;height:100%;box-sizing:border-box;padding:10px 12px;min-height:44px;border:var(--bw,2px) solid var(--line,#000);border-bottom-width:var(--lip,6px);border-radius:var(--r,12px);background:var(--paper,#fff);color:var(--ink,#000);text-decoration:none}'
     + '.mx-card .ic{grid-row:span 3;font-size:26px;line-height:1.1}.mx-card b{font-size:16px;line-height:1.2}.mx-card .ab{font-size:13px;line-height:1.3;color:var(--ink-2,#3d4a52)}.mx-modes{display:block;margin-top:2px;font-size:13px;font-weight:800;color:var(--accent-ink,#b4237d)}'
     + '.mx-card .st{font-size:12.5px;font-weight:800;color:var(--accent-ink,#b4237d)}.mx-card.done a{background:var(--tint,#dcedf5)}.mx-card.here a{outline:3px solid var(--accent,#b4237d);outline-offset:-3px}'
-    + '.mx-next{margin:10px 0 0;font-size:15px;font-weight:600}.mx-next a{font-weight:800;color:inherit}'
+    + '.mx-next{margin:10px 0 0;font-size:15px;font-weight:600}.mx-next a{display:inline-block;padding:4px 0;font-weight:800;color:inherit}'
     + '.mx-passport{margin:18px 0 0}.mx-passport h3{margin:0 0 4px;font-size:17px}.mx-passport p{margin:0 0 8px;font-size:14px}.mx-passport ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mx-passport li{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:1.5px dashed var(--line,#000);border-radius:8px;font-size:12px}.mx-passport b{font-size:11px;letter-spacing:-1px;color:var(--accent-ink,#b4237d);word-break:break-all;text-align:center;line-height:1.1}'
     + '.mx-vs{margin:0 0 10px;padding:10px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000)}.mx-vs-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.mx-vs-cols span{display:block;font-size:13px;font-weight:600}.mx-vs-cols b{font-size:34px;font-weight:800;font-style:var(--num-style,normal)}.mx-vs p{margin:6px 0 0;font-weight:700;text-align:center}.mx-vs .mx-link{display:block;margin:0 auto}'
     + '.mx-ver{margin:14px 0 0;font-size:12px;color:var(--ink-2,#3d4a52)}'
@@ -621,7 +621,7 @@
       // the caption box: cream, inked border, hand lettering
       x.fillStyle = "#000"; x.fillRect(118, 1150, 640, 110); x.fillStyle = "#EFE6CF"; x.fillRect(110, 1142, 640, 110);
       wob([[104, 1144], [756, 1140]], 4, "#14110d"); wob([[752, 1136], [754, 1258]], 4, "#14110d"); wob([[758, 1252], [106, 1256]], 4, "#14110d"); wob([[110, 1260], [108, 1136]], 4, "#14110d");
-      var cap = ask || "To be continued...", cs = 44; x.font = cs + "px 'Patrick Hand SC', cursive"; while (x.measureText(cap).width > 600 && cs > 26) { cs -= 2; x.font = cs + "px 'Patrick Hand SC', cursive"; }
+      var cap = ask || (id === "fathoms" ? "How deep can you go?" : "To be continued..."), cs = 44; /* Atlas's text ends in its bare address */ x.font = cs + "px 'Patrick Hand SC', cursive"; while (x.measureText(cap).width > 600 && cs > 26) { cs -= 2; x.font = cs + "px 'Patrick Hand SC', cursive"; }
       x.fillStyle = "#14110d"; x.fillText(cap, 132, 1192);
       x.fillStyle = "#7a2d1c"; x.font = "38px 'Patrick Hand SC', cursive"; x.fillText(url || "mapelago.com", 132, 1236);
       return c;
@@ -1060,7 +1060,7 @@
     d.appendChild(t.content.cloneNode(true));
     var c = document.createElement("button"); c.type = "button"; c.className = "act"; c.textContent = "Got it"; d.appendChild(c);
     document.body.appendChild(d);
-    b.onclick = function () { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
+    b.onclick = function () { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); d.scrollTop = 0; /* the browser goes to the first button, at its foot */ };
     c.onclick = function () { if (d.close) d.close(); else d.removeAttribute("open"); };
     d.addEventListener("click", function (e) { if (e.target === d && d.close) d.close(); });
   }

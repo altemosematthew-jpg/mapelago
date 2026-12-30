@@ -66,17 +66,18 @@
   // n = 1 is easy; every step adds a little: more pieces, bigger pieces for the deck, a higher load line,
   // then swell, then wind, then long awkward shapes, and typed names from level 5.
   var GEN_REGIONS = ["Europe", "Africa", "Asia", "Americas", "Oceania", "World"];
-  function regionOf(s) { return /America/.test(s.r) ? "Americas" : s.r === "Europe and Asia" ? "Asia" : s.r; }
+  // regions, pools and longness are kept once worked out: every load since the game began is dealt again on opening, a little more every day
+  function regionOf(s) { return s.r1 || (s.r1 = /America/.test(s.r) ? "Americas" : s.r === "Europe and Asia" ? "Asia" : s.r); }
   // From No. 17 Oceania sails with Asia: on its own it has only three countries big enough to load, so its cargo never changed.
   var GEN2 = ["Europe", "Africa", "Asia and Oceania", "Americas"];
   function region2(s) { var r = regionOf(s); return r === "Asia" || r === "Oceania" ? "Asia and Oceania" : r; }
-  // kept on the shape once worked out: every load since the game began is worked out on opening, so it is asked for very often
+  var POOLS = {};
   function longness(s) { if (s.lg) return s.lg; var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; s.p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); var w = x1 - x0, h = y1 - y0; return s.lg = Math.max(w, h) / Math.max(1, Math.min(w, h)); }
   function genLevel(seed, n, attempt, variant) {
     // a retry is the same level (same cargo, same line); "variant" is how the Daily steps past a cargo an earlier day had
     var v2 = seed >= 17, r = rng(seed * 7919 + n * 104729 + (variant || 0) * 977), order = shuffle(v2 ? GEN2.slice() : GEN_REGIONS.slice(0, 5), rng(seed * 13 + 5));
     var region = v2 ? (n % 5 === 0 ? "World" : order[(n - 1) % 4]) : n % 6 === 0 ? "World" : order[(n - 1) % 5];
-    var pool = SHAPES.filter(function (s) { return s.a >= 15000 && (region === "World" || (v2 ? region2(s) : regionOf(s)) === region); });
+    var pk = (v2 ? 2 : 1) + region, pool = POOLS[pk] || (POOLS[pk] = SHAPES.filter(function (s) { return s.a >= 15000 && (region === "World" || (v2 ? region2(s) : regionOf(s)) === region); }));
     var count = Math.min(10, 4 + Math.floor(n * 0.6));
     // the first two levels (the day's first nine pieces) use each region's best-known countries
     // (from No. 15, and in practice) those first pieces are also compact: no long thin countries in the first minute, where the region has enough others
@@ -103,10 +104,10 @@
   }
   // Never the same cargo twice in the Daily (from No. 17): the days are worked through in order and a level whose set of
   // countries an earlier day (or an earlier level that day) already had takes its next variant. Same result for everyone.
-  var NR = 17, NRL = 12, nrUsed = {}, nrAt = NR - 1, nrPick = {};
+  var NR = 17, NRL = 12, nrUsed = {}, nrAt = NR - 1, nrPick = {}, nrGen = {}; // nrGen: the levels just dealt here, for buildLevel to take
   function dailyVariant(day, n) {
     if (day < NR || n > NRL) return 0;
-    for (; nrAt < day;) { nrAt++; for (var l = 1; l <= NRL; l++) { for (var v = 0; v < 40; v++) { var k = genLevel(nrAt, l, 0, v).list.slice().sort().join(""); if (!nrUsed[k]) { nrUsed[k] = 1; nrPick[nrAt + ":" + l] = v; break; } } } }
+    for (; nrAt < day;) { nrAt++; for (var l = 1; l <= NRL; l++) { for (var v = 0; v < 40; v++) { var g = genLevel(nrAt, l, 0, v), k = g.list.slice().sort().join(""); if (!nrUsed[k]) { nrUsed[k] = 1; nrPick[nrAt + ":" + l] = v; nrGen[nrAt + ":" + l + ":" + v] = g; break; } } } }
     return nrPick[day + ":" + n] || 0;
   }
   // The weekly arc (from No. 17): the same cargo, with the load line a little lower on Monday and a little higher on Saturday.
@@ -115,7 +116,7 @@
   // piece whose long side comes within 10% of it is swapped for the country nearest its size whose long side sits well under the line, from the same
   // region (where the region has none, the line is raised to just above that piece instead). And the line climbs steadily: it is a share of the cargo (the sum of the pieces' sizes) that grows 7% a level.
   var LINE_FROM = 16, lineMemo = {};
-  function longSide(cc) { var s = byCC[cc]; return Math.sqrt(s.a * longness(s)); }
+  function longSide(cc) { var s = byCC[cc]; return s.ls || (s.ls = Math.sqrt(s.a * longness(s))); }
   function tallest(lv) { return lv.list.reduce(function (t, cc) { return Math.max(t, longSide(cc)); }, 0); }
   // Swapping pieces can make a set of countries another day already had, so from No. 16 the days are worked through in
   // order (as for the variants) and a repeated set has one more piece swapped until it is new, or failing that the
@@ -129,7 +130,7 @@
     return lineMemo[key];
   }
   function buildLevel(day, n, variant) {
-    var lv = genLevel(day, n, 0, variant === undefined ? dailyVariant(day, n) : variant), a = arc(day), af = a ? 1 + (1 - a.f) * 0.2 : 1;
+    var v1 = variant === undefined ? dailyVariant(day, n) : variant, gk = day + ":" + n + ":" + v1, lv = nrGen[gk] || genLevel(day, n, 0, v1), a = arc(day), af = a ? 1 + (1 - a.f) * 0.2 : 1; delete nrGen[gk]; // it is changed below: the next one to ask gets a fresh deal
     if (day < LINE_FROM) { lv.lineKm = Math.round(lv.lineKm * af); if (a) lv.arc = a; return lv; }
     if (a) lv.arc = a;
     var share = 0.27 * 0.89 * Math.pow(1.07, n - 1); share = Math.min(0.6, share);
@@ -1030,7 +1031,7 @@
     asked.answer = ok; S.named.push(ok ? 1 : 0); if (!ok && !skipped) S.wrong++; $("#skipName").hidden = true; if (asked.body) asked.body.mxShow = true;
     var s = asked.s, box = $("#nameBox");
     box.classList.add(ok ? "right" : "wrong");
-    var tn = (/^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African|Dominican|Czech|Solomon|Marshall|Democratic Republic|Republic of)/.test(s.n) ? "the " : "") + s.n;
+    var tn = (/^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African|Dominican|Czech Republic|Solomon|Marshall|Democratic Republic|Republic of)/.test(s.n) ? "the " : "") + s.n;
     $("#nameSay").textContent = ok ? "Right: " + tn + ". +" + nameBonus() : skipped ? "Unnamed: that was " + tn + "." : "It was " + tn + ".";
     Array.prototype.forEach.call(document.querySelectorAll("#nameOpts .opt"), function (b) { b.disabled = true; if (b.dataset.cc === s.cc) b.classList.add("is"); });
     $("#nin").disabled = true;
@@ -1312,7 +1313,7 @@
     $("#rightBtn").onclick = function () { move(10); };
     $("#ccwBtn").onclick = function () { turn(-1); };
     $("#cwBtn").onclick = function () { turn(1); };
-    $("#helpBtn").onclick = function () { var d = $("#helpDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
+    $("#helpBtn").onclick = function () { var d = $("#helpDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); d.scrollTop = 0; /* the browser goes to the first button, at its foot */ };
     $("#helpClose").onclick = function () { var d = $("#helpDlg"); if (d.close) d.close(); else d.removeAttribute("open"); };
     $("#dropBtn").onclick = drop; $("#contBtn").onclick = cont; $("#skipName").onclick = function () { if (asked && asked.answer === null) markName(false, true); };
     window.addEventListener("keydown", function (e) {

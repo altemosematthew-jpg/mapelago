@@ -72,7 +72,7 @@
   var ok = function (i) { var p = pairs[i]; return p[g.picks[i]].v > p[1 - g.picks[i]].v; };
   var score = function () { var s = 0; for (var i = 0; i < g.picks.length; i++) if (ok(i)) s++; return s; };
 
-  function the(x) { return /^(United|Czech|Dominican|Central African|Philippines|Netherlands|Gambia|Bahamas|Maldives|Comoros|Marshall|Solomon)/.test(x) ? "the " + x : x; }
+  function the(x) { return /^(United|Czech Republic|Dominican|Central African|Philippines|Netherlands|Gambia|Bahamas|Maldives|Comoros|Marshall|Solomon)/.test(x) ? "the " + x : x; }
   function times(a, b) { var q = Math.max(a, b) / Math.min(a, b); return q >= 1.995 ? q.toFixed(1).replace(/\.0$/, "") + " times" : Math.round((q - 1) * 100) + "%"; }
   // Macau (scorecard 4): the UN urban centre matched to it is the wrong one, so its figure is withdrawn. It was dealt only
   // on No. 14, whose answer stands; from No. 17 it is never dealt.

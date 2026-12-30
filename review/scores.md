@@ -103,3 +103,13 @@ Real players' scores are the test of all of these.
 ## 0.15.93: the redrawn app icon. No score moves
 The icon now looks like the games it opens. It is what people see before the first tap, so it belongs to no game's score; whether it brings more
 people back is for real players to show.
+
+## 0.15.94: small things. My own judgement; no player data
+| Game | 0.15.93 | 0.15.94 | What is new |
+|---|---|---|---|
+| Daily Voyage | 9.2 | 9.3 | no answer lies under the zoom buttons, and a phone held sideways shows the whole pin stop |
+| Ballast | 9.1 | 9.1 | works out its cargo faster on opening; "Czechia" |
+| Atlas | 9.2 | 9.2 | its share picture asks "How deep can you go?" |
+| Home page, Crossings, Mystery | 9.1, 9.2, 9.2 | 9.1, 9.2, 9.2 | nothing a player would notice |
+
+Real players' scores are the test of all of these.

@@ -218,10 +218,13 @@
   }
 
   // 0.15.92: the inked sea chart (chart.js). The pins stand over it in a small SVG, so a tap only moves the pin
+  // on the pin's map the zoom buttons lie in the south-east Pacific, bottom left, the one corner where no place is ever asked; the
+  // compass rose stands in the North Pacific instead, and the serpent swims off Peru
+  var PINSEA = { rose: ["rose", -151, 37, 19], serpent: ["serpent", -118, -8, 14] };
   function seaChart(cv, pin, ans, moving) {
     var X = window.MXChart, m = cv.mxMark, at = function (p) { var V = cv.mxV; return p && [(p[1] - V.lon0) / (V.lon1 - V.lon0) * cv.clientWidth, (V.lat0 - p[0]) / (V.lat0 - V.lat1) * cv.clientHeight]; };
     cv.mxV = cv.mxV || { lon0: -180, lon1: 180, lat0: 82, lat1: -58 };
-    if (!X || !X.live(cv, function () { return { V: cv.mxV, deco: m ? [] : X.sea, put: m ? [["mark"].concat(at(m), 47.5)] : [] }; }, moving)) return false;
+    if (!X || !X.live(cv, function () { return { V: cv.mxV, deco: m ? [] : X.sea.map(function (d) { return PINSEA[d[0]] || d; }), put: m ? [["mark"].concat(at(m), 47.5)] : [] }; }, moving)) return false;
     cv.mxP = function (x, y) { var V = cv.mxV; return [V.lat0 - y / cv.clientHeight * (V.lat0 - V.lat1), V.lon0 + x / cv.clientWidth * (V.lon1 - V.lon0)]; };
     if (!m) X.pins(cv, X.pair(at(pin), at(ans), cv.mxPin === pin ? "" : "mx-drop")); cv.mxPin = pin; return true;
   }
