@@ -7,20 +7,26 @@ number at least two days ahead; saves, streaks and past days from every release 
 
 ## 0.15.93 (30 December 2026): the redrawn app icon, on top of 0.15.92. No game changes. Start here, then read the three sections below
 **Status, 30 December: in test, not released.** Matthew, 30 December, on the picture with the old and the redrawn icon: "Use redrawn icon".
-- **One drawing, `favicon.svg`**: the same turtle in the colours of Ink & Lantern. `node tools/icons.js` bakes the pictures from it:
-  icon-180 (iPhone home screen), icon-512, icon-1024, and icon-mask-512, new, for Android, which cuts icons to a circle; until now it put the
-  whole square on a white disc. Against the picture Matthew saw, only slips of the pen are mended: a dark line along the lower edge, two strokes
-  across the face, strokes that left the turtle's outline, and two on each back flipper that ran together.
+- **One drawing, `favicon.svg`**: the same turtle in the colours of Ink & Lantern. `node tools/icons.js` bakes the pictures from it: icon-180
+  (iPhone home screen), icon-512 and icon-1024. Against the picture Matthew saw, only slips of the pen are mended: a dark line along the lower
+  edge, two strokes across the face, strokes that left the turtle's outline, and two on each back flipper that ran together.
 - **In a browser tab** (up to 40 px) the same drawing leaves out its fine lines and has a lighter sea, or it was hard to make out in a dark tab.
-  Firefox drew a black bar across the shell at 16 px, in the old icon as well; that is mended.
+  Firefox drew a black bar across the shell at 16 px, in the old icon as well; that is mended. Both Mystery pages put a second icon, the old
+  turtle, in the tab by script, and Firefox showed that one; the script line is gone.
 - **The small turtle beside each page's title** has the icon's colours too (ink.css, last lines; the standard look only). Until now it had the old
   icon's colours on 16 pages and a third, pale set on Mystery, Atlas and the Logbook.
 - **Every address of the icon ends in `?i=2`**, in the pages, the manifest, sw.js and tools/hints-build.js: browsers and installed apps keep an icon
   until its address changes. It is not the release number, because an installed app would then report a new icon at every release. After a change to
   the drawing: `node tools/icons.js 3`. Check W20A guards the addresses, the sizes, that the baked pictures are today's drawing, that a new
-  drawing gets a new number, and the turtle beside the title.
-- Seen in a real Chrome window: the tab changes on the first visit after the release, and offline it is the new icon as well. An iPhone that
-  already has Mapelago on its home screen keeps the old picture; that is how iPhones work.
+  drawing gets a new number, that no script adds another icon, and the turtle beside the title.
+- **Who sees it when.** In a tab: on the first visit after the release (seen in Chrome and Firefox), and offline as well. Installed in Chrome on a
+  computer: Chrome says "App update available" and changes the icon once the player agrees. On an iPhone's home screen the old picture stays; so does
+  it on Android, where Chrome takes over a new picture by itself only if it differs by less than 11 % (this one differs by about a third). Whoever adds
+  Mapelago from now on gets the new one everywhere.
+- **No "maskable" picture for Android's round icons, on purpose.** One was made and taken out again. An installed app that gets its first one makes Chrome
+  ask "Review icon update" with the old turtle twice and a button "Uninstall app": once in Chrome 158 to 161, again and again in Chrome 162 (read in
+  WebApkUpdateManager.java and run from it, not seen on a phone). So a new install on Android has the square on a white disc, as before. Look again when
+  Chrome has changed that.
 - **The iPhone app** (branch `ios-app`, another session's work) has its own redraw of the turtle, on a lighter sea. This release does not touch it.
   Tried on a copy: its `tools/build-web.py` takes this release as it is, and its 49 browser tests pass with it.
 
