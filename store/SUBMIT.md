@@ -18,7 +18,7 @@ Everything to paste is in `LISTING.md` and `REVIEW_NOTES.md`. The pictures are i
 9. Price $6.99 (United States as the base). Add the English name and description, turn on Family Sharing, and upload `pictures/iap-review.png` as the review picture.
 
 ## Send the build
-10. On the Mac: `brew install xcodegen`, then `xcodegen && open Mapelago.xcodeproj` in this branch's folder. Pick your team under Signing, choose Any iOS Device, then Product, Archive, Distribute App, App Store Connect.
+10. On the Mac: download the `ios-app` branch, and in its folder run `brew install xcodegen`, then `xcodegen && open Mapelago.xcodeproj`. Pick your team under Signing, choose Any iOS Device, then Product, Archive, Distribute App, App Store Connect.
 11. Wait for Apple's mail that the build is ready. Then open it from TestFlight on your own iPhone and buy Plus once. TestFlight purchases are free.
 
 ## Submit
