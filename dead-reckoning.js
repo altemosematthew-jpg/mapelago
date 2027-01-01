@@ -155,8 +155,8 @@
   function toXY(lat, lon) { return [lon + 180, 90 - lat]; }
   function toLL(x, y) { return { lat: Math.max(-89.9, Math.min(89.9, 90 - y)), lon: ((x % 360) + 360) % 360 - 180 }; }
   function drawLand() {
-    var W = window.__WORLD; if (!W || landDrawn) return;
-    landDrawn = true;
+    var W = window.__WORLD; if (!W || landDrawn || sea()) return;
+    landDrawn = true; if (window.MXS && MXS.chart) MXS.chart(function () { applyView(); });
     var T = W.transform, sc = T ? T.scale : [1, 1], tr = T ? T.translate : [0, 0];
     var arcs = W.arcs.map(function (a) { var x = 0, y = 0; return a.map(function (q) { if (T) { x += q[0]; y += q[1]; } else { x = q[0]; y = q[1]; } return [x * sc[0] + tr[0], y * sc[1] + tr[1]]; }); });
     function ring(r) {
@@ -193,11 +193,22 @@
     fit(); applyView();
   }
   function box() { var r = svg.getBoundingClientRect(); return { w: r.width || 1, h: r.height || 1, l: r.left, t: r.top }; }
+  // 0.15.92: in the standard look the world is an inked sea chart (chart.js) on a canvas over this SVG, which keeps the touches
+  var home = view, cv = null;
+  function sea(moving) {
+    var X = window.MXChart; if (!X) return false; if (!cv) { cv = document.createElement("canvas"); cv.className = "mx-sheet"; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none"; cv.setAttribute("aria-hidden", "true"); svg.parentNode.insertBefore(cv, svg.nextSibling); }
+    if (!X.live(cv, function (w, h) {
+      var k = w / view.w, f = home.w / w; // drawings on the paper round the world; zoomed in, or on a wide map, in its oceans
+      return { ax: k, bx: (180 - view.x) * k, ay: -k, by: (90 - view.y) * k, sheet: 1, deco: k < 1.5 ? [] : X.sea, put: home.y / f > -74 ? [] : X.corners(-home.y / f, w, home.h / f + 32, Math.min(home.w / view.w, 1.6), function (a, b) { return [(home.x + a * f - view.x) * k, (home.y + b * f - view.y) * k]; }) };
+    }, moving)) return false;
+    var g = svg.querySelector(".landg"), l = svg.querySelector(".land"); if (g) g.style.display = "none"; if (l) l.setAttribute("d", ""); return true;
+  }
   // the whole world, fitted to the box
   function fit() {
     var b = box(), asp = b.w / b.h;
     if (asp > 360 / 170) { view.h = 170; view.w = 170 * asp; } else { view.w = 376; view.h = 376 / asp; } // a little sea either side, so New Zealand and Alaska are not cut by the frame
     view.x = 180 - view.w / 2; view.y = 78 - view.h / 2; // centred a little north, where the places are
+    home = { x: view.x, y: view.y, w: view.w, h: view.h };
   }
   function clampView() {
     var b = box(), asp = b.w / b.h, minW = 4;
@@ -207,8 +218,8 @@
     cx = Math.max(0, Math.min(360, cx)); cy = Math.max(0, Math.min(180, cy));
     view.x = cx - view.w / 2; view.y = cy - view.h / 2;
   }
-  function applyView() {
-    clampView();
+  function applyView(moving) {
+    clampView(); sea(moving);
     svg.setAttribute("viewBox", view.x + " " + view.y + " " + view.w + " " + view.h);
     drawPins();
   }
@@ -216,7 +227,7 @@
   function zoomAt(f, sx, sy) {
     var b = box(); if (sx == null) { sx = b.w / 2; sy = b.h / 2; }
     var px = view.x + sx / b.w * view.w, py = view.y + sy / b.h * view.h;
-    view.w /= f; view.h /= f; view.x = px - sx / b.w * view.w; view.y = py - sy / b.h * view.h; applyView();
+    view.w /= f; view.h /= f; view.x = px - sx / b.w * view.w; view.y = py - sy / b.h * view.h; applyView(1);
     if (view.w < 120) detail();
   }
   // zoomed in, the small world map's coastlines look coarse: the detailed one is fetched once and the land redrawn from it
@@ -234,7 +245,12 @@
   function drawPins() {
     if (!gPins) return;
     gPins.innerHTML = "";
-    var u = unit();
+    var u = unit(), X = window.MXChart;
+    if (X && cv && cv.mxKey) {
+      var at = function (p) { return p && [(p.lon + 180 - view.x) / u, (90 - p.lat - view.y) / u]; }, l = [];
+      if (doneMarks && mode === "daily") doneMarks.forEach(function (m) { l = l.concat(X.pair(at(m[1]), at(m[0]))); });
+      X.pins(cv, l.concat(X.pair(at(pin), at(answerShown), cv.mxPin === pin ? "" : "mx-drop"))); cv.mxPin = pin; return;
+    }
     if (doneMarks && mode === "daily") doneMarks.forEach(function (m) {
       var a = toXY(m[0].lat, m[0].lon), g = toXY(m[1].lat, m[1].lon);
       el("line", { class: "gap", x1: g[0], y1: g[1], x2: a[0], y2: a[1] }, gPins);
@@ -273,11 +289,11 @@
     if (pinch && ids.length >= 2) {
       var p = ptrs[ids[0]], q = ptrs[ids[1]], d = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, mx = (p[0] + q[0]) / 2 - b.l, my = (p[1] + q[1]) / 2 - b.t;
       view.w = pinch.w * pinch.d / d; view.h = view.w * b.h / b.w;
-      view.x = pinch.mid[0] - mx / b.w * view.w; view.y = pinch.mid[1] - my / b.h * view.h; applyView();
+      view.x = pinch.mid[0] - mx / b.w * view.w; view.y = pinch.mid[1] - my / b.h * view.h; applyView(1);
     } else if (start) {
       var dx = e.clientX - start.x, dy = e.clientY - start.y;
       if (!moved && Math.hypot(dx, dy) > 7) moved = true;
-      if (moved) { view.x = start.vx - dx * view.w / b.w; view.y = start.vy - dy * view.h / b.h; applyView(); }
+      if (moved) { view.x = start.vx - dx * view.w / b.w; view.y = start.vy - dy * view.h / b.h; applyView(1); }
     }
   });
   function up(e) {
@@ -362,7 +378,7 @@
     // show both the pin and the answer
     var a = toXY(t.lat, t.lon), p = toXY(pin.lat, pin.lon), bx = box(), asp = bx.w / bx.h;
     var w = Math.max(Math.abs(a[0] - p[0]) * 1.6, Math.abs(a[1] - p[1]) * 1.6 * asp, 14);
-    if (Math.abs(a[0] - p[0]) < 300) { view.w = w; view.h = w / asp; view.x = (a[0] + p[0]) / 2 - view.w / 2; view.y = (a[1] + p[1]) / 2 - view.h / 2; }
+    if (Math.abs(a[0] - p[0]) < 300) { view.w = w; view.h = w / asp; view.x = (a[0] + p[0]) / 2 - view.w * (cv && cv.mxKey ? 0.43 : 0.5); view.y = (a[1] + p[1]) / 2 - view.h / 2; } // the flag clear of the zoom buttons
     applyView();
     drawDots();
     $("#run").textContent = mode === "daily" ? String(total(roundsOf(guesses, places).map(function (r) { return r.s; }))) : "avg " + Math.round(practice.sum / practice.n);

@@ -30,8 +30,8 @@ const page = `<!DOCTYPE html>
 <title>${T}</title>
 <meta name="description" content="${D}">
 <link rel="canonical" href="https://mapelago.com/hints.html">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg?i=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?i=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#101316">
 <meta property="og:type" content="website">
@@ -39,10 +39,10 @@ const page = `<!DOCTYPE html>
 <meta property="og:title" content="${T}">
 <meta property="og:description" content="${D}">
 <meta property="og:url" content="https://mapelago.com/hints.html">
-<meta property="og:image" content="https://mapelago.com/og.png">
+<meta property="og:image" content="https://mapelago.com/og-city.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mapelago: a turtle, six colored tiles and the words Can you find today's city?">
+<meta property="og:image:alt" content="Mystery city on Mapelago: rooftops and a tower under a full moon, and the words One clue, five pins: find today's city, or today's country">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="site.css">
 <style>

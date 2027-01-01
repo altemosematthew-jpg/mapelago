@@ -66,17 +66,18 @@
   // n = 1 is easy; every step adds a little: more pieces, bigger pieces for the deck, a higher load line,
   // then swell, then wind, then long awkward shapes, and typed names from level 5.
   var GEN_REGIONS = ["Europe", "Africa", "Asia", "Americas", "Oceania", "World"];
-  function regionOf(s) { return /America/.test(s.r) ? "Americas" : s.r === "Europe and Asia" ? "Asia" : s.r; }
+  // regions, pools and longness are kept once worked out: every load since the game began is dealt again on opening, a little more every day
+  function regionOf(s) { return s.r1 || (s.r1 = /America/.test(s.r) ? "Americas" : s.r === "Europe and Asia" ? "Asia" : s.r); }
   // From No. 17 Oceania sails with Asia: on its own it has only three countries big enough to load, so its cargo never changed.
   var GEN2 = ["Europe", "Africa", "Asia and Oceania", "Americas"];
   function region2(s) { var r = regionOf(s); return r === "Asia" || r === "Oceania" ? "Asia and Oceania" : r; }
-  // kept on the shape once worked out: every load since the game began is worked out on opening, so it is asked for very often
+  var POOLS = {};
   function longness(s) { if (s.lg) return s.lg; var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; s.p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); var w = x1 - x0, h = y1 - y0; return s.lg = Math.max(w, h) / Math.max(1, Math.min(w, h)); }
   function genLevel(seed, n, attempt, variant) {
     // a retry is the same level (same cargo, same line); "variant" is how the Daily steps past a cargo an earlier day had
     var v2 = seed >= 17, r = rng(seed * 7919 + n * 104729 + (variant || 0) * 977), order = shuffle(v2 ? GEN2.slice() : GEN_REGIONS.slice(0, 5), rng(seed * 13 + 5));
     var region = v2 ? (n % 5 === 0 ? "World" : order[(n - 1) % 4]) : n % 6 === 0 ? "World" : order[(n - 1) % 5];
-    var pool = SHAPES.filter(function (s) { return s.a >= 15000 && (region === "World" || (v2 ? region2(s) : regionOf(s)) === region); });
+    var pk = (v2 ? 2 : 1) + region, pool = POOLS[pk] || (POOLS[pk] = SHAPES.filter(function (s) { return s.a >= 15000 && (region === "World" || (v2 ? region2(s) : regionOf(s)) === region); }));
     var count = Math.min(10, 4 + Math.floor(n * 0.6));
     // the first two levels (the day's first nine pieces) use each region's best-known countries
     // (from No. 15, and in practice) those first pieces are also compact: no long thin countries in the first minute, where the region has enough others
@@ -103,10 +104,10 @@
   }
   // Never the same cargo twice in the Daily (from No. 17): the days are worked through in order and a level whose set of
   // countries an earlier day (or an earlier level that day) already had takes its next variant. Same result for everyone.
-  var NR = 17, NRL = 12, nrUsed = {}, nrAt = NR - 1, nrPick = {};
+  var NR = 17, NRL = 12, nrUsed = {}, nrAt = NR - 1, nrPick = {}, nrGen = {}; // nrGen: the levels just dealt here, for buildLevel to take
   function dailyVariant(day, n) {
     if (day < NR || n > NRL) return 0;
-    for (; nrAt < day;) { nrAt++; for (var l = 1; l <= NRL; l++) { for (var v = 0; v < 40; v++) { var k = genLevel(nrAt, l, 0, v).list.slice().sort().join(""); if (!nrUsed[k]) { nrUsed[k] = 1; nrPick[nrAt + ":" + l] = v; break; } } } }
+    for (; nrAt < day;) { nrAt++; for (var l = 1; l <= NRL; l++) { for (var v = 0; v < 40; v++) { var g = genLevel(nrAt, l, 0, v), k = g.list.slice().sort().join(""); if (!nrUsed[k]) { nrUsed[k] = 1; nrPick[nrAt + ":" + l] = v; nrGen[nrAt + ":" + l + ":" + v] = g; break; } } } }
     return nrPick[day + ":" + n] || 0;
   }
   // The weekly arc (from No. 17): the same cargo, with the load line a little lower on Monday and a little higher on Saturday.
@@ -115,7 +116,7 @@
   // piece whose long side comes within 10% of it is swapped for the country nearest its size whose long side sits well under the line, from the same
   // region (where the region has none, the line is raised to just above that piece instead). And the line climbs steadily: it is a share of the cargo (the sum of the pieces' sizes) that grows 7% a level.
   var LINE_FROM = 16, lineMemo = {};
-  function longSide(cc) { var s = byCC[cc]; return Math.sqrt(s.a * longness(s)); }
+  function longSide(cc) { var s = byCC[cc]; return s.ls || (s.ls = Math.sqrt(s.a * longness(s))); }
   function tallest(lv) { return lv.list.reduce(function (t, cc) { return Math.max(t, longSide(cc)); }, 0); }
   // Swapping pieces can make a set of countries another day already had, so from No. 16 the days are worked through in
   // order (as for the variants) and a repeated set has one more piece swapped until it is new, or failing that the
@@ -129,7 +130,7 @@
     return lineMemo[key];
   }
   function buildLevel(day, n, variant) {
-    var lv = genLevel(day, n, 0, variant === undefined ? dailyVariant(day, n) : variant), a = arc(day), af = a ? 1 + (1 - a.f) * 0.2 : 1;
+    var v1 = variant === undefined ? dailyVariant(day, n) : variant, gk = day + ":" + n + ":" + v1, lv = nrGen[gk] || genLevel(day, n, 0, v1), a = arc(day), af = a ? 1 + (1 - a.f) * 0.2 : 1; delete nrGen[gk]; // it is changed below: the next one to ask gets a fresh deal
     if (day < LINE_FROM) { lv.lineKm = Math.round(lv.lineKm * af); if (a) lv.arc = a; return lv; }
     if (a) lv.arc = a;
     var share = 0.27 * 0.89 * Math.pow(1.07, n - 1); share = Math.min(0.6, share);
@@ -196,7 +197,7 @@
   }
   // the five tutorial levels, shown once: each teaches one thing on one screen
   var TUTORIAL = [
-    R("t1", "Tutorial", "1 of 5: Drop", ["FR", "ES", "DE"], { tip: "Drag the country, let go to drop it, and hold the stack above the dashed line for 2 seconds.", name: "none", line: 0, lineKm: 900, endAtLine: true, tut: 1 }),
+    R("t1", "Tutorial", "1 of 5: Drop", ["FR", "ES", "DE"], { tip: "Drag the country, let go to drop it, and hold the stack above the load line for 2 seconds.", name: "none", line: 0, lineKm: 900, endAtLine: true, tut: 1 }),
     R("t2", "Tutorial", "2 of 5: Turn", ["PL", "IT", "GB"], { tip: "Tap a country to turn it, and lay the long ones flat.", name: "none", lineKm: 500, endAtLine: true, tut: 2 }),
     R("t3", "Tutorial", "3 of 5: Name it", ["EG", "TR", "NG"], { tip: "After you place a country, name it for 10 points, or skip it.", name: "pick", lineKm: 900, endAtLine: true, tut: 3 }),
     R("t4", "Tutorial", "4 of 5: Wind", ["TH", "MY", "VN", "KH"], { tip: "Wind pushes the stack to the right, so build a little to the left.", name: "pick", wind: 1, lineKm: 600, endAtLine: true, tut: 4 }),
@@ -372,6 +373,7 @@
   // (scorecard 6: pressing Drop alone cleared level 1 on 48 days of 56; now on 5, and a player who aims clears it as often
   // as before). Everywhere else it waits over the middle.
   function startX() { return steepRun(RUN) ? ((S.i + RUN.lvl) % 2 ? -1 : 1) * (deckW() / 2 + 14) : 0; }
+  function nextLeft() { return startX() > 0; } // the "Next" box hangs opposite the waiting country: at the right it hid half of it on a small phone (0.15.92)
   function vhUnits() { return cv.width ? cv.height / cv.width * VW : VH; }
   function viewTop() { return DECK_Y + 70 - vhUnits() / zoom; }
   function stackTop(resting) { var top = DECK_Y; pieces.forEach(function (b) { if (b.mxGone || (resting && (b.speed >= 0.8 || (b === lastBody && state === "fall") || b.position.y > DECK_Y + 20))) return; top = Math.min(top, b.bounds.min.y); }); return top; }
@@ -551,6 +553,7 @@
     pieces.forEach(function (b) { if (!b.mxGone && b.speed < 1.5) { mass += b.mass; mx += b.mass * b.position.x; } });
     var lean = mass ? Math.max(-1, Math.min(1, 3 * mx / mass / (deckW() / 2))) : 0, ease = reduce ? 1 : 0.04;
     listA += (0.035 * lean * Math.min(1, ld * 1.2) - listA) * ease; sinkV += (5 * ld - sinkV) * ease;
+    if (inkLook()) return inkScene(W, H, k, lineY, top, target); // the standard look; what follows draws the other ones
     var pvx = X(0), pvy = Y(WATER), ca = Math.cos(listA), sa = Math.sin(listA);
     var shipFrame = function () { cx.setTransform(ca, sa, -sa, ca, pvx - pvx * ca + pvy * sa, pvy - pvx * sa - pvy * ca + sinkV * kz); }, seaFrame = function () { cx.setTransform(1, 0, 0, 1, 0, 0); };
     cx.fillStyle = css("--sea", "#ffffff"); cx.fillRect(0, 0, W, H);
@@ -574,23 +577,12 @@
     var wave = reduce ? 0 : 3 * Math.sin(time / 600);
     cx.fillStyle = css("--tint-2", "#a9d3e8");
     cx.beginPath(); cx.moveTo(0, Y(WATER + wave)); for (var sx = -VW; sx <= VW; sx += 20) cx.lineTo(X(sx), Y(WATER + wave + (reduce ? 0 : 2.5 * Math.sin(sx / 30 + time / 500)))); cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath(); cx.fill();
-    var inkd = (function () { var l = document.documentElement.getAttribute("data-look"); return !l || l === "chart"; })();
-    if (inkd) { // Ink & Lantern: the water gets inked wave strokes at fixed places, so nothing flickers
-      cx.save(); cx.strokeStyle = "rgba(20,17,13,.45)"; cx.lineWidth = 1.4; cx.lineCap = "round";
-      for (var wi = 0; wi < 26; wi++) { var wx = ((wi * 97) % 100) / 100 * W, wy = Y(WATER + wave) + 10 + ((wi * 53) % 100) / 100 * Math.max(10, H - Y(WATER + wave) - 14), wl = 10 + (wi * 31) % 16;
-        cx.beginPath(); cx.moveTo(wx, wy); cx.quadraticCurveTo(wx + wl / 2, wy - 4, wx + wl, wy); cx.stroke(); }
-      cx.restore(); }
     // the ship
     shipFrame();
     var dk = ship.parts[1]; cx.save(); cx.translate(X(dk.position.x), Y(dk.position.y)); cx.rotate(ship.angle);
     var dw = deckW() * kz, u = kz;
     cx.fillStyle = "#8a5a2b"; cx.strokeStyle = ink; cx.lineWidth = 2 * k / 1.2;
     cx.beginPath(); cx.moveTo(-dw / 2 - 10 * u, -7 * u); cx.lineTo(dw / 2 + 16 * u, -7 * u); cx.lineTo(dw / 2 - 6 * u, 34 * u); cx.lineTo(-dw / 2 + 4 * u, 34 * u); cx.closePath(); cx.fill(); cx.stroke();
-    if (inkd) { // planks, and hatching on the shadow side (the lantern is top right), with a heavier line
-      cx.save(); cx.clip(); cx.strokeStyle = "rgba(20,17,13,.5)"; cx.lineWidth = 1.2;
-      for (var pk = 1; pk < 4; pk++) { cx.beginPath(); cx.moveTo(-dw / 2 - 10 * u, (-7 + pk * 10) * u); cx.lineTo(dw / 2 + 16 * u, (-7 + pk * 10) * u); cx.stroke(); }
-      for (var hh = 0; hh < 14; hh++) { var hx = -dw / 2 + (hh * 0.37 % 1) * dw * 0.45, hy = (-2 + (hh * 0.61 % 1) * 34) * u; cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx + 7 * u, hy - 5 * u); cx.stroke(); }
-      cx.restore(); cx.lineWidth = 3 * k / 1.2; cx.stroke(); }
     cx.fillStyle = "#c08a50"; cx.fillRect(-dw / 2, -7 * u, dw, 6 * u); cx.strokeRect(-dw / 2, -7 * u, dw, 6 * u);
     [-1, 1].forEach(function (sd) { cx.fillRect(sd * (dw / 2 - 3 * u) - 3 * u, -23 * u, 6 * u, 16 * u); cx.strokeRect(sd * (dw / 2 - 3 * u) - 3 * u, -23 * u, 6 * u, 16 * u); });
     var ct = time - crew.t, cs = crew.s; if (cs !== "watch" && ct > (cs === "cheer" ? 1400 : 700)) { crew.s = cs = "watch"; }
@@ -635,14 +627,6 @@
     wobbling = false; pieces.forEach(function (b) { if (!b.mxGone && !(b === lastBody && state === "fall") && b.speed > 0.6) wobbling = true; });
     if (wobbling && crew.s === "watch" && !cleared2) crewDo("wince");
     var shiv = !reduce && wobbling && !cleared2 ? 0.6 : 0;
-    // Ink & Lantern: each piece casts a hard shadow to the lower left (the lantern is top right)
-    var inked = (function () { var l = document.documentElement.getAttribute("data-look"); return !l || l === "chart"; })();
-    if (inked) pieces.forEach(function (b) {
-      if (b.mxGone) return;
-      cx.save(); cx.translate(X(b.position.x) - 2.2, Y(b.position.y) + 2.2); cx.rotate(b.angle);
-      cx.beginPath(); b.mxOutline.forEach(function (v, i) { (i ? cx.lineTo : cx.moveTo).call(cx, v.x * kz, v.y * kz); }); cx.closePath();
-      cx.fillStyle = "rgba(20,17,13,.75)"; cx.fill(); cx.restore();
-    });
     pieces.forEach(function (b) {
       if (b.mxGone) return;
       var jx = shiv ? Math.sin(time / 23 + b.id) * shiv : 0, sq = !reduce && b.mxLand != null && time - b.mxLand < 220 ? 1 - (time - b.mxLand) / 220 : 0;
@@ -654,17 +638,7 @@
         var bw = (bx[2] - bx[0]) * kz, bh = (bx[3] - bx[1]) * kz, f = Math.max(bw / 4, bh / 3);
         cx.save(); cx.clip(); cx.drawImage(im, bx[0] * kz + bw / 2 - 2 * f, bx[1] * kz + bh / 2 - 1.5 * f, 4 * f, 3 * f); cx.restore();
       } else { cx.fillStyle = b.mxCrate ? "#d9c7a3" : land; cx.fill(); }
-      if (inked) {
-        // hand-placed hatching, drawn once per piece (its own angles and lengths), kept inside the outline
-        if (!b.mxHatch) {
-          var hb = b.mxOutline.reduce(function (m, v) { return [Math.min(m[0], v.x), Math.min(m[1], v.y), Math.max(m[2], v.x), Math.max(m[3], v.y)]; }, [1e9, 1e9, -1e9, -1e9]);
-          var hs = b.id * 9301 + 49297, hr = function () { hs = (hs * 9301 + 49297) % 233280; return hs / 233280; };
-          b.mxHatch = []; for (var hi = 0; hi < 14; hi++) { var ha = -0.7 + (hr() - 0.5) * 0.4, hl = 0.06 + hr() * 0.08, hx = hb[0] + hr() * (hb[2] - hb[0]) * 0.6, hy = hb[1] + (0.35 + hr() * 0.65) * (hb[3] - hb[1]); b.mxHatch.push([hx, hy, Math.cos(ha) * hl * (hb[2] - hb[0]), Math.sin(ha) * hl * (hb[2] - hb[0])]); }
-        }
-        cx.save(); cx.clip(); cx.strokeStyle = "rgba(20,17,13,.45)"; cx.lineWidth = 1; cx.beginPath();
-        b.mxHatch.forEach(function (h) { cx.moveTo(h[0] * kz, h[1] * kz); cx.lineTo((h[0] + h[2]) * kz, (h[1] - h[3]) * kz); }); cx.stroke(); cx.restore();
-      }
-      cx.lineJoin = "round"; cx.strokeStyle = ink; cx.lineWidth = (im ? 2.2 : 1.6) * k / 1.2 * (inked ? 1.35 : 1); cx.stroke(); cx.restore();
+      cx.lineJoin = "round"; cx.strokeStyle = ink; cx.lineWidth = (im ? 2.2 : 1.6) * k / 1.2; cx.stroke(); cx.restore();
     });
     if (save.look.stow) {
       pieces.forEach(function (b) {
@@ -705,12 +679,12 @@
     cx.textAlign = "center"; cx.fillStyle = ink;
     if (cleared) { var pulse = reduce ? 1 : 1 + 0.12 * Math.sin(cheerT / 90); cx.font = "800 " + 30 * k * pulse + "px " + font; cx.fillStyle = accent; cx.fillText("Loaded!", W / 2, Y(lineY) - 22 * k); }
     else if (holdT > 0) { cx.font = "800 " + 24 * k + "px " + font; cx.fillStyle = accent; cx.fillText("Hold " + Math.max(0, (HOLD - holdT) / 1000).toFixed(1), W / 2, Y(lineY) - 22 * k); }
-    else if (S.height >= L.lineKm && aboard() < need() && !S.judged) { cx.font = "800 " + 15 * k + "px " + font; cx.fillStyle = ink; cx.fillText("Load " + (need() - aboard()) + " more before the line counts", (W - 64 * k) / 2, 26 * k); } /* at the top, clear of the stack and the next country's box */ // why it hasn't cleared
+    else if (S.height >= L.lineKm && aboard() < need() && !S.judged) { cx.font = "800 " + 15 * k + "px " + font; cx.fillStyle = ink; cx.fillText("Load " + (need() - aboard()) + " more before the line counts", (W + (nextLeft() ? 48 : -64) * k) / 2, 26 * k); } /* at the top, clear of the stack and the next country's box */ // why it hasn't cleared
     cx.textAlign = "left";
     // the next country, small, in the corner
     var ni = S.i + (hover || state === "fall" ? 1 : 0), nx = L.list[ni] && byCC[L.list[ni]];
     if (nx && !S.judged) {
-      var bw = 46 * k, bx = W - bw - 28 * k, by = 8 * k, sc = 34 * k / 100;
+      var bw = 46 * k, bx = nextLeft() ? 10 * k : W - bw - 28 * k, by = 8 * k, sc = 34 * k / 100;
       cx.fillStyle = css("--paper", "#fff"); cx.strokeStyle = ink; cx.lineWidth = 1.5 * k / 1.2;
       cx.beginPath(); cx.rect(bx, by, bw, bw + 12 * k); cx.fill(); cx.stroke();
       cx.fillStyle = css("--ink-2", "#3d4a52"); cx.font = "700 " + 9.5 * k + "px " + font; cx.textAlign = "center"; cx.fillText("Next", bx + bw / 2, by + 11 * k); cx.textAlign = "left";
@@ -718,6 +692,314 @@
       cx.beginPath(); nx.p.forEach(function (q, i) { (i ? cx.lineTo : cx.moveTo).call(cx, q[0] * sc, q[1] * sc); }); cx.closePath();
       cx.fillStyle = land; cx.fill(); cx.strokeStyle = ink; cx.lineWidth = 1; cx.stroke(); cx.restore();
     }
+  }
+
+  // ---------- the inked scene (0.15.92): the standard look's picture of the same game ----------
+  // Drawing only: deck, rails, line, pieces and names stay exactly where draw() has them. Still parts are painted once on small
+  // canvases (sc) and copied. g: where we draw; lw: the line width's factor; st: the weather, 0 to 1
+  var INK = "#14110d", PALE = "#EFE6CF", RUST = "#A8442E", LAMP = "#F3C46B", BRASS = "#dab66b", SOOT = "rgba(20,17,13,", TEAL = "rgba(28,48,48,", FOAM = "rgba(239,230,207,", sc = {}, fontsIn = 0, g, lw = 1, st = 0, vk, vt;
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { fontsIn++; });
+  function inkLook() { var l = document.documentElement.getAttribute("data-look"); return !l || l === "chart"; }
+  // a new canvas to paint on: w by h units of z px, 0, 0 at x, y
+  function sheet(w, h, z, x, y, q) { var c = document.createElement("canvas"); c.width = Math.ceil(w * z) || 1; c.height = Math.ceil(h * z) || 1; g = c.getContext("2d"); g.setTransform(z, 0, 0, z, x * z, y * z); lw = q || 1; return c; }
+  function pen(w, c) { g.lineWidth = w * lw; g.strokeStyle = c || INK; g.lineCap = g.lineJoin = "round"; }
+  function ln(w, c) { pen(w, c); g.stroke(); }
+  function inked(p, fill, w, c) { if (typeof p === "string") p = new Path2D(p); if (fill) { g.fillStyle = fill; g.fill(p); } if (w) { pen(w, c); g.stroke(p); } }
+  function dot(x, y, r, fill, w, c) { g.beginPath(); g.arc(x, y, r, 0, 6.2832); if (fill) { g.fillStyle = fill; g.fill(); } if (w) ln(w, c); }
+  function box(x, y, w, h, fill, b, c) { g.fillStyle = fill; g.fillRect(x, y, w, h); if (b) { pen(b, c); g.strokeRect(x, y, w, h); } }
+  function fade(s, a) { for (var i = 0; i < a.length; i += 2) s.addColorStop(a[i], a[i + 1]); g.fillStyle = s; }
+  function glow(x, y, r, a) { fade(g.createRadialGradient(x, y, r / 9, x, y, r), [0, "rgba(255,210,126," + a + ")", 1, "rgba(243,196,107,0)"]); g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  function mix(a, b) { for (var o = "#", i = 1; i < 7; i += 2) { var p = parseInt(a.substr(i, 2), 16); o += (256 + Math.round(p + (parseInt(b.substr(i, 2), 16) - p) * st)).toString(16).slice(1); } return o; }
+  // n groups of 45 degree strokes, as on the maps
+  function hatch(r, x, y, w, h, n, s, b, a) {
+    g.beginPath(); while (n-- > 0) for (var u = x + r() * w, v = y + r() * h, l = s * (0.7 + r() * 0.6), m = 2 + r() * 4 | 0; m--; u += s * 0.4, v += s * 0.1, l *= 0.87) { g.moveTo(u, v); g.lineTo(u + l * 0.74, v - l * 0.67); }
+    ln(b, SOOT + a + ")");
+  }
+  function rough(p) { // paper fibres, over a shape or over everything
+    if (!sc.grain) { var c = document.createElement("canvas"), q = c.getContext("2d"), r = rng(3), i = 260; c.width = c.height = 120; while (i--) { q.fillStyle = i % 3 ? "rgba(60,44,18," + (0.05 + r() * 0.1) + ")" : "rgba(255,248,226," + (0.08 + r() * 0.12) + ")"; q.fillRect(r() * 120, r() * 120, 1 + r() * (i % 7 ? 1 : 5), 1); } sc.grain = c; }
+    g.fillStyle = g.createPattern(sc.grain, "repeat"); if (p) g.fill(p); else g.fillRect(-4e3, -4e3, 8e3, 8e3);
+  }
+  function paper(p, fill) { g.save(); g.translate(-2.3, 2.5); inked(p, SOOT + ".6)"); g.restore(); inked(p, fill || PALE, 1.6); rough(p); }
+
+  function paintSky(W, H, k) { // warm by the lamp at the top right
+    var c = sheet(W, H, 1, 0, 0, k), r = rng(11), x = W * 0.97, y = -0.05 * H, R = Math.hypot(W, H), i, a, b, d, P = [new Path2D(), new Path2D(), new Path2D()];
+    fade(g.createRadialGradient(x, y, 0, x, y, R), [0, mix("#f8e9bd", "#dfcb98"), 0.2, mix("#e2d8ae", "#b3b292"), 0.48, mix("#b5c4a8", "#84998d"), 0.78, mix("#8ca89c", "#5f7f79"), 1, mix("#789990", "#4a6867")]); g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,243,205," + (0.17 - 0.09 * st) + ")"; for (a = 1.68; a < 3.1; a += 0.2 + r() * 0.12) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, 2 * R, a, a + 0.03 + r() * 0.06); g.fill(); }
+    // level lines as on an engraving, none by the light
+    for (d = 3 * k; d < H; d += 5.2 * k) for (a = -r() * 60 * k; a < W; a = b + (4 + r() * 22) * k) { b = a + (12 + r() * 58) * k; i = Math.hypot((a + b) / 2 - x, d - y) / R - 0.2 - r() * 0.16; if (i > 0) { i = P[i > 0.42 ? 2 : i > 0.2 ? 1 : 0]; i.moveTo(a, d); i.quadraticCurveTo((a + b) / 2, d + (r() - 0.5) * 2.4 * k, b, d + (r() - 0.5) * k); } }
+    for (i = 0; i < 3; i++) inked(P[i], "", 0.8 + 0.1 * i, TEAL + (0.1 + 0.07 * i) + ")");
+    rough(); return c;
+  }
+  function paintCloud(k, seed, w, h) { // round puffs on a flat base, lit from the right
+    var c = sheet(w + 30, h + 20, k, 15, h + 8), r = rng(seed), P = [], n = Math.round(w / 15), i, t, q, all = new Path2D(), lit = new Path2D(), line = TEAL + (0.62 + 0.2 * st) + ")";
+    for (i = 0; i < n; i++) { t = Math.sin(Math.PI * (i + 0.5) / n); q = h * (0.24 + 0.34 * t) * (0.75 + r() * 0.5); P.push(q = [w * (i + 0.5) / n + r() * 4 - 2, -q * 0.55 - (h - q * 1.6) * t * 0.55 * r(), q]); all.moveTo(q[0] + q[2], q[1]); all.arc(q[0], q[1], q[2], 0, 6.2832); lit.moveTo(q[0] + q[2], q[1]); lit.arc(q[0] + q[2] * 0.2, q[1] - q[2] * 0.2, q[2] * 0.93, 0, 6.2832); }
+    q = P[n - 1]; t = P[0][0]; all.rect(t, -h * 0.3, q[0] - t, h * 0.3); lit.rect(t + 6, -h * 0.36, q[0] - t, h * 0.3);
+    g.save(); g.beginPath(); g.rect(-15, -h - 20, w + 30, h + 20); g.clip(); pen(2.6, line); g.stroke(all); inked(all, mix("#a9bda9", "#5d7974")); g.clip(all); inked(lit, mix("#efe8d0", "#9fb0a3"));
+    g.beginPath(); for (i = -6; i < w * 0.8; i += 3.1 + r()) if (r() > 0.16) { t = (3 + r() * 5) * (1.5 - i / w); g.moveTo(i, -1); g.lineTo(i + t * 0.74, -1 - t * 0.8); }
+    P.forEach(function (q, j) { if (j % 2) { g.moveTo(q[0] + Math.cos(1.9) * q[2], q[1] + Math.sin(1.9) * q[2]); g.arc(q[0], q[1], q[2], 1.9, 3.7); } if (j * 2 < n) for (i = 2.5; i < 3.3; i += 0.25) { t = q[0] + Math.cos(i) * q[2]; g.moveTo(t, q[1] + Math.sin(i) * q[2]); g.lineTo(t + 4.4, q[1] + Math.sin(i) * q[2] - 4); } });
+    ln(0.8, TEAL + ".42)"); g.restore(); inked("M" + (P[0][0] - P[0][2] * 0.9) + " 0H" + (q[0] + q[2] * 0.9) + "M" + w * 0.1 + " 3H" + w * 0.62 + "M" + w * 0.7 + " 3h9", "", 1.2, line); return c;
+  }
+  function paintShore(k) { // a far headland with a small light
+    var c = sheet(150, 40, k, 0, 0), a = new Path2D("M0 40V22C10 18 16 20 24 17S38 10 47 13 58 20 68 21 84 25 94 29 120 36 140 40Z"), l = TEAL + ".55)";
+    inked("M44.6 14L45.4 1.6H49.6L50.4 14Z", mix("#dcd9c0", "#93a69b"), 0.9, l); inked("M45 6h5M45 10h5.2", "", 1.4, "rgba(150,70,50,.55)"); inked("M45.6 1.6V-1.6H49.4V1.6ZM44.6-1.8L47.5-4 50.4-1.8Z", "#f0cf85", 0.8, l); inked(a, mix("#8fab9c", "#5d7c76"), 1, l); g.clip(a); hatch(rng(8), -4, 20, 90, 20, 16, 6, 0.8, 0.22); return c;
+  }
+  // one row of waves: a strip that repeats every P units
+  function paintRow(o, W, z, q) {
+    var r = rng(o.s), n = Math.max(4, Math.round(330 / o.l)), V = [], P = 0, i, j, x, l, a, d, e, up = o.a * 1.35 + 5, c, w, top = new Path2D(), body, lit = new Path2D(), back = new Path2D(), cap = new Path2D();
+    for (i = 0; i < n; i++) { V.push([l = o.l * (0.7 + r() * 0.6), o.a * (0.65 + r() * 0.55)]); P += l; }
+    w = W / z + P + 40; c = sheet(w, up + o.dn, z, 0, up, q); top.moveTo(0, 0);
+    for (x = i = 0; x < w; i = (i + 1) % n, x += l) { l = V[i][0]; a = V[i][1];
+      top.bezierCurveTo(x + l * 0.3, 0, x + l * 0.47, -a * 0.9, x + l * 0.64, -a); top.bezierCurveTo(x + l * 0.66, -a * 0.5, x + l * 0.78, 0, x + l, 0);
+      lit.moveTo(x + l * 0.64, -a); lit.bezierCurveTo(x + l * 0.66, -a * 0.5, x + l * 0.78, 0, x + l, 0); lit.bezierCurveTo(x + l * 0.8, a * 0.3 + 0.8, x + l * 0.62, -a * 0.1, x + l * 0.64, -a);
+      if (o.b) [43, -72, 52, -90, 64, -102, 67, -60, 75, -18, 90, 4, 80, 22, 75, 2, 70, 6, 67, -26, 62, -16, 59, -52, 54, -40, 51, -68, 43, -72].forEach(function (v, j, C) { if (j % 2) cap[j > 1 ? "lineTo" : "moveTo"](x + l * C[j - 1] / 100, a * v / 100); });
+      for (j = 1; j < o.m; j++) { d = j * (1.7 + a * 0.16); e = 0.05 * j * l; back.moveTo(x + l * 0.16 + e, d - a * 0.1); back.bezierCurveTo(x + l * 0.36 + e * 0.5, d - a * 0.2, x + l * 0.5, d - a * 0.85, x + l * (0.61 - 0.012 * j), d - a * 0.94); }
+    }
+    body = new Path2D(top); body.lineTo(x, 99); body.lineTo(0, 99); inked(body, o.c); g.save(); g.clip(body); inked(lit, FOAM + o.f + ")"); g.globalAlpha = 0.55; inked(back, "", 0.9, o.i);
+    for (i = 0; i < 2; i++) { g.beginPath(); for (j = 0; j < P * o.dn / 620; j++) { x = r() * P; d = o.a * 0.5 + 4 + r() * (o.dn - 6); l = 3 + r() * 5; for (; x < w; x += P) { g.moveTo(x, d); g.quadraticCurveTo(x + l * 0.5, d - l * 0.45, x + l, d); g.quadraticCurveTo(x + l * 1.5, d - l * 0.45, x + l * 2, d); } } ln(1, i ? "#c3c6b2" : o.i); } // small wave marks
+    g.restore(); if (o.b) { g.globalAlpha = o.b; inked(cap, PALE, 0.8, o.i); g.globalAlpha = 1; } inked(top, "", o.w, o.i);
+    return { c: c, P: P, up: up, z: z };
+  }
+  // the i-th porthole's x, null after the last
+  function holeX(D, i) { var n = Math.max(3, Math.round((2 * D - 40) / 33)); return i < n ? -D + 24 + i * (2 * D - 52) / (n - 1) : null; }
+  // the deck's top (y = -7) and the posts are the physics' own. D: half the deck; mh: the mast
+  // the mast with its lantern, apart from the ship: it pales while a country is in front of it. 0, 0: the deck's left end
+  function paintMast(z, q, mh) {
+    var c = sheet(48, mh + 10, z, 37, mh + 6, q);
+    inked("M-7.4 " + (3 - mh) + "L-13-14M-6.6 " + -mh * 0.72 + "L-1-10", "", 0.9, SOOT + ".75)"); inked("M-8.8-8L-8.1 " + -mh + "H-5.9L-5.2-8Z", "#96683a", 1.4); inked("M-7.9-9L-7.5 " + (1 - mh), "", 1, SOOT + ".45)"); inked("M-9-20h4M-9-21.6h4M-8.6 " + (9 - mh) + "h3.2", "", 0.9, "#e3d3a8"); dot(-7, -mh - 1.6, 2.1, BRASS, 1.2);
+    glow(-15.5, -31, 19, 0.7); inked("M-7-41.5H-15.5V-38M-11.5-41.5L-7-37", "", 1.5); inked("M-18.5-34.6h6l.9 7.2h-7.8z", "#ffe3a1", 1.2); inked("M-16.9-38h2.8l2.2 3.4h-7.2zM-19.7-27.4h8.4v2.2h-8.4zM-15.5-34v6", "#4a3a22", 1.1); // lantern
+    return { c: c, x: 37, y: mh + 6, z: z, h: mh };
+  }
+  function paintShip(D, z, q) {
+    var c = sheet(2 * D + 80, 86, z, D + 40, 28, q), r = rng(5), i, x, y, s, n = Math.max(3, Math.round(D / 22)), d = "M" + (6 - D) + "-18";
+    var from = function (x) { g.setTransform(z, 0, 0, z, (D + 40 + x) * z, 28 * z); };
+    // a line along the hull, rising to bow and stern
+    var at = function (x, y, up) { x /= D; return y + 1 - up * x * x * x * (x < 0 ? -3.6 : 6.4); };
+    var strake = function (y, up, end) { var p = new Path2D(), x = -D - 22; p.moveTo(x, at(x, y, up)); for (; x < D + 40; x += 9) p.lineTo(x, at(x, y, up)); if (end) { p.lineTo(D + 40, 80); p.lineTo(-D - 40, 80); } return p; };
+    var rope = function (d) { d = new Path2D(d); inked(d, "", 2.4); inked(d, "", 1, "#d8c69b"); g.lineCap = "butt"; g.setLineDash([0.7, 1.5]); g.strokeStyle = SOOT + ".4)"; g.stroke(d); g.setLineDash([]); };
+    for (i = 1; i <= n; i++) { s = (2 * D - 12) / n; x = 6 - D + i * s; d += "Q" + (x - s / 2) + "-12.5 " + x + "-18"; if (i < n) inked("M" + x + "-7V-19", "", 2.2); } rope(d); // the far rail
+    from(-D);
+    inked("M-8 1L-17 4C-21 18-20 36-15 52H-2Z", "#6b4526", 1.9); inked("M-13.5 4C-16 20-15 36-11 50", "", 0.8, SOOT + ".55)"); from(0); // rudder
+    var hull = new Path2D("M" + (-D - 14) + "-15Q" + (-D - 7) + "-10.5 " + -D + "-9.5V-7H" + D + "V-9.5Q" + (D + 14) + "-10.5 " + (D + 28) + "-19C" + (D + 26) + "-4 " + (D + 19) + " 20 " + (D + 3) + " 43Q" + (D - 6) + " 54 " + (D - 22) + " 54H" + (14 - D) + "C" + (-D - 2) + " 52 " + (-D - 9) + " 18 " + (-D - 14) + "-15Z");
+    g.save(); g.clip(hull); // from the rail down, each strake over the last
+    [[-24, 1, "#a8743e", 0], [-4.5, 1, "#9a6834", 0.9], [1.6, 0.95, "#5d3d20", 1.5], [4.8, 0.9, "#93622f", 1.5], [10.2, 0.8, "#87572a", 0.9], [15.4, 0.68, "#553718", 1.5], [18.2, 0.6, "#7a4e27", 1.5], [20.6, 0.2, "#e6d9b6", 1.1], [22.3, 0.2, "#93402b", 1.1], [28, 0.18, "#813321", 0.9], [34, 0.15, "#702a19", 0.9]].forEach(function (a) { inked(strake(a[0], a[1], 1), a[2]); if (a[3]) inked(strake(a[0], a[1]), "", a[3], SOOT + ".85)"); });
+    g.beginPath(); [[-4.5, 1.6, 1], [4.8, 10.2, 0.85], [10.2, 15.4, 0.75], [22.3, 28, 0.2]].forEach(function (a, j) { for (x = -D - 8 + j * 17 % 29; x < D + 24; x += 30 + r() * 12) { y = at(x, a[0], a[2]); s = at(x, a[1], a[2] - 0.05); g.moveTo(x, y); g.lineTo(x, s); y = (y + s) / 2; g.moveTo(x - 1.7, y); g.lineTo(x - 1.7, y + 0.1); g.moveTo(x + 1.7, y); g.lineTo(x + 1.7, y + 0.1); } }); // plank ends and nails
+    for (i = 0; i < 60; i++) { x = -D - 10 + r() * (2 * D + 30); y = at(x, r() * 40 - 4, 0.7); s = 5 + r() * 12; g.moveTo(x, y); g.quadraticCurveTo(x + s / 2, y + r() - 0.5, x + s, y - 0.3); } ln(0.7, SOOT + ".45)");
+    fade(g.createLinearGradient(-D - 14, 0, D + 28, 0), [0, SOOT + ".5)", 0.42, SOOT + ".08)", 0.7, "rgba(255,214,140,0)", 1, "rgba(255,214,140,.3)"]); g.fillRect(-D - 20, -30, 2 * D + 60, 90); box(-D, -1, 2 * D, 2.6, SOOT + ".38)");
+    hatch(r, -D - 8, 2, D * 0.8, 24, D / 7, 5.5, 0.85, 0.5); hatch(r, -D * 0.2, 14, D, 12, D / 14, 4.5, 0.8, 0.4); g.restore();
+    for (i = 0; (x = holeX(D, i)) !== null; i++) { y = at(x, 10, 0.8); s = i % 5 === 3; if (!s) glow(x, y, 11, 0.6); dot(x, y, 3.9, "#c08a50", 1.4); dot(x, y, 2.5, s ? "#22302f" : "#ffdf97", 0.9); }
+    inked(hull, "", 2.3); g.globalCompositeOperation = "destination-over"; g.translate(-0.9, 0.9); inked(hull, "", 2); g.globalCompositeOperation = "source-over";
+    from(D); inked("M25-17C24-4 17 20 1 42", "", 2.6, "#5d3d20"); inked("M9-4V3", "", 2.6); d = "M9 4V17M5 6.4H13M2.5 12.5C3.5 17.6 7 18.4 9 18.4S14.5 17.6 15.5 12.5"; inked(d, "", 3.7); inked(d, "", 1.5, "#7f8d8b"); inked("M.6 14.4L2.4 10.4 5 13.6ZM17.4 14.4L15.6 10.4 13 13.6Z", "#5b6866", 1.2); dot(9, 2.6, 1.9, "", 1.5); rope("M-1-19Q13-13 27-20"); // stem, anchor
+    from(-D); rope("M1-19Q-7-13-13-17"); from(0);
+    // the deck: its top edge is where cargo lands
+    fade(g.createLinearGradient(-D, 0, D, 0), [0, "#a97a45", 1, "#e0b878"]); g.fillRect(-D, -7, 2 * D, 6); g.beginPath(); for (x = 9 - D; x < D - 4; x += 11 + r() * 5) { g.moveTo(x, -6.6); g.lineTo(x, -1.4); } ln(0.8, SOOT + ".6)"); box(1 - D, -6, 2 * D - 2, 0.9, "rgba(255,240,205,.7)"); pen(1.9); g.strokeRect(-D, -7, 2 * D, 6);
+    for (i = -1; i < 2; i += 2) { from(i * (D - 3)); box(-3, -23, 6, 16, "#b98449"); box(-3, -23, 2, 16, SOOT + ".34)"); box(-3, -23, 6, 2.6, "#dcb273"); inked("M-3-16.6l6 1M-3-14.6l6 1M-3-12.6l6 1", "", 1.1, "#efe0b8"); inked("M-3-20.4h6M-3-23h6v16h-6z", "", 1.7); }
+    return { c: c, x: D + 40, y: 28, z: z, D: D };
+  }
+  function paintFoam(D, z, q) { // foam along the hull; from y = 12 the ship's shade and lamplight on the water
+    var c = sheet(2 * D + 80, 34, z, D + 40, 6, q), r = rng(23), x, e, n, i; g.beginPath();
+    for (x = -D - 22; x < D + 16; x += 3 + r() * 10) { g.moveTo(x, 3); for (n = 1 + r() * 5 | 0; n--; x += e) { e = 3 + r() * 5; g.quadraticCurveTo(x + e / 2, -1.6 - r() * 2.6, x + e, 0.9); } g.lineTo(x, 3); g.closePath(); }
+    g.fillStyle = PALE; g.fill(); ln(1.1, SOOT + ".8)");
+    g.beginPath(); for (i = 0; i < D / 2.4; i++) { x = -D - 12 + r() * (2 * D + 8); n = r(); g.moveTo(x, 13 + n * 12); g.lineTo(x + (5 + r() * 14) * (1 - n * 0.6), 13 + n * 12); } ln(1.3, SOOT + ".42)");
+    g.beginPath(); for (i = 0; (x = holeX(D, i)) !== null; i++) if (i % 5 !== 3) for (e = 0; e < 4; e++) { g.moveTo(x - 4.5 + e, 12.6 + e * 2.7); g.lineTo(x + 5 - e, 12.6 + e * 2.7); } ln(1.4, "rgba(255,206,120,.75)"); return { c: c, z: z };
+  }
+
+  // ---------- cargo: a country cut from a chart, in the physics' own outline (the ink wavers less than a unit) ----------
+  function coast(out, seed) {
+    var r = rng(seed), p = new Path2D(), n = out.length;
+    out.forEach(function (a, i) { var b = out[(i + 1) % n], u = b.x - a.x, v = b.y - a.y, d = Math.hypot(u, v) || 1, j, w; if (!i) p.moveTo(a.x, a.y); for (j = 6; j < d - 3; j += 6) { w = (r() - 0.5) * 1.5; p.lineTo(a.x + (u * j - v * w) / d, a.y + (v * j + u * w) / d); } p.lineTo(b.x, b.y); });
+    p.closePath(); return p;
+  }
+  function span(out, c, s) { var b = [1e9, 1e9, -1e9, -1e9]; out.forEach(function (v) { var x = v.x * c - v.y * s, y = v.x * s + v.y * c; b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }); return b; }
+  var TONE = { land: ["#dfbd74", "#b88d49"], hand: ["#c25a40", "#8c2f1d"], wait: ["#a59b84", "#7b725f"], crate: ["#d9ab6c", "#a5743d"] };
+  // painted as it lies, so the light stays at the top right
+  function paintCargo(o, out, a, z, k, tone, im, seed) {
+    var p = o.p || (o.p = coast(out, seed)), C = Math.cos(a), S = Math.sin(a), b = span(out, C, S), f = z / k, w = (b[2] - b[0]) * f, h = (b[3] - b[1]) * f, x = 5 - b[0] * f, y = 5 - b[1] * f, r = rng(seed * 7 + 1), i, u, v;
+    var lie = function (d) { g.setTransform(z * C, z * S, -z * S, z * C, (x + d) * k, (y - d) * k); lw = 1 / f; }, flat = function () { g.setTransform(k, 0, 0, k, 5 * k, 5 * k); lw = 1; };
+    o.c = sheet(w + 10, h + 10, k, 5, 5); o.x = x / f; o.y = y / f; o.a = a; o.z = z; o.t = tone; o.im = im;
+    for (i = -3; i < 0; i++) { lie(0.95 * i); inked(p, "#1d150a"); } lie(0); g.save(); g.clip(p); b = span(out, 1, 0); u = b[2] - b[0]; v = b[3] - b[1];
+    if (im) { i = Math.max(u / 4, v / 3); g.drawImage(im, b[0] + u / 2 - 2 * i, b[1] + v / 2 - 1.5 * i, 4 * i, 3 * i); }
+    flat(); if (im) { box(-5, -5, w + 10, h + 10, "rgba(226,206,160,.16)"); g.globalCompositeOperation = "multiply"; } // a flag is printed on the same old paper
+    fade(g.createLinearGradient(w * 0.85, 0, w * 0.15, h), im ? [0, "#fff0cf", 0.5, "#f0dcb0", 1, "#b59a6a"] : [0, TONE[tone][0], 1, TONE[tone][1]]); g.fillRect(-5, -5, w + 10, h + 10); g.globalCompositeOperation = "source-over";
+    if (tone === "crate") { lie(0); g.beginPath(); for (i = 1; i < 4; i++) { g.moveTo(b[0], b[1] + v * i / 4); g.lineTo(b[2], b[1] + v * i / 4); } ln(0.9, SOOT + ".6)"); i = Math.min(u, v) * 0.17; g.beginPath(); g.rect(b[0] + i, b[1] + i, u - 2 * i, v - 2 * i); g.moveTo(b[0] + i, b[3] - i); g.lineTo(b[2] - i, b[1] + i); ln(1.3); }
+    lie(1.7); inked(p, "", 6, SOOT + ".26)"); lie(-1.1); inked(p, "", 2.4, "rgba(255,246,216,.5)"); // shade lower left, light upper right
+    flat(); hatch(r, -4, h * 0.2, w * 0.62, h * 0.8, Math.max(3, w * h / 620), 6, 0.95, 0.48); rough(); g.restore(); lie(0); inked(p, "", 1.9);
+  }
+  // ---------- the animals, 17 units tall, feet at 0: lists of [path, fill, line] ----------
+  var BEAST = [
+    [["M4-1.5C10-1 11.5-7 8.5-10.5", 0, 3.2], ["M4-1.5C10-1 11.5-7 8.5-10.5", 0, 1.5, "#9a958a"], ["M-5 0C-6.5-6-4.5-10.5 0-10.5S6.5-6 5 0Z", "#8f8b82", 1.1], ["M-2-.6C-3-5-1.5-8.5 0-8.5S3-5 2-.6Z", "#dcd4c2"], ["M-4.5-13L-4.5-18-1.5-16H1.5L4.5-18 4.5-13C4.5-10 2-9 0-9S-4.5-10-4.5-13Z", "#8f8b82", 1.1], ["M-1-16L-.6-14.5M1-16L.6-14.5M-.8-11.5L0-11 .8-11.5", 0, 0.7], [[-1.9, -12.9], INK], [[1.9, -12.9], INK]],
+    [["M-1.5-3L-8.5 2.5-5 3 1.5-2Z", "#3f6238", 1.1], ["M-3-.4C-6.5-6-5-13 .4-15S5.5-5 3-.4Z", "#6c9150", 1.1], ["M-4.5-10C-5.5-5-2-1.5 1.5-2 .6-6-.8-9.5-4.5-10Z", "#3f6238", 0.9], ["M-3-13.5C-3-19 4.5-19 4.5-14 4.5-10.5-2.5-10-3-13.5Z", "#A8442E", 1.1], ["M4-16C7.5-16 8-12.5 6-11 6-13 5-13 4-13Z", "#dab66b", 0.9], [[2, -14.6], PALE, 0, 1.4], [[2.2, -14.6], INK]],
+    [["M-5-2.5L-8.5 0M-3.5-1.5L-5.5.8M5-2.5L8.5 0M3.5-1.5L5.5.8M-2-6.5L-2.5-9.5M2-6.5L2.5-9.5", 0, 1.3], ["M-5.5-5.5C-10.5-7-11-12-7-13L-7.5-10.5-5-11.5C-4-8.5-5-6.5-5.5-5.5ZM5.5-5.5C10.5-7 11-12 7-13L7.5-10.5 5-11.5C4-8.5 5-6.5 5.5-5.5Z", "#c4573c", 1.1], ["M-7-3.5C-6.5-8.5 6.5-8.5 7-3.5 5.5-.4-5.5-.4-7-3.5Z", "#b24a31", 1.1], ["M-3.5-3Q0-2 3.5-3", 0, 0.8], [[-2.6, -9.6], INK, 0, 1], [[2.6, -9.6], INK, 0, 1]],
+    [["M4-1C9 .4 12-3 9.5-7.5", 0, 2.6], ["M4-1C9 .4 12-3 9.5-7.5", 0, 1.1, "#c39a86"], ["M-5 0C-6-5.5-4-10 0-10S6-5.5 5 0Z", "#978b7a", 1.1], ["M-5-15.5a2 2 0 1 0 4.5 0a2 2 0 1 0-4.5 0M0-16a2 2 0 1 0 4.5 0a2 2 0 1 0-4.5 0", "#d3a694", 1], ["M-4-12C-4-15.5 3-16 6-12 5.5-9.5 3-9 0-9S-4-9.5-4-12Z", "#978b7a", 1.1], ["M-4.5-10C-2-8.5 2-8.5 4.5-10L4-7C1.5-6-2-6-4-7.5ZM-3.5-8L-7-3.5-4-3-2-7Z", "#A8442E", 1], [[1.4, -12.9], INK], [[5.6, -11.7], INK, 0, 0.9]],
+    [["M-3 .2h2.5M.8.2h2.5", 0, 1.8, "#d9772c"], ["M-4.5 0C-7-5-6-12-1-13.5 4.5-14 6-6 4.5 0Z", "#2b3134", 1.1], ["M-1.2-.8C-3-4.5-2-10 1.2-10.5 4.5-9 5-4 3-.8Z", "#F6EEDC", 0.7], ["M-3.5-14C-3.5-19 4.5-19 4.5-14 4.5-10.5-3-10.5-3.5-14Z", "#2b3134", 1.1], ["M-.6-14C-.4-17 4-17 4-14 4-11.5-.4-11.5-.6-14Z", "#F6EEDC"], ["M3.5-16C7-16 9-14 9-13 7-12 5-11.5 3.5-12Z", "#d9772c", 0.9], ["M5.5-15.5Q6.5-13.5 5.5-12", 0, 0.7, "#dab66b"], [[1.9, -14.4], INK]],
+    [["M-4-2C-11-1-12.5-9-8.5-10-5.5-11-5-7.5-7.5-7.5", 0, 2.7], ["M-4-2C-11-1-12.5-9-8.5-10-5.5-11-5-7.5-7.5-7.5", 0, 1.2, "#8a5a2b"], ["M-5 0C-6-6-4-10 0-10S6-6 5 0Z", "#8a5a2b", 1.1], ["M-2.5-.6C-3.5-5-1.5-8.5 0-8.5S3.5-5 2.5-.6Z", "#d3ac79"], ["M-7-13a2 2 0 1 0 4 0a2 2 0 1 0-4 0M3-13a2 2 0 1 0 4 0a2 2 0 1 0-4 0", "#d3ac79", 1], ["M-4.5-13C-4.5-18.5 4.5-18.5 4.5-13 4-8-4-8-4.5-13Z", "#8a5a2b", 1.1], ["M0-15C-3.5-16.5-4-12-2.5-10.5-1-9 1-9 2.5-10.5 4-12 3.5-16.5 0-15Z", "#e0bd8b"], ["M-1.2-10.5Q0-10 1.2-10.5", 0, 0.7], [[-1.5, -13], INK], [[1.5, -13], INK]],
+    [["M.4-2V0M3-2V0M-.6.2h2M2 .2h2.5", 0, 1.1, "#d9772c"], ["M-12.5-4.5L-6-6.5-5.5-3Z", "#2b3134", 1], ["M-8.5-4.5C-4.5-9 .6-9.5 3-9 2.5-12.5 4.5-15 7-14.5 9.5-14.5 10.5-12.5 10-10.5 9-6 6-2 1.5-2-2.5-1.5-5.5-2.5-8.5-4.5Z", "#F6EEDC", 1.1], ["M9.5-13L13.5-11.5 9.5-11Z", "#dab66b", 0.9], [[7.4, -12.4], INK]]
+  ], ARM = ["#8f8b82", "#3f6238", "#c4573c", "#978b7a", "#2b3134", "#8a5a2b"];
+  function shaded(im, w, h, z) { var c = sheet(w + 4, h + 4, z, 3, 1); g.shadowColor = SOOT + ".6)"; g.shadowOffsetX = -1.4 * z; g.shadowOffsetY = 1.2 * z; g.drawImage(im, 0, 0, w, h); return c; } // a hard shadow to the lower left
+  function beastOf(id) {
+    var o = sc.beast[id], z = sc.bz * 0.9, c;
+    if (!o) { c = sheet(30, 25, z, 15, 21, Math.pow(goal, -0.6)); BEAST[id].forEach(function (a) { if (a[0].push) dot(a[0][0], a[0][1], a[3] || 0.75, a[1]); else inked(a[0], a[1], a[2], a[3]); }); o = sc.beast[id] = { c: shaded(c, 30, 25, z), x: 18, y: 22, z: z }; g = cx; lw = 1; }
+    return o;
+  }
+  function topAt(out, a) { // the outline's upper edge over its middle: a stowaway stands there
+    var c = Math.cos(a), s = Math.sin(a), m = 0, i, p, x, y, u, v; for (i = out.length; i-- >= 0; u = x, v = y) { p = out[i < 0 ? out.length - 1 : i]; x = p.x * c - p.y * s; y = p.x * s + p.y * c; if (u > 0 !== x > 0) m = Math.min(m, v - (y - v) * u / (x - u)) || m; } return m;
+  }
+
+  // ---------- paper ----------
+  // at its real size, with a dark edge and, for big words, a pale one
+  function say(t, x, y, size, fill, dark, pale) {
+    g.save(); g.translate(x, y); g.scale(1 / vk, 1 / vk); lw = vk; g.font = (pale ? "" : "800 ") + size * vk + "px " + (pale ? sc.title : sc.font);
+    if (dark) { pen(dark, pale ? INK : "#1a1d20"); g.strokeText(t, 0, 0); } if (pale) { pen(pale, PALE); g.strokeText(t, 0, 0); } g.fillStyle = fill; g.fillText(t, 0, 0); lw = 1; g.restore();
+  }
+  function wide(t, size) { cx.save(); cx.font = "800 " + size * vk + "px " + sc.font; var w = cx.measureText(t).width / vk; cx.restore(); return w; }
+  function slip(t, x, y, size) { var w = wide(t, size) + size * 1.3; g.save(); g.translate(x, y); paper(new Path2D("M" + -w / 2 + " " + -size * 1.2 + "h" + w + "v" + size * 1.75 + "h" + -w + "z")); g.restore(); say(t, x, y, size, INK); }
+  function seed(cc) { return cc.charCodeAt(0) * 31 + cc.charCodeAt(1); }
+  function paintTicket(s) { // 0, 0: its corner
+    var o = {}, k = vk, c; paintCargo(o, s.p.map(function (q) { return { x: q[0] * 0.34, y: q[1] * 0.34 }; }), 0, k, k * 0.62, "land", null, seed(s.cc));
+    c = sheet(62, 74, k, 10, 10); inked("M8 2V-10M38 2V-10", "", 1.2); paper(new Path2D("M0 0H46V12.4a2.6 2.6 0 0 0 0 5.2V58H0V17.6a2.6 2.6 0 0 0 0-5.2Z")); g.setLineDash([1.2, 3]); inked("M5 15H42", "", 1); g.setLineDash([]); dot(8, 3.4, 1.6, BRASS, 0.9); dot(38, 3.4, 1.6, BRASS, 0.9);
+    g.textAlign = "center"; say("Next", 23, 11, 9.5, INK); g.drawImage(o.c, 23 - o.x, 35 - o.y, o.c.width / k, o.c.height / k); return c;
+  }
+  function paintTag(t, lit) { // 0, 0: where the words begin
+    var w = wide(t, 12), c = sheet(w + 34, 30, vk, 8, 17); inked("M" + (w + 9) + "-4.6Q" + (w + 15) + "-5 " + (w + 17) + " 6", "", 1.3); paper(new Path2D("M-4.5-12.4H" + (w + 5) + "L" + (w + 12.5) + "-8.4V-.8L" + (w + 5) + " 3.2H-4.5Z"), lit && LAMP); dot(w + 9, -4.6, 1.7, "#5d3d20", 1); say(t, 0, 0, 12, lit ? INK : "#8c2f1d"); return c;
+  }
+
+  // ---------- one frame, in units of 1/360 of the width ----------
+  var goal = 1; // the zoom the view is heading for: still parts are painted for that
+  function px(x) { return x * zoom + 180; }
+  function py(y) { return (y - vt) * zoom; }
+  function ride(on) { var c = on ? Math.cos(listA) : 1, s = on ? Math.sin(listA) : 0, y = py(WATER); g.setTransform(vk * c, vk * s, -vk * s, vk * c, vk * (180 - 180 * c + y * s), vk * (y - 180 * s - y * c + (on ? sinkV * zoom : 0))); } // on: with the ship's lean and draught
+  function lay(c, x, y, f) { f = (f || 1) / vk; g.drawImage(c, x, y, c.width * f, c.height * f); }
+  function stamp(o, x, y, s) { s *= zoom; lay(o.c, x - o.x * s, y - o.y * s, s * vk / o.z); }
+  function stale(o) { return !o || Math.abs(o.z / vk / goal - 1) > 0.04; }
+  function cargo(o, x, y, a, sq) { g.save(); g.translate(px(x), py(y)); if (sq) g.scale(1 + 0.07 * sq, 1 - 0.07 * sq); if (a !== o.a) g.rotate(a - o.a); stamp(o, 0, 0, 1); g.restore(); }
+  function beast(id, x, y, pose, t) { // arms live, behind the body
+    var s = 0.9 * zoom, wob = !reduce && pose === "wobble" ? Math.sin(t / 60) * 0.5 : 0, arm = pose === "hold" || pose === "cheer" ? -1.2 : pose === "brace" ? 0.2 : -0.4, i, o = beastOf(id);
+    g.save(); g.translate(x, y - (!reduce && pose === "cheer" ? Math.abs(Math.sin(t / 120)) * 4 * s : 0)); g.rotate(wob * 0.2); g.scale(s, s);
+    if (id !== 2) { g.beginPath(); for (i = -1; i < 2; i += 2) { g.moveTo(3.4 * i, -6.6); g.quadraticCurveTo(6.6 * i, -6.4, 7.4 * i, 6 * arm - 6 - 6 * wob * i); } ln(3.3); ln(1.5, ARM[id]); }
+    g.scale(1 / s, 1 / s); stamp(o, 0, 0, 0.9); g.restore();
+  }
+  // painted when first needed, then one part a frame
+  function stillParts(W, H, lineY) {
+    var sw = L.swell, wi = L.wind, k = vk, D = deckW() / 2, z = k * goal, q = Math.pow(goal, -0.6), i, o, r, n; st = Math.min(1, sw * 0.13 + wi * 0.14);
+    if (sc.W !== W) sc = { W: W, grain: sc.grain, beast: {}, font: css("--font", "sans-serif"), title: css("--title", "sans-serif") };
+    if (sc.H !== H || sc.st !== st) {
+      sc.H = H; sc.st = st; sc.sky = paintSky(W, H, k); sc.shore = paintShore(k * 0.66); sc.cloud = []; r = rng(17); n = Math.min(5, H / k / 90 | 0);
+      for (i = 0; i < n; i++) { o = 62 + r() * 58; sc.cloud.push({ c: paintCloud(k, 31 + i * 7, o, o * (0.3 + r() * 0.12)), x: (i + r() * 0.6) / n, y: (0.04 + 0.5 * ((i * 2 + 1) % n) / n + r() * 0.06) * (H / k - 70), v: 0.7 + r() * 0.6 }); }
+    }
+    if (sc.sw !== sw || sc.wi !== wi) {
+      sc.sw = sw; sc.wi = wi; r = sc.row; sc.row = [[9, 20, 12, 0.7, 0.15, "#9db5a4", "#74908a"], [17, 30, 14, 1.3, 0.6, "#7f9f95", "#5a7a75"], [25, 42, 18, 1.8, 1, "#64877f", "#44635f"], [34, 54, 24, 2.4, 1.8, "#486965", "#2f4f4e"], [51, 72, 42, 2.9, 2.2, "#2f4f4d", "#1e3839"]].map(function (a, i) {
+        return { p: r && r[i].p, old: 1, y: a[0], l: a[1] + sw * (1 + i * 1.8), dn: a[2], a: a[3] + sw * a[4], c: mix(a[5], a[6]), m: i + 1, f: 0.4 + i * 0.07, i: i > 2 ? INK : ["#5d7a74", "#3a5552", "#172423"][i], w: 0.8 + i * 0.4, b: wi && i && Math.min(1, 0.35 + wi * 0.2), s: 40 + i, v: (1.3 + wi * 4.5 + sw * 0.8) * (0.35 + i * 0.2) }; });
+    }
+    i = Math.round(-lineY); n = i > 87 ? 70 : i > 61 ? i - 16 : i + (wi ? 38 : 10); o = sc.mast; // the mast's top: below the flags, or on a low line behind the tag (above it in a wind)
+    if (stale(o) || o.h !== n) { sc.mast = paintMast(z, q, n); if (o) return; }
+    o = sc.ship; if (stale(o) || o.D !== D) { sc.ship = paintShip(D, z, q); sc.foam = paintFoam(D, z, q); if (stale(sc.bz && { z: sc.bz })) { sc.bz = z; sc.beast = {}; } if (o) return; }
+    for (i = 0; i < 5; i++) { r = sc.row[i]; if (r.old || stale(r.p)) { o = r.p; r.p = paintRow(r, W, z, q); r.old = 0; if (o) return; } }
+  }
+  function row(i, t) { // it slides and heaves; before the hull it tips with the ship
+    var o = sc.row[i], p = o.p, x = (t * 0.001 * o.v + 2.2 * Math.sin(t / 900 + i * 2)) % p.P, f = vk * zoom / p.z, w = p.P * zoom;
+    ride(0); g.translate(180, py(o.y) + (0.35 + L.swell * 0.42) * Math.sin(t / 1300 + i * 1.9) * zoom); if (i > 2 && !reduce) g.rotate(ship.angle * 0.4);
+    x = ((x < 0 ? x : x - p.P) - 18) * zoom - 180; do { lay(p.c, x, -p.up * zoom, f); x += w; } while (x - w + p.c.width / p.z * zoom < 200);
+  }
+  function flags(y, a, b, every, fill, t) { // the rope's small flags, a to b
+    var w = L.wind, x, m; g.beginPath();
+    for (; a < b; a += every) { x = 12 + a * 20; m = w * 1.5 + (reduce ? 0 : w * Math.sin(t / (280 - w * 40) - a * 1.1) + 0.5 * Math.sin(t / 900 + a)); g.moveTo(x, y); g.lineTo(x + 8.6, y); g.lineTo(x + 4.3 + m, y + 9.6 - m * 0.35); g.closePath(); }
+    g.fillStyle = fill; g.fill(); ln(1.1);
+  }
+  function pennant(x, y, t, u) { // limp in a calm, straight out in a strong wind
+    var w = L.wind, i, s, a, e; g.beginPath();
+    for (i = -7; i < 8; i++) { s = 1 - Math.abs(i) / 7; a = [1.32, 0.5, 0.2, 0.05][w] * (0.75 + 0.35 * s); e = (i < 0 ? -1 : 1) * (5.2 * (1 - s) + 0.4) + Math.sin(s * 5.5 - t / (w ? 300 - w * 65 : 1100)) * (w ? 2.2 : 0.8) * s; g.lineTo(x + (30 * s * Math.cos(a) - e * Math.sin(a)) * u, y + (30 * s * Math.sin(a) + e * Math.cos(a)) * u); }
+    g.closePath(); g.fillStyle = RUST; g.fill(); ln(1.5 * Math.max(0.7, u));
+  }
+  var CROWN = new Path2D("M-15 5C-15-3-19-9-22-15-16-13-12-9-10-3-10-12-11-20-7-27-4-20-3-12-1-6 1-13 3-22 8-30 9-21 8-12 8-4 11-10 16-15 22-17 19-10 15-4 15 5Z"), DASH = [[], [2.4, 3.2], [3, 5], [3.5, 4.5], [6, 7]], GUST = new Path2D("M0 0C18-5 36 4 58-1C70-4 70-14 62-13C56-12 57-5 63-7M10 6C26 3 34 8 48 5"), jenny;
+  function inkScene(W, H, k, lineY, top, want) {
+    var T = time + cheerT, t = reduce ? 0 : T, wi = L.wind, D = deckW() / 2, h = H / k, done = S.judged && S.cleared, over = done || S.height >= L.lineKm && S.i >= need(), hk = S.judged || !engine ? S.height : shownKm(), ly, i, j, b, o, f, x, y, s, im, busy;
+    vk = k; vt = top; goal = want; ly = py(lineY); stillParts(W, H, lineY); g = cx; lw = 1; g.globalAlpha = 1; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    // sky, clouds, far gulls, lines for the wind
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sc.sky, 0, 0); ride(0);
+    for (i = 0; i < sc.cloud.length; i++) { o = sc.cloud[i]; x = 360 + o.c.width / k; lay(o.c, (o.x * x + t * 0.001 * o.v * (0.8 + wi * 5)) % x - x + 360, o.y); }
+    g.beginPath(); for (i = 0; i < 3; i++) { s = 1 - i * 0.2; x = (78 + i * 97 + t * 0.004 * (1 + wi) * (1 + i * 0.2)) % 400 - 20; y = (0.24 + i * 0.13 % 0.3) * (h - 80) + 4 * Math.sin(t / 1700 + i); f = reduce ? 0.2 : Math.sin(t / 190 + i * 2) * Math.max(0, Math.sin(t / 1900 + i * 2)); for (j = -1; j < 2; j += 2) { g.moveTo(x, y); g.quadraticCurveTo(x + 3.4 * s * j, y - (3.8 + 1.5 * f) * s, x + 7 * s * j, y - (1 + 3 * f) * s); } } ln(1.2, TEAL + ".9)");
+    for (i = 0; i < wi * 2; i++) { f = reduce ? 0.3 + i * 0.12 : (t / (5200 - wi * 900) + i * 0.39) % 1; g.save(); g.translate(f * 470 - 90, (0.12 + i * 0.37 % 0.75) * (h - 90)); if (i % 2) g.scale(1.1, -1); g.globalAlpha = 0.55 * Math.sin(f * Math.PI); pen(1.2, "#1c3030"); g.stroke(GUST); g.restore(); }
+    lay(sc.shore, 5, py(11) - sc.shore.height / k + 1); row(0, t); row(1, t); row(2, t);
+    // the load line; its flags light up one by one while it holds
+    ride(1); j = done ? 17 : holdT > 0 ? Math.max(1, Math.round(17 * holdT / HOLD)) : 0;
+    g.beginPath(); g.moveTo(-9, ly); g.lineTo(369, ly); if (over) ln(12, "rgba(255,226,150,.5)"); ln(4.8); ln(2.9, over ? LAMP : "#c2533a"); g.setLineDash(DASH[1]); pen(2.9, over ? "#f9dc95" : "#d99a7c"); g.lineCap = "butt"; g.stroke(); g.setLineDash(DASH[0]);
+    flags(ly + 2, j + j % 2, 17, 2, RUST, t); flags(ly + 2, j + 1 - j % 2, 17, 2, PALE, t); if (j) flags(ly + 2, 0, j, 1, LAMP, t);
+    // the gauge's pole, as high as the line or the stack
+    y = Math.min(ly, py(-hk * S.k)) - 3; box(347.5, y, 5, h, "#8a5a2b", 1.4); dot(350, y, 3, BRASS, 1.4);
+    // the ship and her crew
+    o = ship.parts[1]; g.save(); g.translate(px(o.position.x), py(o.position.y)); g.rotate(ship.angle); s = sc.mast.h;
+    // the country in hand is there to be recognised: mast, lantern and pennant pale while it is in front of them
+    b = hover && state === "aim" ? hoverPos() : 0; f = b && b.x - halfWidth(hover) < 26 - D && b.y + halfHeight(hover) > o.position.y - s - 8 ? 0.16 : 1; sc.pale = reduce || !sc.pale ? f : sc.pale + (f - sc.pale) * 0.16;
+    g.globalAlpha = sc.pale; if (wi || s === 70) pennant((-D - 7) * zoom, (5.5 - s) * zoom, t, zoom * Math.min(1, s / 66)); stamp(sc.mast, -D * zoom, 0, 1); g.globalAlpha = 1; stamp(sc.ship, 0, 0, 1);
+    var ct = T - crew.t, cs = crew.s; if (cs !== "watch" && ct > (cs === "cheer" ? 1400 : 700)) crew.s = cs = "watch";
+    if (!jenny) { jenny = new Image(); jenny.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((window.MX_TURTLE_SVG || "").replace(/#\w{6}/g, function (c) { return { "#9fc98b": "#7d9a5a", "#ffffff": "#F6EEDC", "#dcedf5": "#E3D3A8", "#a9d3e8": "#9FB39A", "#b4237d": RUST, "#f3d98a": BRASS }[c] || INK; })); }
+    if (!sc.beast.t && jenny.complete && jenny.naturalWidth) { sc.beast.t = { c: shaded(jenny, 28, 28, sc.bz), x: 17, y: 29, z: sc.bz }; g = cx; lw = 1; }
+    if (sc.beast.t) { g.save(); g.translate((D + 16) * zoom, -8 * zoom);
+      if (cs === "duck") g.scale(1.08, 0.72); else if (cs === "wince") { g.translate(Math.sin(T / 30) * 1.5 * zoom, 0); g.scale(0.94, 0.9); } else if (cs === "cheer") g.translate(0, -Math.abs(Math.sin(ct / 140)) * 10 * zoom); else if (cs === "look") { g.rotate(crew.side * 0.35); g.translate(crew.side * 4 * zoom, 0); } else if (hover) g.rotate(Math.max(-0.2, Math.min(0.2, (hover.x - D) / 400)));
+      stamp(sc.beast.t, 0, 0, 1); g.restore(); }
+    for (wobbling = false, i = pieces.length; i--;) { b = pieces[i]; if (!b.mxGone && !(b === lastBody && state === "fall") && b.speed > 0.6) wobbling = true; }
+    // gull and deckhand crab
+    f = cs === "cheer" || cs === "look" || wobbling ? Math.sin(T / 70) : 0.05; s = 0.8 * zoom; g.save(); g.translate((3 - D) * zoom, -23 * zoom); stamp(beastOf(6), 0, 0, 0.8); g.scale(s, s); g.beginPath(); g.moveTo(3, -7.4); g.quadraticCurveTo(-3, -9.5 - 9 * f, -11, -5 - 12 * f); g.quadraticCurveTo(-4, -2.6 - 4 * f, 3, -4.4); g.closePath(); g.fillStyle = "#93a39d"; g.fill(); ln(1.1); g.restore();
+    stamp(beastOf(2), (30 - D + (cs !== "watch" && !reduce ? Math.sin(T / 50) * 4 : 0)) * zoom, (cs === "cheer" ? -7 - Math.abs(Math.sin(ct / 90)) * 5 : -7) * zoom, 0.72); g.restore();
+    if (wobbling && crew.s === "watch" && !done) crewDo("wince");
+    if (sc.tagL !== L || sc.tagO !== over || sc.tagF !== fontsIn) { sc.tagL = L; sc.tagO = over; sc.tagF = fontsIn; sc.tag = paintTag("Load line · " + fmt(L.lineKm) + " km", over); g = cx; }
+    // a country waiting at the left, low over an empty deck, stood on this tag (or its "Now" did): until the next country the tag hangs at the right end
+    if (!lineEnd && state === "aim" && hover && startX() < 0) { o = hoverPos(); f = halfHeight(hover); if (px(o.x - halfWidth(hover)) < sc.tag.width / k - 20 && py(o.y + f) > ly - 19 && py(o.y - f) - 40 < ly && py(stackTop()) > ly + 14) lineEnd = 20; }
+    lay(sc.tag, lineEnd ? 347 - sc.tag.width / k : -2, ly - 22);
+    // the stowaways, behind the cargo: they peep over its edge and never cover a country's outline
+    if (save.look.stow) for (i = 0; i < pieces.length; i++) { b = pieces[i]; if (!b.mxGone && b.mxStow != null) beast(b.mxStow, px(b.position.x), py(b.position.y + topAt(b.mxOutline, b.angle)) + 1, b === lastBody && state === "fall" ? "hold" : done ? "cheer" : b.mxLand != null && T - b.mxLand < 400 ? "brace" : wobbling ? "wobble" : "stand", T); }
+    // the cargo; what goes overboard sinks behind the front waves
+    for (i = 0; i < pieces.length; i++) {
+      b = pieces[i]; o = b.mxArt || (b.mxArt = {}); f = 0;
+      if (b.mxGone) { if (reduce) continue; f = (T - (b.mxSank == null ? b.mxSank = T : b.mxSank)) / 1100; if (f >= 1) continue; }
+      im = save.look.flags && b.mxShow && !b.mxCrate ? flagImg(b.mxCC) : null; if (im && !(im.complete && im.naturalWidth)) im = null; j = b.mxCrate ? "crate" : "land";
+      if (!o.c || o.im !== im || o.t !== j || !busy && !f && (stale(o) || Math.abs(b.angle - o.a) > (b.speed < 0.3 ? 0.1 : 0.5))) { paintCargo(o, b.mxOutline, b.angle, k * goal, k, j, im, seed(b.mxCC)); g = cx; lw = 1; busy = 1; }
+      cargo(o, b.position.x + (!reduce && wobbling && !done ? Math.sin(T / 23 + b.id) * 0.6 : 0), b.position.y + f * f * (62 - b.bounds.min.y), b.angle + f * (b.position.x < 0 ? -0.5 : 0.5), reduce || b.mxLand == null ? 0 : Math.max(0, 1 - (T - b.mxLand) / 220));
+    }
+    if (save.look.stow) {
+      for (i = 0; i < deckStow.length; i++) { o = deckStow[i]; f = reduce ? 1 : Math.min(1, (T - o.t) / 600); beast(o.id, px(o.x0 + (o.x1 - o.x0) * f), py(o.y0 + (DECK_Y - o.y0) * f - (reduce ? 0 : Math.sin(f * Math.PI) * 40)), f < 1 ? "hold" : done ? "cheer" : "stand", T); }
+    }
+    // the front of the sea
+    ride(0); for (i = ripples.length; i--;) { o = ripples[i]; f = (T - o.t) / 1500; if (f >= 1) { ripples.splice(i, 1); continue; } if (reduce) continue;
+      if (f < 0.42) { s = f / 0.42; g.save(); g.translate(px(o.x), py(WATER + 9)); g.scale((0.9 + 0.5 * s) * zoom, 0.01 + 1.15 * zoom * Math.sin(Math.PI * Math.pow(s, 0.6))); inked(CROWN, PALE, 1.4); g.restore(); }
+      for (s = f / 0.6, j = 0; s < 1 && j < 9; j++) dot(px(o.x + (j - 4) * (5 + 9 * s)), py(WATER + 6 - (20 + j * 7 % 5 * 7) * 4 * s * (1 - s)), (1.3 + j * 3 % 4 * 0.5) * zoom, PALE, 1.1 * zoom); }
+    b = sc.foam.c; f = zoom / sc.foam.z; j = 12 * sc.foam.z; g.drawImage(b, 0, 0, b.width, j, px(-D - 40), py(26.4 + 0.8 * Math.sin(t / 700)), b.width * f, j * f); row(3, t);
+    ride(0); g.drawImage(b, 0, j, b.width, b.height - j, px(-D - 40 + 0.9 * Math.sin(t / 610)), py(36.5 + 0.5 * Math.sin(t / 830)), b.width * f, (b.height - j) * f);
+    for (i = 0; i < ripples.length; i++) { o = ripples[i]; f = reduce ? 0.3 : (T - o.t) / 1500; for (j = 0; j < 2; j++) { s = f - j * 0.16; if (s <= 0) continue; g.globalAlpha = 1 - f; g.beginPath(); g.ellipse(px(o.x), py(WATER + 13), (8 + 40 * s) * zoom, (2 + 6 * s) * zoom, 0, 0, 6.2832); ln(3 * zoom); ln(1.6 * zoom, PALE); } g.globalAlpha = 1; }
+    row(4, t); ride(0);
+    if (wi > 1 && !reduce) { g.beginPath(); for (i = 0; i < wi * 9; i++) { b = i / 6 | 0; j = i % 6; f = t / 1150 + b * 0.37 + j * 0.035; s = Math.floor(f); f -= s; x = (s * 0.382 + b * 0.29) % 1 * 360 + f * (34 + j * 9) + i % 3 * 3; y = py(29) - Math.sin(f * 3) * (7 + j * 3.4); s = i % 3 && (2 + i % 4) * (1 - f * 0.5); g.moveTo(x - s, y + s * 0.8 * Math.cos(f * 3)); g.lineTo(x, y + 0.1); } ln(2.9, TEAL + ".9)"); ln(1.3, PALE); }
+    // a sign, behind the country that waits and its "Now"; names, then the piece in hand and its landing shadow
+    var sign = !done && !(holdT > 0) && S.height >= L.lineKm && aboard() < need() && !S.judged && (nextLeft() ? 193 : 161);
+    if (sign) slip("Load " + (need() - aboard()) + " more before the line counts", sign, 26, 15);
+    ride(1); g.textBaseline = "middle"; for (i = 0; i < pieces.length; i++) { b = pieces[i]; if (!b.mxGone && b.mxShow && b.position.y < WATER) say(b.mxCrate ? "crate" : byCC[b.mxCC].n, px(b.position.x), py(b.position.y), Math.max(9, 10.5 * zoom), PALE, 3); } g.textBaseline = "alphabetic";
+    if (hover && (state === "aim" || state === "earn")) {
+      var at = hoverPos(), gy = landY(), first = state === "aim" && L.tut === 1 && S.i === 0 && !touched, hh = halfHeight(hover); o = hover.mxArt || (hover.mxArt = { out: localOutline(hover.s, S.k, hover.crate) }); j = state === "earn" ? "wait" : hover.crate ? "crate" : "hand"; x = px(at.x); y = py(at.y);
+      if (stale(o.c && o) || o.t !== j || o.a !== hover.ang) { paintCargo(o, o.out, hover.ang, k * goal, k, j, null, seed(hover.s.cc)); g = cx; lw = 1; }
+      if (state === "aim" && gy !== null && gy > at.y + 6) {
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, py(gy)); g.setLineDash(DASH[2]); ln(3, FOAM + ".55)"); ln(1.4); g.setLineDash(DASH[0]);
+        g.save(); g.translate(x, py(gy)); g.rotate(hover.ang); g.scale(zoom, zoom); lw = 1 / zoom; inked(o.p, "rgba(168,68,46,.3)", 3.4, FOAM + ".75)"); g.setLineDash(DASH[3]); inked(o.p, "", 1.7, "#5e1d10"); g.restore(); lw = 1;
+      }
+      if (first) { s = (Math.max(halfWidth(hover), hh) + 8 + 5 * (reduce ? 0.5 : 0.5 + 0.5 * Math.sin(T / 260))) * zoom; g.setLineDash(DASH[4]); dot(x, y, s, "", 4.6); ln(2.6, LAMP); g.setLineDash(DASH[0]); }
+      if (save.look.stow && state === "aim") beast(stowFor(S.i), x, py(at.y + topAt(o.out, hover.ang)) + 1, "hold", T);
+      cargo(o, at.x, at.y, hover.ang, 0);
+      if (first) slip("Drag me, then let go", x, y - s - 8, 13); else if (state === "aim") { s = Math.max(13, py(at.y - hh) - (save.look.stow ? 27 : 12)); if (!sign || s > 44 || Math.abs(x - sign) > 108) say("Now", x, s, 11, PALE, 3); }
+    }
+    // the gauge's scale, in tenths
+    s = py(DECK_Y) - ly; f = s * Math.max(0, Math.min(1, hk / L.lineKm)); box(343.8, ly + 2.2, 8, s, SOOT + ".55)"); box(346, ly, 8, s, PALE); box(346, ly + s - f, 8, f, over ? "#d9963a" : RUST); g.beginPath(); for (i = 1; i < 10; i++) { g.moveTo(i === 5 ? 346 : 350.4, ly + s * i / 10); g.lineTo(354, ly + s * i / 10); } ln(1); pen(1.7); g.strokeRect(346, ly, 8, s);
+    if (hk > 0 && !done) { y = py(DECK_Y - hk * S.k); g.beginPath(); g.moveTo(320, y); g.lineTo(354, y); ln(3.6); ln(1.4, PALE); g.textAlign = "right"; say(fmt(hk) + " km", 344, y - 3, 10, PALE, 3); g.textAlign = "center"; }
+    // the big words and the Next ticket
+    ride(0); if (done) { s = 30 * (reduce ? 1 : 1 + 0.12 * Math.sin(cheerT / 90)); say("Loaded!", 180, ly - 22, s, RUST, s * 0.34, s * 0.17); } else if (holdT > 0) { g.textAlign = "left"; say("Hold " + Math.max(0, (HOLD - holdT) / 1000).toFixed(1), 142, ly - 22, 24, RUST, 8.2, 4.1); }
+    o = byCC[L.list[S.i + (hover || state === "fall" ? 1 : 0)]]; if (o && !S.judged) { if (sc.nextS !== o || sc.nextF !== fontsIn) { sc.nextS = o; sc.nextF = fontsIn; sc.next = paintTicket(o); g = cx; } lay(sc.next, nextLeft() ? 14 : 276, -2); }
+    g.textAlign = "left";
+  }
+  // today's cargo, for the menu and the shared card
+  function inkShot(c2, pic, X, Y, w, h) {
+    var x0 = -pic.d / 2 - 24, x1 = pic.d / 2 + 32, y0 = -40, k, q, x, y, o; pic.p.forEach(function (a) { a.forEach(function (v, i) { if (i % 2) y0 = Math.min(y0, v - 4); else { x0 = Math.min(x0, v); x1 = Math.max(x1, v); } }); });
+    k = Math.min(w / (x1 - x0), h / (42 - y0)); q = Math.min(1.6, Math.max(1, 1.7 / k)); x = X + (w - (x1 - x0) * k) / 2 - x0 * k; y = Y + h - 42 * k;
+    var sea = function (at, l, a, col) { var p = paintRow({ l: l, a: a, dn: 40, m: 3, s: l, c: col, f: 0.65, i: INK, w: 1.5 }, w, k, q); c2.drawImage(p.c, X - 40, y + (at - p.up) * k); }; // the card's paper is 40 wider and 30 deeper than this box
+    c2.save(); c2.beginPath(); c2.rect(X - 40, Y, w + 80, h + 30); c2.clip(); sea(8, 38, 2, "#7f9f95");
+    o = paintMast(k, q, Math.min(70, -y0 - 8)); c2.drawImage(o.c, x - (pic.d / 2 + o.x) * k, y + (7 - o.y) * k); o = paintShip(pic.d / 2, k, q); c2.drawImage(o.c, x - o.x * k, y + (7 - o.y) * k);
+    pic.p.forEach(function (a, i) { var out = []; for (var j = 0; j < a.length; j += 2) out.push({ x: a[j], y: a[j + 1] }); paintCargo(o = {}, out, 0, k, k * q * 0.8, "land", null, i + 5); c2.drawImage(o.c, x - o.x * k, y - o.y * k); });
+    sea(27, 64, 2.6, "#486965"); c2.restore(); return true;
   }
 
   // ---------- naming ----------
@@ -749,7 +1031,7 @@
     asked.answer = ok; S.named.push(ok ? 1 : 0); if (!ok && !skipped) S.wrong++; $("#skipName").hidden = true; if (asked.body) asked.body.mxShow = true;
     var s = asked.s, box = $("#nameBox");
     box.classList.add(ok ? "right" : "wrong");
-    var tn = (/^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African|Dominican|Czech|Solomon|Marshall|Democratic Republic|Republic of)/.test(s.n) ? "the " : "") + s.n;
+    var tn = (/^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African|Dominican|Czech Republic|Solomon|Marshall|Democratic Republic|Republic of)/.test(s.n) ? "the " : "") + s.n;
     $("#nameSay").textContent = ok ? "Right: " + tn + ". +" + nameBonus() : skipped ? "Unnamed: that was " + tn + "." : "It was " + tn + ".";
     Array.prototype.forEach.call(document.querySelectorAll("#nameOpts .opt"), function (b) { b.disabled = true; if (b.dataset.cc === s.cc) b.classList.add("is"); });
     $("#nin").disabled = true;
@@ -784,7 +1066,7 @@
   function earn(i) {
     if (state !== "earn" || !earnQ) return;
     var ok = earnQ.all[i] === earnQ.right, box = $("#nameBox");
-    S.named.push(ok ? 1 : 0); if (!ok) { S.wrong++; hover.crate = true; ghostKey = ""; }
+    S.named.push(ok ? 1 : 0); if (!ok) { S.wrong++; hover.crate = true; hover.mxArt = null; ghostKey = ""; } // drawn anew, as a crate
     box.classList.add(ok ? "right" : "wrong");
     $("#nameSay").textContent = ok ? "Right. " + hover.s.n + " is yours: drag it aboard." : "Not quite. " + earnQ.why + " A plain crate instead.";
     Array.prototype.forEach.call(document.querySelectorAll("#nameOpts .opt"), function (b, k) { b.disabled = true; if (earnQ.all[k] === earnQ.right) b.classList.add("is"); });
@@ -909,6 +1191,7 @@
   function shotH(pic) { var m = 0; ((pic && pic.p) || []).forEach(function (row) { for (var i = 1; i < row.length; i += 2) m = Math.max(m, -row[i]); }); return m; }
   function drawShot(c2, pic, x, y, w, h) {
     if (!pic || !pic.p) return false;
+    if (inkLook()) return inkShot(c2, pic, x, y, w, h);
     var x0 = -pic.d / 2 - 14, x1 = pic.d / 2 + 14, y0 = -20, y1 = 26;
     pic.p.forEach(function (row) { for (var i = 0; i < row.length; i += 2) { x0 = Math.min(x0, row[i]); x1 = Math.max(x1, row[i]); y0 = Math.min(y0, row[i + 1]); } });
     var k = Math.min(w / (x1 - x0), h / (y1 - y0)), ox = x + (w - (x1 - x0) * k) / 2 - x0 * k, oy = y + h - y1 * k;
@@ -924,7 +1207,7 @@
   function cargoPic() {
     var r = save.results[dayNo], c = $("#cargoPic"), fig = $("#cargoFig"); if (!c || !fig) return;
     fig.hidden = !(r && r.pic); if (fig.hidden) return;
-    var g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); drawShot(g, r.pic, 8, 8, c.width - 16, c.height - 16);
+    var g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); if (inkLook()) { st = 0; g.drawImage(paintSky(c.width, c.height, 0.9), 0, 0); inkShot(g, r.pic, 0, 0, c.width, c.height); } else drawShot(g, r.pic, 8, 8, c.width - 16, c.height - 16);
   }
   // the stats line reads the saved daily results (one per day, so each finished run counts once); a first run makes no "best" claim
   function statsLine() {
@@ -1030,7 +1313,7 @@
     $("#rightBtn").onclick = function () { move(10); };
     $("#ccwBtn").onclick = function () { turn(-1); };
     $("#cwBtn").onclick = function () { turn(1); };
-    $("#helpBtn").onclick = function () { var d = $("#helpDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
+    $("#helpBtn").onclick = function () { var d = $("#helpDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); d.scrollTop = 0; /* the browser goes to the first button, at its foot */ };
     $("#helpClose").onclick = function () { var d = $("#helpDlg"); if (d.close) d.close(); else d.removeAttribute("open"); };
     $("#dropBtn").onclick = drop; $("#contBtn").onclick = cont; $("#skipName").onclick = function () { if (asked && asked.answer === null) markName(false, true); };
     window.addEventListener("keydown", function (e) {
@@ -1089,8 +1372,10 @@
       flat: function () { if (!hover) return; var best = 0, bh = Infinity, o = localOutline(hover.s, S.k, hover.crate); for (var i = 0; i < 24; i++) { var a = i * Math.PI / 12, c = Math.cos(a), sn = Math.sin(a), lo = 0, hi = 0; o.forEach(function (v) { var y = v.x * sn + v.y * c; lo = Math.max(lo, y); hi = Math.min(hi, y); }); var h = lo * 2 + (lo - hi) * 0.3; if (h < bh) { bh = h; best = a; } } hover.ang = best; },
       // run the physics (no frames needed) until the dropped piece has landed and any hold countdown or final judging is over
       settle: function () { for (var n = 0; n < 1500 && !S.over && (state === "fall" || state === "wait" || state === "cheer" || holdT > 0); n++) step(1000 / 60); return state; },
-      earn: function (right) { if (state === "earn") earn(right === false ? earnQ.all.findIndex(function (o) { return o !== earnQ.right; }) : earnQ.all.indexOf(earnQ.right)); }, earnQ: function () { return earnQ; }, hold: function () { return holdT; }, zoom: function () { return zoom; },
-      L: function () { return L; }, S: function () { return S; }, LEVELS: LEVELS, start: start, gen: genLevel, area: function (cc) { return byCC[cc].a; }, dailyLevel: dailyLevel, tallest: function (lv) { return tallest(lv); }, shotH: shotH, run: function () { return RUN; }, voyage: function (i) { RUN = null; start(LEVELS[i]); }, hover: function () { return hover ? [hover.x, hover.ang, hoverPos().y, !!hover.crate] : null; }, cont: cont, asked: function () { return asked && asked.answer === null ? asked.s.cc : null; }, ghost: function () { return hover ? landY() : null; }, until: untilMidnight, tick: function (n) { for (var i = 0; i < n; i++) step(1000 / 60); }, shipAngle: function () { return ship.angle; }, fps: function () { return fpsNow; }, startDaily: startDaily, hint: function () { return state === "aim" && L.tut === 1 && S.i === 0 && !touched; }, startPractice: startPractice, startTutorial: startTutorial, home: home, TUTORIAL: TUTORIAL, drop: drop, answer: answer, move: move, aim: function (x) { if (hover) { hover.x = x; clampHover(); } }, turn: turn, state: function () { return state; }, height: heightKm, pieces: function () { return pieces; }, finish: finish, look: function () { return save.look; }, crew: function () { return [crew.s, deckStow.length, ripples.length, wobbling]; }, stowFor: stowFor, daily: dailyLevel, needs: need, list: function () { return [listA, sinkV]; }, draw: draw, captain: function () { return [isSunday(dayNo), save.captain || {}]; }, startCaptain: startCaptain, sunday: isSunday, shot: stackShot, drawShot: drawShot, save: function () { return save; } };
+      earn: function (right) { if (state === "earn") earn(right === false ? earnQ.all.findIndex(function (o) { return o !== earnQ.right; }) : earnQ.all.indexOf(earnQ.right)); }, earnQ: function () { return earnQ; }, hold: function () { return holdT; }, zoom: function () { return zoom; }, tag: function () { return lineEnd ? "right" : "left"; }, boxes: function () { // where the waiting country, the load line's tag and the "Next" ticket are, in 1/360 of the width: left, top, right, bottom
+        var p = hover && hoverPos(), a = hover && halfWidth(hover), h = hover && halfHeight(hover), t = sc.tag && sc.tag.width / vk, x = lineEnd ? 347 - t : -2, y = py(DECK_Y - L.lineKm * S.k), n = nextLeft() ? 14 : 276;
+        return { wait: p && [px(p.x - a), py(p.y - h) - (save.look.stow ? 36 : 20), px(p.x + a), py(p.y + h)], tag: t && [x + 3.5, y - 18, x + t - 9, y - 1], next: byCC[L.list[S.i + 1]] ? [n, 0, n + 46, 56] : null, pole: [343, y, 354, y + 400] }; },
+      L: function () { return L; }, S: function () { return S; }, LEVELS: LEVELS, start: start, gen: genLevel, area: function (cc) { return byCC[cc].a; }, dailyLevel: dailyLevel, tallest: function (lv) { return tallest(lv); }, shotH: shotH, run: function () { return RUN; }, voyage: function (i) { RUN = null; start(LEVELS[i]); }, hover: function () { return hover ? [hover.x, hover.ang, hoverPos().y, !!hover.crate, hover.mxArt && hover.mxArt.out.length] : null; }, mast: function () { return sc.pale; }, cont: cont, asked: function () { return asked && asked.answer === null ? asked.s.cc : null; }, ghost: function () { return hover ? landY() : null; }, until: untilMidnight, tick: function (n) { for (var i = 0; i < n; i++) step(1000 / 60); }, shipAngle: function () { return ship.angle; }, fps: function () { return fpsNow; }, startDaily: startDaily, hint: function () { return state === "aim" && L.tut === 1 && S.i === 0 && !touched; }, startPractice: startPractice, startTutorial: startTutorial, home: home, TUTORIAL: TUTORIAL, drop: drop, answer: answer, move: move, aim: function (x) { if (hover) { hover.x = x; clampHover(); } }, turn: turn, state: function () { return state; }, height: heightKm, pieces: function () { return pieces; }, finish: finish, look: function () { return save.look; }, crew: function () { return [crew.s, deckStow.length, ripples.length, wobbling]; }, stowFor: stowFor, daily: dailyLevel, needs: need, list: function () { return [listA, sinkV]; }, draw: draw, captain: function () { return [isSunday(dayNo), save.captain || {}]; }, startCaptain: startCaptain, sunday: isSunday, shot: stackShot, drawShot: drawShot, save: function () { return save; } };
   }
   var dayNo = today();
   var dm = /^#day-(\d+)$/.exec(location.hash);
