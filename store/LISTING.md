@@ -10,7 +10,7 @@
 | Secondary category | Education |
 | Price | Free, with one in-app purchase |
 | Age rating | 4+ (every question answered "None" or "No") |
-| Copyright | 2026 Matthew Altemose |
+| Copyright | 2027 Matthew Altemose |
 | Marketing URL | https://mapelago.com |
 | Support URL | https://mapelago.com/app/ |
 | Privacy policy URL | https://mapelago.com/app/privacy/ |

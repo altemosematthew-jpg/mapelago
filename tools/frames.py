@@ -5,8 +5,8 @@ import base64, pathlib, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 A = pathlib.Path(__file__).resolve().parent.parent; IN = pathlib.Path(sys.argv[1]); OUT = A / "store/pictures"
-SAY = [("home", "Five map games a day", "Free, with no ads and no account"), ("lesson", "Learn every country", "Its name, its place, its capital"), ("school", "Watch the world fill in", "194 countries, one region at a time"), ("crossings", "Cross border by border", "Name the countries in between"),
-       ("ballast", "Stack real countries", "On a ship that won't sit still"), ("mystery", "Find today's city", "One clue, five pins"), ("daily", "Four quick stops", "One score, the same for everyone"), ("past", "Every past day", "All the way back to No. 1")]
+SAY = [("home", "Five map games a day", "Free, with no ads and no account"), ("lesson", "Learn every country", "South America free, the rest with Plus"), ("school", "Watch the world fill in", "194 countries, one region at a time"), ("crossings", "Cross border by border", "Name the countries in between"),
+       ("ballast", "Stack real countries", "On a ship that won't sit still"), ("mystery", "Find today's city", "One clue, five pins"), ("daily", "Four quick stops", "One score, the same for everyone"), ("past", "Every past day", "Back to No. 1 with Plus")]
 SIZE = {"iphone": (1320, 2868), "ipad": (2064, 2752)}
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 font = lambda n: f"url(data:font/woff2;base64,{b64(A / 'Web/fonts' / (n + '-latin-400-normal.woff2'))})"

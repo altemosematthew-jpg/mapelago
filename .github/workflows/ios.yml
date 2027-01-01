@@ -1,11 +1,11 @@
 name: iPhone app
 on:
   push:
-    branches: [ios-app]
+    branches: [ios-app, ios-app-next] # next: the app with a website release that isn't live yet
 permissions:
   contents: write # only to keep the store pictures on their own branch
 concurrency:
-  group: ios-app
+  group: ${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
   web: # the games as they are in the app, in a browser, against the website's own record of every day's puzzle
@@ -54,10 +54,24 @@ jobs:
         continue-on-error: true
         run: |
           cd out/shots && for f in */*.png; do sips -s format jpeg -s formatOptions 92 "$f" --out "${f%.png}.jpg" >/dev/null; done && mkdir ../pub && cp -R iphone ipad ../pub/ && rm -f ../pub/*/*.png
-          cd ../pub && cp -R ../../Mapelago.xcodeproj . && git init -q -b ios-app-pictures && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Store pictures from $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-app-pictures
+          cd ../pub && cp -R ../../Mapelago.xcodeproj . && git init -q -b pictures && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Store pictures from $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pictures:${{ github.ref_name }}-pictures"
       - name: Test on a small iPhone with iOS 18
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: tools/ci.sh test "iPhone SE (3rd generation)" 18 "MapelagoTests/PageTests MapelagoUITests"
       - name: Build it the way Apple gets it
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: tools/ci.sh release
+  frames: # the store pictures with their headlines, added to the pictures branch
+    needs: mac
+    if: ${{ !cancelled() }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.ref_name }}-pictures", path: raw }
+      - run: |
+          pip install -q playwright pillow && python3 -m playwright install --with-deps chromium > /dev/null
+          python3 tools/frames.py raw && rm -rf raw/store && cp -R store/pictures raw/store && cd raw && git add store
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "With headlines, from $GITHUB_SHA" && git push -q origin "HEAD:${{ github.ref_name }}-pictures"
