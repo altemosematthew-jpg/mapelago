@@ -33,14 +33,15 @@ final class PlayTests: XCTestCase {
         start.tap()
         see(app.webViews.staticTexts["Which country is this?"], "The first question")
         picture("lesson")
-        let answers = { (3...6).map { self.app.webViews.buttons.element(boundBy: $0) }.map { $0.exists ? $0.label : "" } } // after quit, zoom in, zoom out
+        // A right answer moves on by itself after a second, which a slow simulator can miss. A wrong one stays, so answer until a verdict is seen.
         let verdict = app.webViews.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Right' OR label BEGINSWITH 'It'")).firstMatch
-        let first = answers()
-        app.webViews.buttons.element(boundBy: 3).tap()
-        // A right answer moves on by itself after a second, which a slow simulator can miss. Then the next question is the proof.
-        let end = Date().addingTimeInterval(60); var moved = false
-        while !verdict.exists, !moved, Date() < end { moved = answers() != first; if !moved { Thread.sleep(forTimeInterval: 0.3) } }
-        XCTAssertTrue(verdict.exists || moved, "Neither the verdict nor the next question is on the screen")
+        let answer = app.webViews.buttons.element(boundBy: 3) // one of the four answers (after quit, zoom in, zoom out)
+        for _ in 0..<6 where !verdict.exists {
+            see(answer, "An answer")
+            answer.tap()
+            if verdict.waitForExistence(timeout: 20) { break }
+        }
+        XCTAssertTrue(verdict.exists, "The verdict never came in six questions")
         picture("verdict")
     }
 
