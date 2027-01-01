@@ -9,10 +9,10 @@
 <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/patrick-hand-sc-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#e6f1f7">
+<meta name="theme-color" content="#101316">
 <script>
 // Use the look the player picked in the mystery city game.
-try{var k=localStorage.getItem("dailycity:look");if(k)document.documentElement.setAttribute("data-look",k)}catch(e){}
+try{var k=localStorage.getItem("dailycity:look");if(k){document.documentElement.setAttribute("data-look",k);if(k!=="chart")document.querySelector("meta[name=theme-color]").content="#e6f1f7"}}catch(e){}
 </script>
 <style>
 @font-face { font-family: 'Overpass'; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/overpass-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
@@ -161,7 +161,7 @@ a.act{text-decoration:none}
 /* sheets */
 .modal{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:50;padding:10px}
 .modal[hidden]{display:none}
-.sheet{background:var(--paper);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);width:100%;max-width:460px;max-height:95vh;overflow:auto;padding:18px 18px 20px;position:relative}
+.sheet{background:var(--paper);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);width:100%;max-width:460px;max-height:95vh;max-height:95svh;overflow:auto;padding:18px 18px 20px;position:relative}
 .sheet h2{font-size:25px;font-weight:800;line-height:1.12;margin:0 0 10px;padding-right:48px}
 .x{position:absolute;right:10px;top:10px}
 .help h2{padding-right:0}
@@ -391,6 +391,8 @@ a.act{text-decoration:none}
 #map.wait::after{content:"Unrolling the map\2026";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--ink-2)}
 #map .end{stroke:var(--paper)}
 .endpoints .from{border-left:8px solid #0e7c66}.endpoints .to{border-left:8px solid #1f4fbf}
+/* the inked chart under the map (0.15.92), and the finished route over it */
+#map canvas.mx-sea{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}#map canvas.mx-sea+svg{position:relative}
 #map .lb{fill:var(--ink);stroke:var(--paper);paint-order:stroke;text-anchor:middle;dominant-baseline:middle;font-family:var(--font);font-weight:700}
 #map .lb.end{font-weight:800}
 .status .stat b small{font-size:15px}
@@ -434,8 +436,8 @@ a.act{text-decoration:none}
 .side{display:contents}
 @media (min-width:900px){.app.app{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);column-gap:20px;align-items:start;align-content:start;max-width:1040px}.app>*{grid-column:1/-1;min-width:0}.app>#map{grid-column:1;position:sticky;top:12px}.app>.side{grid-column:2;display:block}.side #steps{margin:10px 0}.app>.mx-today{margin-top:26px}}
 </style>
-<link rel="preload" href="world-lite.js?v=0.15.91" as="script"><!-- the map is the first thing drawn: start it early -->
-<link rel="stylesheet" href="ink.css?v=0.15.91">
+<link rel="preload" href="world-lite.js?v=0.15.94" as="script"><!-- the map is the first thing drawn: start it early -->
+<link rel="stylesheet" href="ink.css?v=0.15.94">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -510,8 +512,8 @@ a.act{text-decoration:none}
   <noscript><p class="note">This game needs JavaScript to run. Turn it on in your browser settings, then reload this page.</p></noscript>
 </div>
 <div id="toast" role="status"></div>
-<script src="copy.js?v=0.15.91"></script>
-<script src="site.js?v=0.15.91"></script>
+<script src="copy.js?v=0.15.94"></script>
+<script src="site.js?v=0.15.94"></script>
 <script>window.MX_CROSS={"c":[["AF","Afghanistan",4,4589000],["AL","Albania",8,520000],["DZ","Algeria",12,2854000],["AD","Andorra",20,23000],["AO","Angola",24,9292000],["AG","Antigua and Barbuda",28,21000],["AR","Argentina",32,15490000],["AM","Armenia",51,1095000],["AU","Australia",36,5235000],["AT","Austria",40,1975000],["AZ","Azerbaijan",31,2432000],["BS","Bahamas",44,280000],["BH","Bahrain",48,689000],["BD","Bangladesh",50,23210000],["BB","Barbados",52,89000],["BY","Belarus",112,2049000],["BE","Belgium",56,2110000],["BZ","Belize",84,67169],["BJ","Benin",204,1189000],["BT","Bhutan",64,203000],["BO","Bolivia",68,1908000],["BA","Bosnia and Herzegovina",70,344000],["BW","Botswana",72,269000],["BR","Brazil",76,22620000],["BN","Brunei",96,241000],["BG","Bulgaria",100,1287000],["BF","Burkina Faso",854,3056000],["BI","Burundi",108,1139000],["CV","Cabo Verde",132,168000],["KH","Cambodia",116,2211000],["CM","Cameroon",120,4164000],["CA","Canada",124,6372000],["CF","Central African Republic",140,933000],["TD","Chad",148,1533000],["CL","Chile",152,6903000],["CN","China",156,29211000],["CO","Colombia",170,11508000],["KM","Comoros",174,62000],["CR","Costa Rica",188,1441000],["HR","Croatia",191,684000],["CU","Cuba",192,2149000],["CY","Cyprus",196,269000],["CZ","Czechia",203,1318000],["CD","Democratic Republic of the Congo",180,16316000],["DK","Denmark",208,1370000],["DJ","Djibouti",262,591000],["DM","Dominica",212,15000],["DO","Dominican Republic",214,3524000],["TL","East Timor",626,281000],["EC","Ecuador",218,3142000],["EG","Egypt",818,22183000],["SV","El Salvador",222,1116000],["GQ","Equatorial Guinea",226,309345],["ER","Eritrea",232,1073000],["EE","Estonia",233,452000],["SZ","Eswatini",748,68000],["ET","Ethiopia",231,5461000],["FJ","Fiji",242,178000],["FI","Finland",246,1328000],["FR","France",250,11208000],["GA","Gabon",266,857000],["GM","Gambia",270,470000],["GE","Georgia",268,1203000],["DE","Germany",276,3574000],["GH","Ghana",288,3630000],["GR","Greece",300,3154000],["GD","Grenada",308,39000],["GT","Guatemala",320,3095000],["GN","Guinea",324,2049000],["GW","Guinea-Bissau",624,643000],["GY","Guyana",328,110000],["HT","Haiti",332,2915000],["HN","Honduras",340,1568000],["HU","Hungary",348,1775000],["IS","Iceland",352,216000],["IN","India",356,32941000],["ID","Indonesia",360,11249000],["IR","Iran",364,9500000],["IQ","Iraq",368,7711000],["IE","Ireland",372,1256000],["IL","Israel",376,4344000],["IT","Italy",380,4316000],["CI","Ivory Coast",384,5516000],["JM","Jamaica",388,595000],["JP","Japan",392,37194000],["JO","Jordan",400,2210000],["KZ","Kazakhstan",398,1987000],["KE","Kenya",404,5325000],["KI","Kiribati",296,64000],["KW","Kuwait",414,3298000],["KG","Kyrgyzstan",417,1105000],["LA","Laos",418,706000],["LV","Latvia",428,625000],["LB","Lebanon",422,2433000],["LS","Lesotho",426,350000],["LR","Liberia",430,1623000],["LY","Libya",434,1183000],["LI","Liechtenstein",438,6250],["LT","Lithuania",440,541000],["LU","Luxembourg",442,120000],["MG","Madagascar",450,3700000],["MW","Malawi",454,1222000],["MY","Malaysia",458,8622000],["MV","Maldives",462,177000],["ML","Mali",466,2817000],["MT","Malta",470,213000],["MH","Marshall Islands",584,31000],["MR","Mauritania",478,1432000],["MU","Mauritius",480,149000],["MX","Mexico",484,22281000],["FM","Micronesia",583,13856],["MD","Moldova",498,491000],["MC","Monaco",492,39000],["MN","Mongolia",496,1645000],["ME","Montenegro",499,177000],["MA","Morocco",504,3893000],["MZ","Mozambique",508,1797000],["MM","Myanmar",104,5610000],["NA","Namibia",516,461000],["NR","Nauru",520,0],["NP","Nepal",524,1521000],["NL","Netherlands",528,2480000],["NZ","New Zealand",554,1652000],["NI","Nicaragua",558,1095000],["NE","Niger",562,1384000],["NG","Nigeria",566,15946000],["KP","North Korea",408,3158000],["MK","North Macedonia",807,606000],["NO","Norway",578,1071000],["OM","Oman",512,1623000],["PK","Pakistan",586,17236000],["PW","Palau",585,12676],["PA","Panama",591,1977000],["PG","Papua New Guinea",598,410000],["PY","Paraguay",600,3511000],["PE","Peru",604,11204000],["PH","Philippines",608,14667000],["PL","Poland",616,1798000],["PT","Portugal",620,3001000],["QA","Qatar",634,652000],["CG","Republic of the Congo",178,2638000],["RO","Romania",642,1785000],["RU","Russia",643,12680000],["RW","Rwanda",646,1208000],["KN","Saint Kitts and Nevis",659,14000],["LC","Saint Lucia",662,22000],["VC","Saint Vincent and the Grenadines",670,27000],["WS","Samoa",882,36000],["SM","San Marino",674,11226],["ST","Sao Tome and Principe",678,80000],["SA","Saudi Arabia",682,7682000],["SN","Senegal",686,3326000],["RS","Serbia",688,1405000],["SC","Seychelles",690,28000],["SL","Sierra Leone",694,1272000],["SG","Singapore",702,6081000],["SK","Slovakia",703,439000],["SI","Slovenia",705,286000],["SB","Solomon Islands",90,82000],["SO","Somalia",706,2610000],["ZA","South Africa",710,10316000],["KR","South Korea",410,9988000],["SS","South Sudan",728,459000],["ES","Spain",724,6751000],["LK","Sri Lanka",144,633000],["SD","Sudan",729,6344000],["SR","Suriname",740,239000],["SE","Sweden",752,1659000],["CH","Switzerland",756,1420000],["SY","Syria",760,2585000],["TJ","Tajikistan",762,962000],["TZ","Tanzania",834,7776000],["TH","Thailand",764,10500000],["TG","Togo",768,1926000],["TO","Tonga",776,23000],["TT","Trinidad and Tobago",780,545000],["TN","Tunisia",788,2439000],["TM","Turkmenistan",795,883000],["TR","Türkiye",792,15848000],["UG","Uganda",800,3652000],["UA","Ukraine",804,3010000],["AE","United Arab Emirates",784,2964000],["GB","United Kingdom",826,9648000],["US","United States",840,18937000],["UY","Uruguay",858,1767000],["UZ","Uzbekistan",860,2574000],["VU","Vanuatu",548,53000],["VA","Vatican City",336,1000],["VE","Venezuela",862,2972000],["VN","Vietnam",704,9321000],["YE","Yemen",887,3182000],["ZM","Zambia",894,3042000],["ZW","Zimbabwe",716,1558000],["TV","Tuvalu",798,11000]],"e":[["AD","ES"],["AD","FR"],["AE","OM"],["AE","SA"],["AF","CN"],["AF","IR"],["AF","PK"],["AF","TJ"],["AF","TM"],["AF","UZ"],["AL","GR"],["AL","ME"],["AL","MK"],["AM","AZ"],["AM","GE"],["AM","IR"],["AM","TR"],["AO","CD"],["AO","CG"],["AO","NA"],["AO","ZM"],["AR","BO"],["AR","BR"],["AR","CL"],["AR","PY"],["AR","UY"],["AT","CH"],["AT","CZ"],["AT","DE"],["AT","HU"],["AT","IT"],["AT","LI"],["AT","SI"],["AT","SK"],["AZ","GE"],["AZ","IR"],["AZ","RU"],["AZ","TR"],["BA","HR"],["BA","ME"],["BA","RS"],["BD","IN"],["BD","MM"],["BE","DE"],["BE","FR"],["BE","LU"],["BE","NL"],["BF","BJ"],["BF","CI"],["BF","GH"],["BF","ML"],["BF","NE"],["BF","TG"],["BG","GR"],["BG","MK"],["BG","RO"],["BG","RS"],["BG","TR"],["BI","CD"],["BI","RW"],["BI","TZ"],["BJ","NE"],["BJ","NG"],["BJ","TG"],["BN","MY"],["BO","BR"],["BO","CL"],["BO","PE"],["BO","PY"],["BR","CO"],["BR","GY"],["BR","PE"],["BR","PY"],["BR","SR"],["BR","UY"],["BR","VE"],["BT","CN"],["BT","IN"],["BW","NA"],["BW","ZA"],["BW","ZM"],["BW","ZW"],["BY","LT"],["BY","LV"],["BY","PL"],["BY","RU"],["BY","UA"],["BZ","GT"],["BZ","MX"],["CA","US"],["CD","CF"],["CD","CG"],["CD","RW"],["CD","SS"],["CD","TZ"],["CD","UG"],["CD","ZM"],["CF","CG"],["CF","CM"],["CF","SD"],["CF","SS"],["CF","TD"],["CG","CM"],["CG","GA"],["CH","DE"],["CH","FR"],["CH","IT"],["CH","LI"],["CI","GH"],["CI","GN"],["CI","LR"],["CI","ML"],["CL","PE"],["CM","GA"],["CM","GQ"],["CM","NG"],["CM","TD"],["CN","IN"],["CN","KG"],["CN","KP"],["CN","KZ"],["CN","LA"],["CN","MM"],["CN","MN"],["CN","NP"],["CN","PK"],["CN","RU"],["CN","TJ"],["CN","VN"],["CO","EC"],["CO","PA"],["CO","PE"],["CO","VE"],["CR","NI"],["CR","PA"],["CZ","DE"],["CZ","PL"],["CZ","SK"],["DE","DK"],["DE","FR"],["DE","LU"],["DE","NL"],["DE","PL"],["DJ","ER"],["DJ","ET"],["DJ","SO"],["DO","HT"],["DZ","LY"],["DZ","MA"],["DZ","ML"],["DZ","MR"],["DZ","NE"],["DZ","TN"],["EC","PE"],["EE","LV"],["EE","RU"],["EG","IL"],["EG","LY"],["EG","SD"],["ER","ET"],["ER","SD"],["ES","FR"],["ES","PT"],["ET","KE"],["ET","SD"],["ET","SO"],["ET","SS"],["FI","NO"],["FI","RU"],["FI","SE"],["FR","IT"],["FR","LU"],["FR","MC"],["GA","GQ"],["GB","IE"],["GE","RU"],["GE","TR"],["GH","TG"],["GM","SN"],["GN","GW"],["GN","LR"],["GN","ML"],["GN","SL"],["GN","SN"],["GR","MK"],["GR","TR"],["GT","HN"],["GT","MX"],["GT","SV"],["GW","SN"],["GY","SR"],["GY","VE"],["HN","NI"],["HN","SV"],["HR","HU"],["HR","ME"],["HR","RS"],["HR","SI"],["HU","RO"],["HU","RS"],["HU","SI"],["HU","SK"],["HU","UA"],["ID","MY"],["ID","PG"],["ID","TL"],["IL","JO"],["IL","LB"],["IN","MM"],["IN","NP"],["IN","PK"],["IQ","IR"],["IQ","JO"],["IQ","KW"],["IQ","SA"],["IQ","SY"],["IQ","TR"],["IR","PK"],["IR","TM"],["IR","TR"],["IT","SI"],["IT","SM"],["IT","VA"],["JO","SA"],["JO","SY"],["KE","SO"],["KE","SS"],["KE","TZ"],["KE","UG"],["KG","KZ"],["KG","TJ"],["KG","UZ"],["KH","LA"],["KH","TH"],["KH","VN"],["KP","KR"],["KP","RU"],["KW","SA"],["KZ","RU"],["KZ","TM"],["KZ","UZ"],["LA","MM"],["LA","TH"],["LA","VN"],["LB","SY"],["LR","SL"],["LS","ZA"],["LT","LV"],["LT","PL"],["LV","RU"],["LY","NE"],["LY","SD"],["LY","TD"],["LY","TN"],["MD","RO"],["MD","UA"],["ME","RS"],["MK","RS"],["ML","MR"],["ML","NE"],["ML","SN"],["MM","TH"],["MN","RU"],["MR","SN"],["MW","MZ"],["MW","TZ"],["MW","ZM"],["MX","US"],["MY","TH"],["MZ","SZ"],["MZ","TZ"],["MZ","ZA"],["MZ","ZM"],["MZ","ZW"],["NA","ZA"],["NA","ZM"],["NE","NG"],["NE","TD"],["NG","TD"],["NO","RU"],["NO","SE"],["OM","SA"],["OM","YE"],["PL","SK"],["PL","UA"],["QA","SA"],["RO","RS"],["RO","UA"],["RU","UA"],["RW","TZ"],["RW","UG"],["SA","YE"],["SD","SS"],["SD","TD"],["SK","UA"],["SS","UG"],["SY","TR"],["SZ","ZA"],["TJ","UZ"],["TM","UZ"],["TZ","UG"],["TZ","ZM"],["ZA","ZW"],["ZM","ZW"]],"x":[["BR","FR","French Guiana"],["CA","DK","Hans Island (Greenland)"],["ES","MA","Ceuta and Melilla"],["FR","SR","French Guiana"],["IL","SY","the disputed Israel–Syria line (Golan Heights)"],["LT","RU","Kaliningrad"],["PL","RU","Kaliningrad"]]};window.MX_TURTLE="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"38\" height=\"38\" aria-hidden=\"true\">\n  \n  <g fill=\"#9fc98b\" stroke=\"#000000\" stroke-width=\"2.2\" stroke-linejoin=\"round\">\n    <path d=\"M45.5 24h9v12h-9z\"/>\n    <path d=\"M50 8c6 0 9.5 5 9.5 10.5S56 28 50 28s-9.5-4-9.5-9.5S44 8 50 8z\"/>\n    <path d=\"M32 41C21 30 9 30 8.5 37.5c-.4 5.6 9 10 23.5 12z\"/>\n    <path d=\"M68 41c11-11 23-11 23.5-3.5.4 5.6-9 10-23.5 12z\"/>\n    <path d=\"M35 73c-9 4-16 11-12 15 4.5 3.8 12-3 17-10z\"/>\n    <path d=\"M65 73c9 4 16 11 12 15-4.5 3.8-12-3-17-10z\"/>\n    <path d=\"M46.5 80 50 91l3.5-11z\"/>\n  </g>\n  <circle cx=\"46\" cy=\"16.5\" r=\"1.8\" fill=\"#000000\"/><circle cx=\"54\" cy=\"16.5\" r=\"1.8\" fill=\"#000000\"/>\n  <rect x=\"29\" y=\"34\" width=\"42\" height=\"43\" rx=\"15\" fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"2.4\"/>\n  <rect x=\"34.2\" y=\"39.2\" width=\"10.8\" height=\"10.8\" fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"45\" y=\"39.2\" width=\"10.8\" height=\"10.8\" fill=\"#dcedf5\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"55.800000000000004\" y=\"39.2\" width=\"10.8\" height=\"10.8\" fill=\"#a9d3e8\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"34.2\" y=\"50\" width=\"10.8\" height=\"10.8\" fill=\"#9fc98b\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"45\" y=\"50\" width=\"10.8\" height=\"10.8\" fill=\"#b4237d\" stroke=\"#000000\" stroke-width=\"1.4\"/><path d=\"M50.4 58.9c-.7-1.4-3-3.3-3-5.2a3 3 0 0 1 6 0c0 1.9-2.3 3.8-3 5.2z\" fill=\"#ffffff\"/><circle cx=\"50.4\" cy=\"53.8\" r=\"1\" fill=\"#b4237d\"/><rect x=\"55.800000000000004\" y=\"50\" width=\"10.8\" height=\"10.8\" fill=\"#f3d98a\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"34.2\" y=\"60.800000000000004\" width=\"10.8\" height=\"10.8\" fill=\"#a9d3e8\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"45\" y=\"60.800000000000004\" width=\"10.8\" height=\"10.8\" fill=\"#dcedf5\" stroke=\"#000000\" stroke-width=\"1.4\"/><rect x=\"55.800000000000004\" y=\"60.800000000000004\" width=\"10.8\" height=\"10.8\" fill=\"#ffffff\" stroke=\"#000000\" stroke-width=\"1.4\"/>\n</svg>";</script>
 <script>
 "use strict";
@@ -821,24 +823,35 @@ a.act{text-decoration:none}
     x = x / n - b[0]; y = y / n - b[1];
     return [Math.min(w * 0.85, Math.max(w * 0.15, x)), Math.min(h * 0.92, Math.max(h * 0.08, y))];
   }
+  // 0.15.92: in the standard look sea, land and borders are one inked chart on a canvas (chart.js), painted once for a crossing. The SVG
+  // over it holds only the coloured countries and the names: a guess redraws a few shapes, not a hundred.
+  var sheet = null;
+  function seaChart(box, w, h) {
+    var bw = box.clientWidth, bh = box.clientHeight, k = Math.max(bw / w, bh / h), b = VIEW.box; if (!window.MXChart || !inkLook()) return null; if (sheet && sheet.view === VIEW && sheet.box === bh || !k) return sheet;
+    var cv = sheet = document.createElement("canvas"), s = Math.min(2, window.devicePixelRatio || 1), x = (w * k - bw) / 2 + 4, y = (h * k - bh) / 2 + 4;
+    cv.className = "mx-sea"; cv.setAttribute("aria-hidden", "true"); cv.width = Math.round(w * k * s); cv.height = Math.round(h * k * s); cv.view = VIEW; cv.box = bh;
+    MXChart.paint(cv, { s: s, ax: VIEW.k * k, bx: (-VIEW.lon0 * VIEW.k - b[0]) * k, ay: -k, by: -b[1] * k, rose: [x, y, x + bw - 8, y + bh - 8] }); return cv;
+  }
   var drawn = false;
   function drawMap() {
     var box = $("#map");
     if (!window.__WORLD) { box.classList.add("wait"); return; }
     box.classList.remove("wait");
-    if (!drawn) frame();
+    if (!drawn) frame(); var way = wayOf(box);
     drawn = true;
-    var b = VIEW.box, w = b[2] - b[0], h = b[3] - b[1], fills = {}, sw = (w / 400).toFixed(3);
+    var b = VIEW.box, w = b[2] - b[0], h = b[3] - b[1], fills = {}, sea = seaChart(box, w, h), sw = (w / (sea ? 300 : 400)).toFixed(3);
     G.steps.forEach(function (s) { var x = band(heat(s.i)); fills[s.i] = s.hint ? band(0).fill : x.fill; });
     var shown = G.over ? (G.won ? route() : shortest()) : null, onShown = {};
-    if (shown && !G.won) shown.forEach(function (i) { onShown[i] = 1; });
+    if (way) Object.keys(fills).forEach(function (i) { fills[i] = "#8C6B30"; }); // guesses are only darker land behind the finished route
+    else if (shown && !G.won) shown.forEach(function (i) { onShown[i] = 1; });
     var land = "", marks = "", labels = "";
     for (var i = 0; i < N; i++) {
       var rs = ringsOf(C[i][2]); if (!rs.length) continue;
       var inside = rs.some(function (r) { return projRing(r).some(function (q) { return q[0] > b[0] - w * 0.3 && q[0] < b[2] + w * 0.3 && q[1] > b[1] - h * 0.3 && q[1] < b[3] + h * 0.3; }); });
       if (!inside) continue;
       var end = i === P.from || i === P.to, f = end ? endCol(i) : fills[i] || (onShown[i] ? "url(#hatch)" : "var(--land)");
-      land += '<path d="' + pathOf(rs, i) + '" fill="' + f + '"' + (end ? ' class="end"' : "") + "/>";
+      if (sea && !end && !fills[i] && !onShown[i]) continue; // on the chart already
+      land += '<path d="' + pathOf(rs, i) + '" fill="' + f + '"' + (end && !sea ? ' class="end"' : "") + "/>";
     }
     // Every name on the map keeps a place of its own (0.15.91): on its country if that is free, else the nearest free place around it,
     // else the same a little smaller; a name that had to leave its country is tied to it by a short line. The two ends go first.
@@ -869,6 +882,7 @@ a.act{text-decoration:none}
       if (best.gap > 0.35) ties += "M" + c[0].toFixed(2) + " " + c[1].toFixed(2) + "L" + Math.min(best.r[2], Math.max(best.r[0], c[0])).toFixed(2) + " " + Math.min(best.r[3], Math.max(best.r[1], c[1])).toFixed(2);
       labels += '<text x="' + best.x.toFixed(2) + '" y="' + best.y.toFixed(2) + '" font-size="' + best.f.toFixed(2) + '" class="' + cls + '">' + name.replace(/&/g, "&amp;") + "</text>";
     }
+    if (way) label = function () {};
     label(P.from, "lb end"); label(P.to, "lb end");
     // while you play, names keep the places they have and the new one looks for its own; at the end the route goes first
     var had = {}; had[P.from] = had[P.to] = 1;
@@ -878,16 +892,64 @@ a.act{text-decoration:none}
     if (ties) marks = '<g fill="none" stroke-linecap="round"><path d="' + ties + '" stroke="var(--paper)" stroke-width="' + (w / 110).toFixed(3) + '"/><path d="' + ties + '" stroke="var(--ink)" stroke-width="' + (w / 260).toFixed(3) + '"/></g>';
     box.innerHTML = '<svg viewBox="0 0 ' + w.toFixed(2) + " " + h.toFixed(2) + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
       + '<defs><pattern id="hatch" width="' + (w / 60).toFixed(2) + '" height="' + (w / 60).toFixed(2) + '" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="100%" height="100%" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="' + (w / 60).toFixed(2) + '" stroke="#7a0177" stroke-width="' + (w / 120).toFixed(2) + '"/></pattern></defs>'
-      + '<rect width="100%" height="100%" fill="var(--sea)"/><g stroke="var(--land-line)" stroke-width="' + sw + '" stroke-linejoin="round">' + land + "</g>" + marks
+      + (sea ? "" : '<rect width="100%" height="100%" fill="var(--sea)"/>') + '<g stroke="' + (sea ? "#2b1f0e" : "var(--land-line)") + '" stroke-width="' + sw + '" stroke-linejoin="round">' + land + "</g>" + marks
       + '<g class="lbs" stroke-width="' + (w / 160).toFixed(3) + '">' + labels + "</g></svg>";
+    if (sea) box.insertBefore(sea, box.firstChild); else if (window.MXS && MXS.chart && !window.MXChart) MXS.chart(function () { if (drawn) drawMap(); });
+    if (way) way.show();
   }
+
+  // ---------- the finished route (0.15.92) ----------
+  // finish.js inks it over the map, in a frame of its own; without it, and in the other looks, the plain map stays
+  var WAY = null;
+  function wayKey(box) { return [P.from, P.to, G.won, G.steps.length, box.clientWidth, box.clientHeight].join(); }
+  function wayOf(box) {
+    if (!G.over || !inkLook() || !window.MXFinish) return null;
+    if (!WAY || WAY.key !== wayKey(box)) {
+      var r = G.won ? route() : shortest(), was = VIEW;
+      try {
+        WAY = MXFinish.route({ won: G.won, box: box, view: VIEW, ids: r.map(function (i) { return C[i][2]; }), names: r.map(shortName), also: G.steps.filter(function (s) { return r.indexOf(s.i) < 0; }).map(function (s) { return { id: C[s.i][2], name: shortName(s.i) }; }), map: { arcs: arcs, geom: geomOf, ring: projRing, point: project } });
+        VIEW = WAY.view; WAY.key = wayKey(box); WAY.make(function (k) { return pathOf(ringsOf(C[r[k]][2]), r[k]); });
+      } catch (e) { WAY = null; VIEW = was; return null; }
+    }
+    VIEW = WAY.view; return WAY;
+  }
+  document.addEventListener("mxfinish", function () { if (drawn && G.over) drawMap(); }); // a finished day opened again
+  window.addEventListener("resize", function () { // often the keyboard, which closes just after the last guess: the route goes on drawing itself
+    if (!WAY || !G.over || WAY.key === wayKey($("#map"))) return; var t = WAY.time(); WAY.stop(); drawMap(); if (t && WAY) WAY.move(t);
+  });
+
+  // ---------- the share picture (0.15.92) ----------
+  // site.js's inkCard asks for it: this crossing's chart with only its two ends coloured, as the game shows it from the start (never the
+  // route). Both ends lie in the upper part, clear of the strip of guesses and of the score stamp.
+  window.MX_SHARE_CHART = function (c, W, H, write) {
+    if (!window.MXChart || !window.__WORLD || !P) return false;
+    var was = VIEW, at = c.getTransform(), S = 2.4, cv = document.createElement("canvas"), ends = [P.from, P.to], rs = ends.map(function (i) { return mainRing(ringsOf(C[i][2])); }), bb = function (r) { var b = [1e9, 1e9, -1e9, -1e9]; projRing(r).forEach(function (q) { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }); return b; };
+    var both = function () { var a = bb(rs[0]), b = bb(rs[1]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; };
+    try {
+      VIEW = { lon0: rs[0][0][0], k: 1 }; var b = both(); VIEW = { lon0: VIEW.lon0 + (b[0] + b[2]) / 2, k: Math.cos((b[1] + b[3]) / 2 * Math.PI / 180) }; b = both();
+      var k = Math.min(720 / Math.max(14, b[2] - b[0]), 292 / Math.max(9, b[3] - b[1])), x0 = W / 2 - (b[0] + b[2]) / 2 * k, y0 = 194 - (b[1] + b[3]) / 2 * k;
+      VIEW.box = [-x0 / k, -y0 / k, (W - x0) / k, (H - y0) / k]; cv.width = W; cv.height = H;
+      if (!MXChart.paint(cv, { s: S, ax: VIEW.k * k / S, bx: (x0 - VIEW.lon0 * VIEW.k * k) / S, ay: -k / S, by: y0 / S, rose: [18, 18, W / S - 18, 175] })) return false;
+      c.drawImage(cv, 0, 0); c.save(); c.scale(k, k); c.lineJoin = "round"; c.lineWidth = 3.4 / k; c.strokeStyle = "#2b1f0e";
+      ends.forEach(function (i) { var p = new Path2D(pathOf(ringsOf(C[i][2]))); c.fillStyle = endCol(i); c.fill(p); c.stroke(p); }); c.restore();
+      // each name on its country, or beside a small one; the pair of places that covers least
+      c.font = "46px 'Patrick Hand SC', cursive";
+      var spots = ends.map(function (i, n) {
+        var q = bb(rs[n]), l = Math.max(30, x0 + q[0] * k), t = Math.max(30, y0 + q[1] * k), r = Math.min(W - 30, x0 + q[2] * k), e = Math.min(430, y0 + q[3] * k), w = c.measureText(shortName(i)).width, mx = (l + r) / 2, my = (t + e) / 2, land = [l, t, r, e], big = r - l > w * .8 && e - t > 70;
+        return [[mx, my + 15, big ? 0 : 5], [mx, t - 12, 1], [mx, e + 44, 1.2], [l - w / 2 - 14, my + 15, 1.5], [r + w / 2 + 14, my + 15, 1.5]].map(function (s) { var X = Math.min(W - 42 - w / 2, Math.max(42 + w / 2, s[0])), Y = Math.min(424, Math.max(74, s[1])); var b = [X - w / 2 - 8, Y - 40, X + w / 2 + 8, Y + 12], stamp = Math.hypot(Math.max(b[0] - 690, 690 - b[2], 0), Math.max(b[1] - 530, 530 - b[3], 0)) < 196; return { x: X, y: Y, cost: s[2] + (Math.abs(X - s[0]) + Math.abs(Y - s[1])) / 30 + (stamp ? 30 : 0), box: b, land: land, name: shortName(i) }; });
+      }), hit = function (a, b) { return Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])) / 900; }, best = null;
+      spots[0].forEach(function (a) { spots[1].forEach(function (b) { var cost = a.cost + b.cost + 9 * hit(a.box, b.box) + hit(a.box, b.land) + hit(b.box, a.land); if (!best || cost < best.cost) best = { cost: cost, at: [a, b] }; }); });
+      best.at.forEach(function (s) { write(s.name, s.x, s.y, 46); });
+      return true;
+    } catch (e) { return false; } finally { VIEW = was; c.setTransform(at); } // in place again for whatever is drawn next
+  };
 
   // ---------- drawing the page ----------
   function nameOf(i) { return C[i][1]; }
   // shorter names where the full one crowds the map and the chips (scorecard 5: "DR Congo")
   var SHORT = { "Democratic Republic of the Congo": "DR Congo", "Republic of the Congo": "Congo", "Central African Republic": "Central African Rep.", "Bosnia and Herzegovina": "Bosnia", "United Arab Emirates": "UAE", "Dominican Republic": "Dominican Rep.", "Equatorial Guinea": "Eq. Guinea", "North Macedonia": "N. Macedonia" };
   function shortName(i) { return SHORT[C[i][1]] || C[i][1]; }
-  function draw() {
+  function draw(ending) {
     $("#num").textContent = practice ? "Practice · not saved" : "No. " + dayNo + " · " + P.kind;
     $("#fromName").textContent = shortName(P.from); $("#toName").textContent = shortName(P.to);
     $("#par").textContent = P.par - 1;
@@ -902,8 +964,9 @@ a.act{text-decoration:none}
     list.hidden = !G.steps.length;
     $("#hintBtn").disabled = G.over; $("#hintBtn").textContent = P.cap ? "Hint −150, max 600" : "Hint −150";
     $("#play").hidden = G.over;
-    if (G.over) showDone(); // first, so that the map is drawn for the size it has on the finish
-    drawMap();
+    if (G.over) showDone(); // first: the map is drawn for the room it leaves
+    if (!ending || !inkLook() || !window.MXFinish) return drawMap();
+    requestAnimationFrame(function () { setTimeout(function () { drawMap(); if (WAY && G.over) WAY.move(); }, 0); }); // the result is on the page before the route is worked out
   }
   var toastT = 0;
   function say(t) { $("#say").textContent = t; }
@@ -916,8 +979,8 @@ a.act{text-decoration:none}
     G.steps.push({ i: i, hint: false });
     var h = heat(i), b = band(h);
     settle();
+    if (G.over) return; // finish() has drawn it
     draw();
-    if (G.over) return;
     if (b.none) { say(nameOf(i) + ": no land route connects it to this crossing." + (adj[i].length ? "" : " It has no land borders at all.")); SFX.cold(); }
     else { say(nameOf(i) + ": " + b.word.toLowerCase() + "." + (h === 0 ? " Keep going." : "")); (h === 0 ? SFX.on : h <= 2 ? SFX.warm : SFX.cold)(); if (h === 1) turtle("peek"); }
     if (allowed() - guesses() === 2) toast("Two guesses left.");
@@ -940,8 +1003,8 @@ a.act{text-decoration:none}
     if (best < 0) return;
     G.steps.push({ i: best, hint: true });
     SFX.hint();
-    settle(); draw();
-    if (!G.over) say("Hint: " + nameOf(best) + " is on a shortest route. That cost " + HINT + " points" + (P.cap ? ", and the score now tops out at 600." : "."));
+    settle(); if (G.over) return; draw();
+    say("Hint: " + nameOf(best) + " is on a shortest route. That cost " + HINT + " points" + (P.cap ? ", and the score now tops out at 600." : "."));
   }
 
   // ---------- the end ----------
@@ -973,10 +1036,10 @@ a.act{text-decoration:none}
         $("#streakNote").textContent = "Crossings streak: " + s.cur + (s.cur === 1 ? " day" : " days") + ". Best: " + s.best + "." + (s.freezes ? " \u{1F9CA} " + s.freezes + (s.freezes === 1 ? " freeze" : " freezes") + " ready." : "");
       }
     }
-    d.hidden = false;
+    d.hidden = false; // draw() draws the map after this: it is lower now, and the chart's rose moves with it
   }
   function finish() {
-    draw();
+    draw(true);
     if (G.won) { SFX.win(); turtle("swim"); say("Across in " + guesses() + (guesses() === 1 ? " guess" : " guesses") + (hints() ? " and " + hints() + (hints() === 1 ? " hint" : " hints") : "") + "."); }
     else { SFX.lose(); say("Out of guesses. The map shows a shortest route."); }
     var t = $("#doneTitle"); if (t) setTimeout(function () { t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: false }); }, 50);
@@ -1038,8 +1101,9 @@ a.act{text-decoration:none}
     });
     $("#dailyBtn").onclick = function () { location.hash = ""; location.reload(); };
     start(daily(dayNo), save.games[dayNo]);
+    if (G.over && window.MXS && MXS.finish) MXS.finish();
     if (!window.__WORLD) {
-      var s = document.createElement("script"); s.src = "world-lite.js?v=0.15.91"; s.async = true;
+      var s = document.createElement("script"); s.src = "world-lite.js?v=0.15.94"; s.async = true;
       s.onload = function () { drawMap(); }; document.head.appendChild(s);
     }
     countdown(); setInterval(countdown, 1000);
