@@ -343,7 +343,15 @@ Each was a village, a beach or a neighbourhood carrying the population of its pr
 Left as they are: Lekki and the real districts of large cities (Queens, Kowloon, Çankaya and others). They are places a player can find.
 Most show their own size, but a few show the size of the whole municipality or subdivision they stand for (see
 review/bigger-city-data.md): Yono (1,077,730, about all of Saitama; first played on No. 223, June 2027), Dombivli (1,193,000), Najafgarh
-(1,365,000), Duc Trong (161,232, a rural district) and Mansilingan (454,150, a barangay of Bacolod City). Worth swapping in a later release.
+(1,365,000), Duc Trong (161,232, a rural district) and Mansilingan (454,150, a barangay of Bacolod City). All five were swapped after 0.15.94:
+
+| No. | Was | Now | Population (GeoNames) |
+|---|---|---|---|
+| 223 | Yono | Hamamatsu, Japan | 605,098 |
+| 364 | Dombivli | Coimbatore, India | 959,823 |
+| 566 | Najafgarh | Vijayawada, India | 874,587 |
+| 681 | Duc Trong | Da Lat, Vietnam | 197,000 |
+| 725 | Mansilingan | Bacolod City, Philippines | 454,898 |
 
 Two entries keep their name and size but have a corrected position: Zhongshan (No. 250 in the list, from 21.3199, 110.5723 to 22.5231,
 113.3791) and Lekki (No. 684, from 6.4095, 4.0915 to 6.4463, 3.4772).

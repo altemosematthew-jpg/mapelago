@@ -1987,6 +1987,9 @@ async function page(b, url, opts = {}) {
       check(!wz.length && !wb.length, "mystery city: every latitude word fits the city's latitude, every size fits its population", JSON.stringify([wz, wb.slice(0, 5)]));
       const coast = (n) => at(n).clues.terrain.split(" \u00b7 ")[1];
       check(at(53).city === "Nicosia" && coast(53) === "Inland" && at(200).city === "Oslo" && coast(200) === "Coastal" && at(57).pop < 1e5 && soon.every((c) => !/^(Malingao|Kampung Baru Subang|Camayenne|Budta|Dadonghai|Pasragad Branch|Guli|Chakwama)$/.test(c.city)), "mystery city: Nicosia is inland, Oslo is on the coast, and no village stands in for a city", JSON.stringify([at(53).clues, at(200).clues]));
+      const sw = [[223, "Hamamatsu", "Japan", 605098], [364, "Coimbatore", "India", 959823], [566, "Vijayawada", "India", 874587], [681, "Da Lat", "Vietnam", 197000], [725, "Bacolod City", "Philippines", 454898]];
+      const wr = sw.filter(([n, c, l, q]) => at(n).city !== c || at(n).country !== l || at(n).pop !== q || L.filter((x) => x.city === c).length !== 1).map((x) => x[0] + " " + at(x[0]).city);
+      check(!wr.length && !L.some((c) => /^(Yono|Dombivli|Najafgarh|\u0110\u01b0c Tr\u1ecdng|Mansilingan)$/.test(c.city)), "mystery city: five districts gave way to cities of the same country", wr.join());
       const inn = soon.filter((c) => /^(Mumbai|Chennai|Kolkata|Hyderabad|Bengaluru|Ahmedabad|Pune)$/.test(c.city) && /Hindi \/ English/.test(c.clues.people)).map((c) => c.city);
       check(!inn.length && /Tamil/.test(at(180).clues.people) && /Bengali/.test(at(222).clues.people), "mystery city: an Indian city outside the Hindi belt names its own languages", inn.join());
     }

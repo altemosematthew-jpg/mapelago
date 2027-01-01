@@ -5,8 +5,15 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
+## After 0.15.94 (1 January 2027), not released. Branch `claude/tender-curie-d7aatm`, started from the live release
+- **Mystery city: five districts gave way to cities of the same country**, each first played on or after No. 223 (June 2027): Yono is now Hamamatsu,
+  Dombivli Coimbatore, Najafgarh Vijayawada, Duc Trong Da Lat (same province), Mansilingan Bacolod City. Figures from GeoNames (data-changes.md).
+  Lekki stays, as decided in 0.15.90. Test in run.js, W15d.
+- No version number yet: the pages still say 0.15.94. Give it the next free one before release (`tools/build.sh 0.15.94 <new>`).
+- Ballast's lean is another session's work, on a local branch `ballast-lean` on the Mac, called 0.15.95 there. Do not do it twice.
+
 ## 0.15.94 (30 December 2026): the small things left on the list, on top of 0.15.93. Start here, then read the four sections below
-**Status, 30 December: RELEASE READY, reported to Matthew; it goes live only with Matthew's OK.** The full suite passed on it: run.js 1,400, history.js 81,
+**Status, 1 January 2027: LIVE, main at 2030065 (Matthew: "Put 0.15.94 live and continue working on it"), with 0.15.92 and 0.15.93.** The full suite passed on it: run.js 1,400, history.js 81,
 repeat.js 10 of 10, screen.js without regressions, webkit.js 10 of 10 pages. iphone.js could not run on this machine (it needs Playwright's WebKit) and last passed on 0.15.93. One go-live brings 0.15.92, 0.15.93 and 0.15.94. No rule, puzzle, score, save or share text changes, so nothing needs a start day. Made by
 another session than 0.15.90 to 0.15.93, after those were reported ready.
 - **No place lies under the zoom buttons of the Daily Voyage's map.** They sit bottom left, side by side, in the south-east Pacific, the one
