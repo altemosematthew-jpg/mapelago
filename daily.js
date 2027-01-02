@@ -120,6 +120,8 @@
   function won() { return G.pts.slice(0, 3).filter(function (p) { return p > 0; }).length; }
   // the middle of the search is off the place by up to six tenths of its reach, the same for everyone, or its centre would be the answer
   function search(k) { var w = k == null ? won() : k; if (!NINE || !w) return null; var R = SEARCH[w], q = rng(N * 104729 + 59), a = q() * 2 * Math.PI, d = (0.25 + 0.35 * q()) * R / 6371, la = LEGS[3].place[2] * Math.PI / 180, lo = LEGS[3].place[3] * Math.PI / 180; return { at: off(la, lo, a, d), r: R }; }
+  // the part of the map to open on, w by h pixels: the ring fills it and looks round (a degree across is as long as it is at that latitude)
+  function around(g, w, h) { var c = Math.max(.4, Math.cos(g.at[0] * Math.PI / 180)), q = w / h / c, zh = Math.min(140, 360 / q, g.r / 111 * 2.4 * Math.max(1, 1 / (q * c))), zw = zh * q, l = Math.max(-180, Math.min(180 - zw, g.at[1] - zw / 2)), a = Math.min(82, Math.max(zh - 58, g.at[0] + zh / 2)); return { lon0: l, lon1: l + zw, lat0: a, lat1: a - zh }; }
   function off(la, lo, a, d) { var y = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(a)), x = lo + Math.atan2(Math.sin(a) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(y)); return [y * 180 / Math.PI, ((x * 180 / Math.PI + 540) % 360) - 180]; }
   function share(p, i) { return p / MAX[i] * 25; } // a stop's points as if it were worth 25: what the three marks go by
 
@@ -297,10 +299,10 @@
       var cv = $("#pinmap"), pin = null, go = function () { drawMap(cv, pin, cv.mxAns); };
       cv.mxRing = search(); // the part of the world the first three stops have narrowed it to
       if (NINE) $("#ask").textContent = L.ask + (cv.mxRing ? " Your " + (won() === 1 ? "clue puts" : won() + " clues put") + " it inside the ring." : " No clues won: it could be anywhere.");
-      if (cv.mxRing) { var zr = cv.mxRing, zh = Math.min(140, zr.r / 111 * 2.5), zw = Math.min(360, Math.max(zh * 360 / 140, zr.r / 111 / Math.max(.25, Math.cos(zr.at[0] * Math.PI / 180)) * 2.3)); zh = zw * 140 / 360; var zl = Math.max(-180, Math.min(180 - zw, zr.at[1] - zw / 2)), za = Math.min(82, Math.max(zh - 58, zr.at[0] + zh / 2)); cv.mxV = { lon0: zl, lon1: zl + zw, lat0: za, lat1: za - zh }; if (zw < 360) cv.style.touchAction = "none"; }
+      if (cv.mxRing) { cv.mxV = around(cv.mxRing, cv.clientWidth || 3, cv.clientHeight || 2); if (cv.mxV.lon1 - cv.mxV.lon0 < 360) cv.style.touchAction = "none"; }
       // zoom: halves or doubles the view around your pin (or the middle), from the whole world down to an eighth of it
       var zoom = function (f) { var V = cv.mxV || (cv.mxV = { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }), cl = pin ? pin[1] : (V.lon0 + V.lon1) / 2, ca = pin ? pin[0] : (V.lat0 + V.lat1) / 2;
-        var lw = Math.max(45, Math.min(360, (V.lon1 - V.lon0) * f)), lh = lw * 140 / 360;
+        var lw = Math.max(NINE ? 14 : 45, Math.min(360, (V.lon1 - V.lon0) * f)), lh = NINE && cv.mxV && lw < 360 ? Math.min(140, lw * (V.lat0 - V.lat1) / (V.lon1 - V.lon0)) : lw * 140 / 360;
         var l0 = Math.max(-180, Math.min(180 - lw, cl - lw / 2)), a0 = Math.min(82, Math.max(-58 + lh, ca + lh / 2));
         cv.mxV = { lon0: l0, lon1: l0 + lw, lat0: a0, lat1: a0 - lh }; cv.style.touchAction = lw < 360 ? "none" : ""; drawMap(cv, pin, cv.mxAns, true); };
       // once zoomed in, drag the map to move it (a drag never drops the pin)
@@ -401,5 +403,5 @@
   if (window.MXS && MXS.newDay) MXS.newDay(function () { return !save.results[N] && G.pts.length > 0; });
   // kept for offline play like the other games, once the page itself has loaded and the map file is in (its share of a slow line first)
   if (location.protocol !== "file:" && "serviceWorker" in navigator) window.addEventListener("load", function () { var n = 0, t = setInterval(function () { if (!window.__WORLD && !save.results[N] && ++n < 20) return; clearInterval(t); navigator.serviceWorker.register("sw.js").catch(function () {}); }, 500); });
-  if (LOCAL) window.__dv = { N: N, search: search, km: km, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
+  if (LOCAL) window.__dv = { N: N, search: search, around: around, km: km, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
 })();

@@ -5,6 +5,27 @@ bump the version (sw.js and every `?v=`), run the full suite once (tests/run.js,
 iphone.js), push, report "RELEASE READY: <sha>" with updated scores (review/scores.md). Rule changes start at a puzzle
 number at least two days ahead; saves, streaks and past days from every release keep working; nothing unreviewed goes live.
 
+## 0.15.96 (1 January 2027): scorecard 7, each finding checked against the code. Branch `claude/above-nine`, not live
+Every rule change starts at **No. 59, Monday 11 January 2027** (`MXS.nine` in site.js; `data-from="nine"` and `[[from nine|...]]` in the copy).
+Nos. 1 to 58, saves, streaks and archive days keep their rules. Includes the five Mystery city swaps below. Ballast's lean is not in it (it is still
+on the local branch `ballast-lean`, which used the number 0.15.95).
+- **Ballast.** True: one country on the deck could reach the line on every level 1 and 2 and on 71% of levels 3 and 4. From No. 59, in the Daily,
+  only a country resting on another one counts ("rest it on another country"). Simulated plain player, levels 1 to 4 cleared: 88/93/81/60% before,
+  83/69/69/57% after. The right name turns green (it was red), Continue takes Drop's place so nothing moves (both on all days), How to play says two on a Saturday.
+- **Crossings.** True: a guess on another shortest route cost 100. From No. 59 it is free, one country on the usual way is closed each day
+  (crossings-closed.md), and the shared text says how the crossing went.
+- **Daily Voyage.** From No. 59 one voyage to one place, named at the start. The first three stops are worth 15 (8 on a second try) and each one won
+  narrows a ring on the last map (3,200, 1,800, 900 km), which is worth 55. The place is never in the ring's middle. The city stop's map shows
+  a quarter of the world, not half. Four cities under one marker was already mended from No. 52.
+- **Mystery.** From No. 59, Quick: 800 for finding, 200 for naming it from four, a miss 150 (170 on a Saturday). The continent comes first, and
+  a clue that a pin in the right country has already answered is skipped. Tiles is one link under the game. In Tiles nothing about the scoring changes.
+  Not reproduced: the "swipe up" tip was right on all 20 boards tried.
+- **Atlas.** True: the word and the score came from two different lists. From No. 59 one rule, the same every day: the fewer readers the answer's
+  Wikipedia page has, the deeper, 100 to 1,000, no exceptions (atlas-reads.md). "Rare pick" is gone. Eswatini shows Mbabane and Equatorial Guinea Ciudad de la Paz;
+  Lobamba and Malabo are still accepted.
+- **Other players' results:** a plan only, players-plan.md. Nothing is built.
+- Tests: tests/nine.test.js. golden.json changes only from No. 59.
+
 ## After 0.15.94 (1 January 2027), not released. Branch `claude/tender-curie-d7aatm`, started from the live release
 - **Mystery city: five districts gave way to cities of the same country**, each first played on or after No. 223 (June 2027): Yono is now Hamamatsu,
   Dombivli Coimbatore, Najafgarh Vijayawada, Duc Trong Da Lat (same province), Mansilingan Bacolod City. Figures from GeoNames (data-changes.md).

@@ -1,3 +1,15 @@
+# After scorecard 7 (0.15.96, 1 January 2027): no new grades
+
+Scorecard 7 gave Ballast 7.8, Crossings 7.4, Daily Voyage 6.7, Mystery 6.3 and Atlas 5.7. The changes that answer it are in plan.md. They are not
+graded here: the earlier 9.1 to 9.3 were Claude's own marks and prove nothing. What each game still needs for a 9:
+
+- **All five:** real players, or an independent review of No. 59 or later. A result still doesn't show how others did (players-plan.md, waiting for a decision).
+- **Ballast:** a feel test on a real phone; the lean is still parked; people, not a simulated player, on whether level 2 is now too hard.
+- **Crossings:** whether the closed country reads at a glance, and whether par 5 on a Friday is too long.
+- **Daily Voyage:** the first three questions still have nothing to do with the place itself. They now earn something toward it. Questions about the place would need a new source-checked set.
+- **Mystery:** naming is one of four, so a guess is right a quarter of the time. Tiles is still a sliding puzzle, now out of the way.
+- **Atlas:** the order rests on English readers; some will surprise people, and the figures need fetching again about once a year.
+
 # Re-score, 9/10 round (0.15.70 to 0.15.75)
 
 My own scores from phone (375x667) and desktop (1280x800) screenshots and play, out of 10, the average of fun, clarity,

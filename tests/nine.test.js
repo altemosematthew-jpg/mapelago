@@ -56,10 +56,12 @@ module.exports = async function ({ b, U, page, check }) {
   // ---- Daily Voyage: one place, named at the start, and a ring that always holds it ----
   {
     const bad = [];
-    for (let d = 59; d < 120; d += 3) {
+    for (let d = 59; d < 180; d += 2) {
       const { ctx, p } = await page(b, U + "daily.html?n=" + d + "#day-" + d, { wait: 200 });
-      const r = await p.evaluate(() => { const L = __dv.LEGS[3]; return { kind: L.kind, name: document.querySelector(".lede").textContent.includes(L.place[0]), none: __dv.search(0), d: [1, 2, 3].map((w) => { const s = __dv.search(w); return __dv.km(s.at, [L.place[2], L.place[3]]) / s.r; }) }; });
-      if (r.kind !== "pin" || !r.name || r.none || r.d.some((x) => x > .65 || x < .2) || p.errs.length) bad.push(d + " " + JSON.stringify(r) + p.errs.join()); await ctx.close();
+      const r = await p.evaluate(() => { const L = __dv.LEGS[3]; return { kind: L.kind, name: document.querySelector(".lede").textContent.includes(L.place[0]), none: __dv.search(0), d: [1, 2, 3].map((w) => { const s = __dv.search(w); return __dv.km(s.at, [L.place[2], L.place[3]]) / s.r; }),
+        // the place is on the map it opens on, and not under the zoom buttons (bottom left, 8 to 104 by 52 px)
+        hid: [1, 2, 3].filter((w) => [[320, 213], [390, 260], [600, 400], [645, 403]].some(([W, H]) => { const V = __dv.around(__dv.search(w), W, H), x = (L.place[3] - V.lon0) / (V.lon1 - V.lon0) * W, y = (V.lat0 - L.place[2]) / (V.lat0 - V.lat1) * H; return x < 4 || x > W - 4 || y < 4 || y > H - 4 || (x < 108 && y > H - 56); })) }; });
+      if (r.hid.length || r.kind !== "pin" || !r.name || r.none || r.d.some((x) => x > .65 || x < .2) || p.errs.length) bad.push(d + " " + JSON.stringify(r) + p.errs.join()); await ctx.close();
     }
     check(!bad.length, "nine daily: every voyage names its place, and the ring holds it off-centre", bad.join(" | "));
     const { ctx, p } = await page(b, U + "daily.html#day-59", { ctx: phone, wait: 800 });
