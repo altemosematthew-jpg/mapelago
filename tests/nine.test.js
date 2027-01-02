@@ -42,7 +42,7 @@ module.exports = async function ({ b, U, page, check }) {
     for (let d = 59; d < 73; d++) {
       const { ctx, p } = await page(b, U + "fathoms.html?n=" + d + "#day-" + d, { wait: 250 });
       const r = await p.evaluate(() => __fath.S().prompts.map((q, i) => { const v = q.answers.map((c) => q.domain === "capital" ? MXREAD.a[__fath.name(i, c)] || MXREAD.p[c] : MXREAD.c[c]); return [q.ask, v.every((x) => x > 0), v.every((x, j) => !j || v[j - 1] >= x), q.answers.length]; }));
-      r.forEach(([ask, all, order, len]) => { n++; if (!all || !order || len < 2) bad.push(d + " " + ask); }); if (p.errs.length) bad.push(d + " " + p.errs.join()); await ctx.close();
+      if (new Set(r.map((x) => x[0])).size !== 7) bad.push(d + " a prompt twice"); r.forEach(([ask, all, order, len]) => { n++; if (!all || !order || len < 2) bad.push(d + " " + ask); }); if (p.errs.length) bad.push(d + " " + p.errs.join()); await ctx.close();
     }
     check(n === 98 && !bad.length, "nine atlas: two weeks of prompts run from the best known to the least", bad.join(" | "));
     const { ctx, p } = await page(b, U + "fathoms.html#day-59", { wait: 400 });
@@ -50,7 +50,7 @@ module.exports = async function ({ b, U, page, check }) {
     await p.fill("#fin", ans); await p.waitForTimeout(150); await p.press("#fin", "Enter"); await p.waitForSelector("#shown:not([hidden])");
     const t = await p.evaluate(() => ({ title: document.querySelector("#shownTitle").textContent, note: document.querySelector("#shownNote").textContent, pts: [...document.querySelectorAll("#allAns li b")].map((x) => +x.textContent.replace(",", "")), lede: document.querySelector("#lede").textContent, why: document.querySelector("#allAns small").textContent }));
     check(/: 100 fathoms/.test(t.title) && t.pts[0] === 1000 && t.pts[t.pts.length - 1] === 100, "nine atlas: the best known answer scores 100, the least known 1,000", JSON.stringify(t));
-    check(!/estimate|pick/.test(t.note) && /read about/.test(t.note) && /read about/.test(t.why) && /less known/.test(t.lede), "nine atlas: the card gives the figure and no longer calls a pick rare or common", JSON.stringify(t)); await ctx.close();
+    check(!/estimate|pick/.test(t.note) && /read about/.test(t.note) && /read about/.test(t.why) && /less its Wikipedia page is read/.test(t.lede) && t.lede.split(/\s+/).length <= 20, "nine atlas: the card gives the figure and no longer calls a pick rare or common", JSON.stringify(t)); await ctx.close();
     // whatever the day, the scores in the list only go down
   }
   // ---- Daily Voyage: one place, named at the start, and a ring that always holds it ----

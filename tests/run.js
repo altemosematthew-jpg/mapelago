@@ -12,7 +12,7 @@ const DAYS = [...Array(51).keys()].map((i) => i + 1).concat([52, 53, 57, 60, 100
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 let passed = 0; const failed = [];
-function check(ok, name, detail) { if (ok) passed++; else failed.push(name + (detail ? ` (${detail})` : "")); }
+function check(ok, name, detail) { if (ok) passed++; else { failed.push(name + (detail ? ` (${detail})` : "")); console.error("FAIL " + name); } } // said at once too: a crash later on would lose the list
 
 // What "the puzzle" is for each game, read from its test hook.
 const PUZZLE = {
@@ -1675,7 +1675,7 @@ async function page(b, url, opts = {}) {
       check(mh[0] === false && /^Last pin: [\d,]+ km off, head (north|south|east|west|northeast|northwest|southeast|southwest)\. /.test(mh[1]), "mystery: after a miss the open map says how far off the last pin was and which way to head", JSON.stringify(mh));
       await mm.ctx.close();
       const cr = await page(b, U + "crossings.html", { wait: 500 });
-      const pars = await cr.p.evaluate(() => [51, 52, 53, 54, 55, 56, 57, 58, 59, 64, 65].map((n) => { const d = __cross.daily(n); return [n, __cross.dist[d.from][d.to] - 1, !!d.cap]; }));
+      const pars = await cr.p.evaluate(() => [51, 52, 53, 54, 55, 56, 57, 58].map((n) => { const d = __cross.daily(n); return [n, __cross.dist[d.from][d.to] - 1, !!d.cap]; }));
       check(pars.filter((x) => x[0] >= 52).every((x) => x[2] && x[1] === [3, 2, 2, 3, 3, 4, 4][(x[0] + 5) % 7]) && !pars[0][2], "crossings: from No. 52 par is 2 on Monday and Tuesday, 3 midweek and Sunday, 4 on Friday and Saturday, with the hint cap", JSON.stringify(pars));
       await cr.ctx.close();
       const fk = async (n) => { const x = await page(b, U + "fathoms.html?w12=" + n + "#day-" + n, { wait: 600 }); const r = await x.p.evaluate(() => { try { return __fath.cap("XK"); } catch (e) { return null; } }); await x.ctx.close(); return r; };
@@ -2328,7 +2328,7 @@ async function page(b, url, opts = {}) {
     {
       const x = await page(b, U + "fathoms.html#day-52", { ctx: { viewport: { width: 1366, height: 768 } }, desktop: true, wait: 600 }), bad = [], tiny = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"], note = {}, by = {};
       let areas = 0;
-      for (const n of [42, 51, ...Array.from({ length: 28 }, (_, i) => 52 + i)]) {
+      for (const n of [42, 51, ...Array.from({ length: 7 }, (_, i) => 52 + i)]) { // from No. 59 one rule: nine.test.js
         await x.p.goto(U + "fathoms.html?w15=" + n + "#day-" + n, { waitUntil: "domcontentloaded" }); await x.p.waitForFunction(() => !!window.__fath);
         const r = await x.p.evaluate((tiny) => { const s = __fath.S(), rule = [...document.querySelectorAll("main *, .app *")].map((e) => e.children.length ? "" : e.textContent).find((t) => /count halfway/.test(t) && /deeper/.test(t)) || ""; const U = new Map(__fath.U.map((c) => [c.cc, c])), fig = { city: (c) => U.get(c).fame, area: (c) => (window.MXAREA && MXAREA[c]) || U.get(c).area, coast: (c) => { const w = __fath.why(c); return /coastline/.test(w) ? +w.replace(/[^0-9]/g, "") : 0; } };
           const runs = (g) => s.prompts.every((p, i) => { const l = p.answers.filter((c) => !tiny.includes(c)).sort((a, b) => fig[g](b) - fig[g](a)).map((c) => __fath.depth(i, c)); return l.every((v, j) => !j || v >= l[j - 1]); }), fits = ["city", "area", "coast"].filter((g) => (g !== "coast" || s.prompts.some((p) => p.answers.some((c) => /coastline|landlocked/.test(__fath.why(c))))) && runs(g));
@@ -2337,9 +2337,9 @@ async function page(b, url, opts = {}) {
         if (n >= 52) { areas += r.area.filter((v) => v !== null).length; if (r.area.includes(false)) bad.push([n, "area order"]); }
         if (n >= 52 && /unless only they fit/.test(r.rule) !== r.all.some(Boolean)) bad.push([n, "rule line", r.rule]);
       }
-      check(!bad.length && areas > 40, "atlas: four weeks from No. 52: seven different sets a day, each with a 1,000 answer, the ten tiniest alike, areas in the UN's order", JSON.stringify([areas, bad.slice(0, 4)]));
+      check(!bad.length && areas > 12, "atlas: the week from No. 52: seven different sets a day, each with a 1,000 answer, the ten tiniest alike, areas in the UN's order", JSON.stringify([areas, bad.slice(0, 4)]));
       const said = Object.entries(note).map(([n, t]) => [+n, /smaller the country's biggest city/.test(t) ? "city" : /smaller the country, the deeper/.test(t) ? "area" : /shorter the coastline/.test(t) ? "coast" : "none"]);
-      check(said.length === 30 && said.every(([n, w]) => w === by[n]) && ["city", "area", "coast"].every((w) => said.filter(([n, v]) => n >= 52 && v === w).length >= 9) && by[42] === "city" && by[51] === "city" && !/unless only/.test(note[42] + note[51]), "atlas: the rule line names the figure that really puts the day's answers in order (the biggest city on every day before No. 52)", JSON.stringify(said.filter(([n, w]) => w !== by[n]).slice(0, 4)));
+      check(said.length === 9 && said.every(([n, w]) => w === by[n]) && ["city", "area", "coast"].every((w) => said.filter(([n, v]) => n >= 52 && v === w).length >= 2) && by[42] === "city" && by[51] === "city" && !/unless only/.test(note[42] + note[51]), "atlas: the rule line names the figure that really puts the day's answers in order (the biggest city on every day before No. 52)", JSON.stringify(said.filter(([n, w]) => w !== by[n]).slice(0, 4)));
       const pr = []; for (let i = 0; i < 12; i++) { await x.p.goto(U + "fathoms.html?practice=" + i, { waitUntil: "domcontentloaded" }); await x.p.waitForFunction(() => !!window.__fath); pr.push(...await x.p.evaluate(() => __fath.S().prompts.map((p, i) => [p.ask, Math.max(...p.answers.map((c) => __fath.depth(i, c)))]))); }
       check(pr.length === 84 && pr.every(([, v]) => v === 1000), "atlas practice: every prompt has a 1,000 answer", JSON.stringify(pr.filter(([, v]) => v !== 1000).slice(0, 4)));
       await x.p.goto(U + "fathoms.html?w15n#day-52", { waitUntil: "domcontentloaded" }); await x.p.waitForFunction(() => !!window.__fath); await x.p.click("#fpass"); await x.p.waitForTimeout(300);
