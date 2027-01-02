@@ -2511,6 +2511,8 @@ async function page(b, url, opts = {}) {
     await require("./sea.test.js")({ b, U, page, check });
     // small things mended in 0.15.94 (tests/small.test.js)
     await require("./small.test.js")({ b, U, page, check });
+    // the rules from No. 59 (tests/nine.test.js)
+    await require("./nine.test.js")({ b, U, page, check });
   } finally { await b.close(); srv.close(); }
   console.log(`\n${passed} passed, ${failed.length} failed`);
   failed.forEach((f) => console.log("  FAIL " + f));

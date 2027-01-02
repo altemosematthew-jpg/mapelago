@@ -98,9 +98,10 @@
     var mopts = [at].concat(near); for (var mi = 3; mi > 0; mi--) { var mj = Math.floor(r() * (mi + 1)), mt = mopts[mi]; mopts[mi] = mopts[mj]; mopts[mj] = mt; }
     LEGS.push({ kind: "mark", name: "Voyage", ask: "Which city is at the mark?", at: at, opts: mopts });
   } else if (ROT === "deep") {
-    var fam = PLAN ? [DVPLAN.Q[PLAN[5]][0], DVPLAN.Q[PLAN[5]][1].split(" ")] : pick(D.FAM), ans = fam[1].filter(function (c) { return byCC[c]; }).sort(function (x, y) { return byCC[y].fame - byCC[x].fame; });
+    var NEW9 = STEEP && N >= ((window.MXS && MXS.nine) || 59); // ranked as Atlas ranks: how often each country's Wikipedia page is read (MXREAD, site.js)
+    var fam = PLAN ? [DVPLAN.Q[PLAN[5]][0], DVPLAN.Q[PLAN[5]][1].split(" ")] : pick(D.FAM), ans = fam[1].filter(function (c) { return byCC[c]; }).sort(function (x, y) { return NEW9 ? MXREAD.c[y] - MXREAD.c[x] : byCC[y].fame - byCC[x].fame; });
     // as in Fathoms from No. 16: the ten smallest countries sit halfway down, not at the bottom
-    if (TUNE) { var TINY = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"], tn = ans.filter(function (c) { return TINY.indexOf(c) >= 0; }), rest = ans.filter(function (c) { return TINY.indexOf(c) < 0; }); if (tn.length && rest.length) ans = rest.slice(0, rest.length >> 1).concat(tn, rest.slice(rest.length >> 1)); }
+    if (TUNE && !NEW9) { var TINY = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"], tn = ans.filter(function (c) { return TINY.indexOf(c) >= 0; }), rest = ans.filter(function (c) { return TINY.indexOf(c) < 0; }); if (tn.length && rest.length) ans = rest.slice(0, rest.length >> 1).concat(tn, rest.slice(rest.length >> 1)); }
     LEGS.push({ kind: "deep", name: "Atlas", ask: fam[0], answers: ans });
   } else {
     var F = D.F.map(function (f, i) { return f ? [f[0], f[1], f[2], i] : null; }).filter(function (f) { return f && !(STEEP && f[2]); }), e1, e2; // in the steeper week only events with one agreed date
@@ -111,11 +112,21 @@
   // Scorecard 6: "the last stop is the hardest". That is the pin, on 402 of the plan's 420 days (tools/difficulty.js), so from
   // MXS.steep the voyage opens with a choice of two and ends on the map. Moved after every draw, so no stop's puzzle changes.
   if (STEEP) LEGS.push(LEGS.shift());
+  // From MXS.nine (scorecard 7: four unrelated questions, and one tap worth 25) it is one voyage to one place. The place is named
+  // at the start; each of the first three stops you get right narrows the search for it on the last map, and is worth 15 (8 on a
+  // second try), so the pin they all lead to is worth 55. SEARCH: how far from the place the search can reach, in km, for
+  // nought to three stops won.
+  var NINE = STEEP && N >= ((window.MXS && MXS.nine) || 59), MAX = NINE ? [15, 15, 15, 55] : [25, 25, 25, 25], SEARCH = [0, 3200, 1800, 900], HALF = NINE ? 8 : 12;
+  function won() { return G.pts.slice(0, 3).filter(function (p) { return p > 0; }).length; }
+  // the middle of the search is off the place by up to six tenths of its reach, the same for everyone, or its centre would be the answer
+  function search(k) { var w = k == null ? won() : k; if (!NINE || !w) return null; var R = SEARCH[w], q = rng(N * 104729 + 59), a = q() * 2 * Math.PI, d = (0.25 + 0.35 * q()) * R / 6371, la = LEGS[3].place[2] * Math.PI / 180, lo = LEGS[3].place[3] * Math.PI / 180; return { at: off(la, lo, a, d), r: R }; }
+  function off(la, lo, a, d) { var y = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(a)), x = lo + Math.atan2(Math.sin(a) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(y)); return [y * 180 / Math.PI, ((x * 180 / Math.PI + 540) % 360) - 180]; }
+  function share(p, i) { return p / MAX[i] * 25; } // a stop's points as if it were worth 25: what the three marks go by
 
   // ---------- state ----------
   // A voyage counts from its fourth answer, even if the page is closed before "See the voyage" (0.15.90; it used to be lost,
   // and the streak with it). Results that a reload in the middle had made too long are cut back to four stops.
-  function book(g) { var p = g.pts.slice(0, 4); save.results[g.n] = { score: p.reduce(function (s, x) { return s + x; }, 0), pts: p }; }
+  function book(g) { var p = g.pts.slice(0, 4); save.results[g.n] = { score: p.reduce(function (s, x) { return s + x; }, 0), pts: p }; if (g.km != null) save.results[g.n].km = g.km; }
   Object.keys(save.results).forEach(function (k) { var q = save.results[k]; if (q && q.pts && q.pts.length > 4) { book({ n: k, pts: q.pts }); store(); } });
   if (save.game && save.game.pts && save.game.pts.length >= 4) { if (!save.results[save.game.n]) book(save.game); delete save.game; store(); }
   var G = save.game && save.game.n === N ? save.game : { n: N, at: 0, pts: [], tries: 0 };
@@ -146,7 +157,7 @@
       + '<path d="M64 31q2-1.8 4 0t4 0M138 11q2-1.8 4 0t4 0M166 32q2-1.8 4 0t4 0M244 32q2-1.8 4 0t4 0M88 9.5q2-1.8 4 0t4 0M297 10q2-1.8 4 0t4 0" stroke="#1c2a2a" stroke-opacity=".5" stroke-width=".9" fill="none" stroke-linecap="round"/>'
       + '<path d="' + way(over ? 312 : at + 16, 308) + '" fill="none" stroke="#1c2a2a" stroke-opacity=".7" stroke-width="1.7" stroke-linecap="round" stroke-dasharray=".1 4.6"/><path d="' + way(8, at - 9) + '" fill="none" stroke="#8c2f1d" stroke-width="2.1" stroke-dasharray="6 3.6"/>';
     LEGS.forEach(function (l, i) {
-      var x = 38 + 77 * i, y = lane(x), p = G.pts[i], done = i < G.pts.length, now = i === G.at && !save.results[N];
+      var x = 38 + 77 * i, y = lane(x), p = share(G.pts[i], i), done = i < G.pts.length, now = i === G.at && !save.results[N];
       svg += '<g transform="translate(' + x + " " + y.toFixed(1) + ')" stroke="#14110d" stroke-linejoin="round" stroke-linecap="round">' + isle(i, done ? '<g class="mk">' + seal(p) + "</g>" : coin(now ? "#A8442E" : "#EFE6CF") + '<text y="4.3" text-anchor="middle" stroke="none" style="fill:' + (now ? "#F6EEDC" : "#14110d") + '">' + (i + 1) + "</text>") + "</g>"
         + '<text class="lab' + (now ? " here" : "") + '" x="' + x + '" y="48" text-anchor="middle">' + l.name + "</text>";
     });
@@ -169,7 +180,7 @@
     [[20, 34], [113, 31], [207, 20], [300, 30]].forEach(function (p, i) {
       var done = i < G.pts.length, now = i === G.at && !save.results[N];
       svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (now ? 11 : 9) + '" class="' + (done ? "done" : now ? "now" : "") + '"/>';
-      svg += '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle">' + (done ? mark(G.pts[i]) : i + 1) + "</text>";
+      svg += '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle">' + (done ? mark(share(G.pts[i], i)) : i + 1) + "</text>";
       svg += '<text class="lab" x="' + p[0] + '" y="52" text-anchor="middle">' + LEGS[i].name + "</text>";
     });
     $("#route").innerHTML = svg + "</svg>";
@@ -198,7 +209,16 @@
     });
     return out;
   }
-  function drawMap(cv, pin, ans, moving) {
+  function drawMap(cv, pin, ans, moving) { drawMap0(cv, pin, ans, moving); ring(cv); }
+  function ring(cv) {
+    var box = cv.parentNode, el = box && box.querySelector(".dvring"), g = cv.mxRing, V = cv.mxV; if (!g || !V || !box.classList.contains("dvmap")) { if (el) el.remove(); return; }
+    if (!el) { cv.insertAdjacentHTML("afterend", '<svg class="dvring" aria-hidden="true"><path/><path/></svg>'); el = box.querySelector(".dvring"); }
+    var w = cv.clientWidth, h = cv.clientHeight, d = "", la = g.at[0] * Math.PI / 180, lo = g.at[1] * Math.PI / 180, last = null;
+    for (var i = 0; i <= 90; i++) { var q = off(la, lo, i / 90 * 2 * Math.PI, g.r / 6371), x = q[1]; while (last !== null && x - last > 180) x -= 360; while (last !== null && last - x > 180) x += 360; last = x; d += (i ? "L" : "M") + ((x - V.lon0) / (V.lon1 - V.lon0) * w).toFixed(1) + " " + ((V.lat0 - q[0]) / (V.lat0 - V.lat1) * h).toFixed(1); }
+    el.setAttribute("viewBox", "0 0 " + w + " " + h); var sh = 360 / (V.lon1 - V.lon0) * w, back = (g.at[1] > 0 ? -sh : sh);
+    [].forEach.call(el.children, function (p, k) { p.setAttribute("d", d); p.setAttribute("transform", k ? "translate(" + back.toFixed(1) + " 0)" : ""); }); // once more a world away, for a ring over the date line
+  }
+  function drawMap0(cv, pin, ans, moving) {
     // turn the phone, or change the window, and the map has another size: it is painted for that one, with its pins where they belong
     cv.mxFor = cv.clientWidth; cv.mxAgain = function () { drawMap(cv, pin, ans, true); };
     if (!cv.mxSees && window.ResizeObserver) { cv.mxSees = new ResizeObserver(function () { var w = cv.clientWidth; if (w && w !== cv.mxFor) cv.mxAgain(); }); cv.mxSees.observe(cv); }
@@ -258,13 +278,13 @@
   var busy = false;
   function say(t) { $("#say").textContent = t; }
   // The ten smallest countries score halfway in every naming prompt, as in Atlas, or Monaco would win half of them
-  var TEN = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"]; function half(L, cc) { return PLAN && TEN.indexOf(cc) >= 0 && L.answers.some(function (x) { return TEN.indexOf(x) < 0; }); }
+  var TEN = ["VA", "MC", "NR", "TV", "SM", "LI", "MH", "KN", "MV", "MT"]; function half(L, cc) { return PLAN && !NINE && TEN.indexOf(cc) >= 0 && L.answers.some(function (x) { return TEN.indexOf(x) < 0; }); }
   function finishLeg(p, why, names) {
-    G.pts.push(p); G.tries = 0; busy = true; say(why + " +" + p);
+    G.pts.push(p); G.tries = 0; busy = true; var left3 = NINE && G.pts.length < 4, w3 = won(); say(why + " +" + p + (left3 ? "." + (p > 0 ? " That narrows the search for " + LEGS[3].place[0] + "." : " So the search for " + LEGS[3].place[0] + " gets no narrower.") : ""));
     if (G.pts.length >= 4 && !save.results[N]) { book(G); delete save.game; store(); ping("done"); } else keep();
     chart();
     var at = G.pts.length; if (names && names.length && window.MXMAP) MXMAP.load(function () { if (busy && G.pts.length === at) MXMAP.show($("#say"), names.join(" ")); }); // where the answer is, unless the player has sailed on before the map file came
-    $("#next").hidden = false; setTimeout(function () { var nb = $("#next"), rc = nb && nb.getBoundingClientRect(); if (rc && rc.bottom > innerHeight && nb.scrollIntoView) nb.scrollIntoView({ block: "nearest" }); }, 60); $("#next").textContent = G.pts.length < 4 ? "Sail on to stop " + (G.pts.length + 1) : "See the voyage";
+    $("#next").hidden = false; setTimeout(function () { var nb = $("#next"), rc = nb && nb.getBoundingClientRect(); if (rc && rc.bottom > innerHeight && nb.scrollIntoView) nb.scrollIntoView({ block: "nearest" }); }, 60); $("#next").textContent = G.pts.length < 4 ? (NINE && G.pts.length === 3 ? "Sail on to " + LEGS[3].place[0] : "Sail on to stop " + (G.pts.length + 1)) : "See the voyage";
     $("#next").focus({ preventScroll: true });
   }
   function show() {
@@ -275,6 +295,9 @@
     if (L.kind === "pin") {
       box.innerHTML = '<div class="dvmap"><canvas id="pinmap" tabindex="0" role="application" aria-label="Blank world map. Tap where you think the place is, or move the pin with the arrow keys, then lock it in. The plus and minus buttons zoom; drag to move the map once zoomed in."></canvas><div class="dvzoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">\u2212</button></div></div><button class="act" id="lock" disabled>Lock in my pin</button>';
       var cv = $("#pinmap"), pin = null, go = function () { drawMap(cv, pin, cv.mxAns); };
+      cv.mxRing = search(); // the part of the world the first three stops have narrowed it to
+      if (NINE) $("#ask").textContent = L.ask + (cv.mxRing ? " Your " + (won() === 1 ? "clue puts" : won() + " clues put") + " it inside the ring." : " No clues won: it could be anywhere.");
+      if (cv.mxRing) { var zr = cv.mxRing, zh = Math.min(140, zr.r / 111 * 2.5), zw = Math.min(360, Math.max(zh * 360 / 140, zr.r / 111 / Math.max(.25, Math.cos(zr.at[0] * Math.PI / 180)) * 2.3)); zh = zw * 140 / 360; var zl = Math.max(-180, Math.min(180 - zw, zr.at[1] - zw / 2)), za = Math.min(82, Math.max(zh - 58, zr.at[0] + zh / 2)); cv.mxV = { lon0: zl, lon1: zl + zw, lat0: za, lat1: za - zh }; if (zw < 360) cv.style.touchAction = "none"; }
       // zoom: halves or doubles the view around your pin (or the middle), from the whole world down to an eighth of it
       var zoom = function (f) { var V = cv.mxV || (cv.mxV = { lon0: -180, lon1: 180, lat0: 82, lat1: -58 }), cl = pin ? pin[1] : (V.lon0 + V.lon1) / 2, ca = pin ? pin[0] : (V.lat0 + V.lat1) / 2;
         var lw = Math.max(45, Math.min(360, (V.lon1 - V.lon0) * f)), lh = lw * 140 / 360;
@@ -293,7 +316,7 @@
       var land = function () { go(); if (window.MXS && MXS.chart) MXS.chart(go); };
       if (window.__WORLD) land(); else { var sc = document.createElement("script"); sc.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); sc.onload = land; document.head.appendChild(sc); go(); }
       cv.onclick = function (e) { if (busy || (drag && drag.moved)) return; var rc = cv.getBoundingClientRect(); pin = cv.mxP(e.clientX - rc.left, e.clientY - rc.top); drawMap(cv, pin); $("#lock").disabled = false; };
-      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(25 * Math.exp(-d / (STEEP ? (SAT ? 175 : 290) : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* in the steeper week 200 km off is about half marks (120 km on Saturday), as Matthew set it */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; cv.mxV = null; drawMap(cv, pin, ans);
+      $("#lock").onclick = function () { if (busy || !pin) return; var ans = [L.place[2], L.place[3]], d = km(pin, ans), p = Math.round(MAX[3] * Math.exp(-d / (STEEP ? (SAT ? 175 : 290) : SAT ? 650 : TUNE ? 1200 * (1.15 - 0.4 * H) : 1200))); /* in the steeper week 200 km off is about half marks (120 km on Saturday), as Matthew set it */ $("#lock").disabled = true; $("#lock").hidden = true; /* used: out of the way, so Sail on sits on the first screen */ cv.mxAns = ans; if (!NINE || !cv.mxRing || d > cv.mxRing.r * 2) cv.mxV = null; if (NINE) G.km = Math.round(d); drawMap(cv, pin, ans);
         var dir = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(bearing(pin, ans) / 45) % 8], co = byName[L.place[1]];
         finishLeg(p, Math.round(d).toLocaleString("en-US") + " km off" + (d > 50 ? ": " + L.place[0] + " is to the " + dir + " of your pin." : ". Spot on.") + " It's in " + the(L.place[1] || L.place[0]) + (co ? ", " + co.cont : "") + ".");
         $("#say").insertAdjacentHTML("beforeend", ' <a href="https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(L.place[0] + (L.place[1] ? ", " + L.place[1] : "")) + '" target="_blank" rel="noopener">Read about ' + L.place[0] + "</a>"); };
@@ -301,25 +324,25 @@
       box.innerHTML = L.pair.map(function (c, i) { return '<button class="opt big" data-i="' + i + '"><b>' + c.name + "</b><span>" + c.cont + "</span></button>"; }).join("");
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy) return; var i = +bt.dataset.i, w = L.pair[0].area > L.pair[1].area ? 0 : 1, ok = i === w, q = L.pair[w].area / L.pair[1 - w].area;
         box.querySelectorAll(".opt").forEach(function (o, k) { o.disabled = true; o.classList.add(k === w ? "right" : k === i ? "wrong" : "other"); o.querySelector("span").textContent = Math.round(L.pair[k].area).toLocaleString("en-US") + (L.city ? " people" : " km²"); });
-        finishLeg(ok ? 25 : 0, (ok ? "Right: " : "No: ") + the(L.pair[w].name) + " is " + (q >= 1.995 ? q.toFixed(1) + " times" : Math.round((q - 1) * 100) + "%") + (L.city ? " bigger by people (urban areas, UN 2025)." : " bigger."), L.city ? [L.pair[0].cont, L.pair[1].cont] : [L.pair[0].name, L.pair[1].name]); box.onclick = null; };
+        finishLeg(ok ? MAX[0] : 0, (ok ? "Right: " : "No: ") + the(L.pair[w].name) + " is " + (q >= 1.995 ? q.toFixed(1) + " times" : Math.round((q - 1) * 100) + "%") + (L.city ? " bigger by people (urban areas, UN 2025)." : " bigger."), L.city ? [L.pair[0].cont, L.pair[1].cont] : [L.pair[0].name, L.pair[1].name]); box.onclick = null; };
     } else if (L.kind === "cross") {
       box.innerHTML = L.cross.opts.map(function (cc) { return '<button class="opt" data-cc="' + cc + '">' + byCC[cc].name + "</button>"; }).join("");
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy || bt.disabled) return; var ok = L.cross.links.indexOf(bt.dataset.cc) >= 0; bt.disabled = true;
-        if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? 12 : 25, "Right: " + the(byCC[bt.dataset.cc].name) + " borders both.", [L.cross.a.name, byCC[bt.dataset.cc].name, L.cross.b.name]); box.onclick = null; }
+        if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? HALF : MAX[0], "Right: " + the(byCC[bt.dataset.cc].name) + " borders both.", [L.cross.a.name, byCC[bt.dataset.cc].name, L.cross.b.name]); box.onclick = null; }
         else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; keep(); say(cap(the(byCC[bt.dataset.cc].name)) + " doesn't border both. One more try."); }
         else { bt.classList.add("wrong"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (L.cross.links.indexOf(o.dataset.cc) >= 0) o.classList.add("right"); }); finishLeg(0, "It was " + the(byCC[L.cross.links[0]].name) + ".", [L.cross.a.name, byCC[L.cross.links[0]].name, L.cross.b.name]); box.onclick = null; } };
     } else if (L.kind === "mark") {
       box.innerHTML = '<canvas id="pinmap" role="img" aria-label="A world map with one city marked"></canvas>' + L.opts.map(function (p, i) { return '<button class="opt" data-i="' + i + '">' + p[0] + ", " + p[1] + "</button>"; }).join("");
       var mcv = $("#pinmap"); mcv.mxMark = [L.at[2], L.at[3]];
-      if (PLAN) { var mh = Math.min(140, 157 * mcv.clientHeight / Math.max(1, mcv.clientWidth)), ml = Math.max(-180, Math.min(0, L.at[3] - 90)), ma = Math.min(82, Math.max(mh - 58, L.at[2] + mh / 2)); mcv.mxV = { lon0: ml, lon1: ml + 180, lat0: ma, lat1: ma - mh }; } // half the world, around the mark: the whole of it gives a phone one pixel for 130 km
+      if (PLAN) { var mh = Math.min(140, (NINE ? 95 : 157) * mcv.clientHeight / Math.max(1, mcv.clientWidth)), ml = Math.max(-180, Math.min(NINE ? 72 : 0, L.at[3] - (NINE ? 54 : 90))), ma = Math.min(82, Math.max(mh - 58, L.at[2] + mh / 2)); mcv.mxV = { lon0: ml, lon1: ml + (NINE ? 108 : 180), lat0: ma, lat1: ma - mh }; } // half the world, around the mark: the whole of it gives a phone one pixel for 130 km
       var mgo = function () { drawMap(mcv); }, mland = function () { mgo(); if (window.MXS && MXS.chart) MXS.chart(mgo); };
       if (window.__WORLD) mland(); else { var ms = document.createElement("script"); ms.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); ms.onload = mland; document.head.appendChild(ms); mgo(); }
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy || bt.disabled) return; var p = L.opts[+bt.dataset.i], ok = p === L.at; bt.disabled = true;
-        if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? 12 : 25, "Right: that's " + L.at[0] + "."); box.onclick = null; }
+        if (ok) { bt.classList.add("right"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; }); finishLeg(G.tries ? HALF : MAX[0], "Right: that's " + L.at[0] + "."); box.onclick = null; }
         else if (!G.tries && !SAT) { bt.classList.add("wrong"); G.tries = 1; keep(); say("Not " + p[0] + ". One more try."); }
         else { bt.classList.add("wrong"); box.querySelectorAll(".opt").forEach(function (o) { o.disabled = true; if (L.opts[+o.dataset.i] === L.at) o.classList.add("right"); }); finishLeg(0, "It was " + L.at[0] + ", " + L.at[1] + "."); box.onclick = null; } };
     } else if (L.kind === "deep") {
-      box.innerHTML = (PLAN ? '<p class="dvrule">Any right answer scores. The smaller the country\'s biggest city, the more it scores; the ten smallest countries score halfway.</p>' : "") + '<input id="din" list="dlist" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Type a country" placeholder="Type a country"><datalist id="dlist">' + D.C.map(function (c) { return "<option value=\"" + c[1] + "\">"; }).join("") + '</datalist><p id="dwhy" aria-live="polite"></p><button class="act" id="dgo">Answer</button>';
+      box.innerHTML = (NINE ? '<p class="dvrule">Any right answer scores. The less known the country, the more: it goes by how often its Wikipedia page is read.</p>' : PLAN ? '<p class="dvrule">Any right answer scores. The smaller the country\'s biggest city, the more it scores; the ten smallest countries score halfway.</p>' : "") + '<input id="din" list="dlist" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Type a country" placeholder="Type a country"><datalist id="dlist">' + D.C.map(function (c) { return "<option value=\"" + c[1] + "\">"; }).join("") + '</datalist><p id="dwhy" aria-live="polite"></p><button class="act" id="dgo">Answer</button>';
       var ask2 = function (t) { $("#dwhy").textContent = t; }; // asked again: said right under the box, where a phone's keyboard doesn't cover it
       var go2 = function () { if (busy) return; var c = findCountry($("#din").value); if (!c) { ask2(!$("#din").value.trim() ? "Type a country first." : PLAN ? "No country matches that. Check the spelling." : "Pick a country from the list."); return; }
         var two = PLAN && !/starts with/.test(L.ask) && (TWO[plain($("#din").value)] || []).filter(function (x) { return L.answers.indexOf(x) >= 0; })[0]; if (two) c = D.C.filter(function (x) { return x[0] === two; })[0];
@@ -333,33 +356,33 @@
         if (why) { $("#din").value = ""; ask2(why + " Try another."); $("#din").focus({ preventScroll: true }); return; }
         ask2(""); $("#din").disabled = true; $("#dgo").hidden = true;
         // a second name in use today counts for its letter too (Congo, Burma ...), at the place its city gives it
-        if (other) { var kk = L.answers.filter(function (x) { return byCC[x].fame >= c[4]; }).length; finishLeg(Math.round(10 + 15 * kk / L.answers.length), NOW[first] + " fits, by its other name."); return; }
+        if (other) { var kk = L.answers.filter(function (x) { return NINE ? MXREAD.c[x] >= MXREAD.c[c[0]] : byCC[x].fame >= c[4]; }).length; finishLeg(Math.round((10 + 15 * kk / L.answers.length) * MAX[0] / 25), NOW[first] + " fits, by its other name."); return; }
         var odd = /exactly one land neighbour/.test(L.ask) && { CA: ": it also meets Denmark, on Hans Island", DK: ": it also meets Canada, on Hans Island", MA: ": it also meets Spain, at Ceuta and Melilla" }[c[0]] || "";
         if (k < 0) finishLeg(0, cap(the(c[1])) + " doesn't fit" + odd + ". The deepest was " + the(byCC[L.answers[L.answers.length - 1]].name) + ".");
         else if (half(L, c[0])) finishLeg(18, cap(the(c[1])) + " fits: one of the ten smallest countries, so halfway. The deepest was " + the(byCC[L.answers[L.answers.length - 1]].name) + ".");
-        else { var p = Math.round(10 + 15 * (L.answers.length > 1 ? k / (L.answers.length - 1) : 1)); var n = L.answers.length, low = ". The deepest was " + the(byCC[L.answers[n - 1]].name) + "."; finishLeg(p, cap(the(c[1])) + " fits, " + (k === n - 1 ? "and nothing goes deeper." : k === 0 ? "but it's the most obvious of the " + n + low : "deeper than " + k + " of the other " + (n - 1) + low)); } };
+        else { var p = Math.round((10 + 15 * (L.answers.length > 1 ? k / (L.answers.length - 1) : 1)) * MAX[0] / 25); var n = L.answers.length, low = ". The deepest was " + the(byCC[L.answers[n - 1]].name) + "."; finishLeg(p, cap(the(c[1])) + " fits, " + (k === n - 1 ? "and nothing goes deeper." : k === 0 ? (NINE ? "but it's the best known of the " : "but it's the most obvious of the ") + n + low : "deeper than " + k + " of the other " + (n - 1) + low)); } };
       $("#dgo").onclick = go2; $("#din").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); /* or the same key press lands on "See the voyage", which has just taken the focus, and the answer is never seen */ go2(); } };
     } else {
       box.innerHTML = L.ev.map(function (ev, i) { return '<button class="opt" data-i="' + i + '">' + ev[1] + "</button>"; }).join("");
       box.onclick = function (e) { var bt = e.target.closest(".opt"); if (!bt || busy) return; var i = +bt.dataset.i, w = L.ev[0][0] < L.ev[1][0] ? 0 : 1, ok = i === w;
         box.querySelectorAll(".opt").forEach(function (o, k) { o.disabled = true; o.classList.add(k === w ? "right" : k === i ? "wrong" : "other"); o.insertAdjacentHTML("beforeend", " <b>" + L.ev[k][0] + "</b>"); });
         var yrs = Math.abs(L.ev[0][0] - L.ev[1][0]), when = yrs === 0 ? " the same year" : " " + yrs + (yrs === 1 ? " year" : " years") + " earlier";
-        finishLeg(ok ? 25 : 0, (ok ? "Right: " : "No: ") + L.ev[w][1] + " came first, in " + L.ev[w][0] + "," + when + "."); box.onclick = null; };
+        finishLeg(ok ? MAX[0] : 0, (ok ? "Right: " : "No: ") + L.ev[w][1] + " came first, in " + L.ev[w][0] + "," + when + "."); box.onclick = null; };
     }
   }
   // after Sail on, the new question comes into view at the top (scorecard 6: it stayed below the fold on a phone)
   $("#next").onclick = function () { G.at = G.pts.length; keep(); show(); var k = $("#kind"); if (k && k.scrollIntoView && k.getBoundingClientRect().top < 0) k.scrollIntoView({ block: "start" }); };
 
   // ---------- the finish ----------
-  function shareText() { var res = save.results[N]; return "Mapelago Daily Voyage No. " + N + " \u{1F422} " + res.score + " of 100\n" + res.pts.map(mark).join("") + "\n" + LEGS.map(function (l, i) { return l.name + " " + mark(res.pts[i] || 0); }).join(" · ") + "\nFour stops, one voyage. mapelago.com/daily.html"; }
+  function shareText() { var res = save.results[N], off3 = res.km != null ? Math.round(res.km).toLocaleString("en-US") + " km" : ""; return "Mapelago Daily Voyage No. " + N + " \u{1F422} " + res.score + " of 100\n" + res.pts.map(function (p, i) { return mark(share(p, i)); }).join("") + "\n" + (NINE ? (off3 ? off3 + " from " + LEGS[3].place[0] : "To " + LEGS[3].place[0]) + " \u00B7 " + res.pts.slice(0, 3).filter(function (p) { return p > 0; }).length + " of 3 clues won" : LEGS.map(function (l, i) { return l.name + " " + mark(res.pts[i] || 0); }).join(" · ")) + "\nFour stops, one voyage. mapelago.com/daily.html"; }
   function done() {
     if (!save.results[N]) { book(G); delete save.game; store(); ping("done"); }
     // one streak with the retired Voyage's days in it (site.js counts them for the Daily Voyage)
     var res = save.results[N], mine = window.MXS && MXS.info ? MXS.info().filter(function (x) { return x.game.id === "daily"; })[0] : null, st = mine || (window.MXS ? MXS.streak(save.results, N) : { cur: 1, best: 1 });
     G.pts = res.pts.slice(0, 4); $("#play").hidden = true; $("#done").hidden = false; chart(); // a finished day opened again shows its marks on the route
-    $("#big").textContent = res.score; $("#grid").textContent = res.pts.map(mark).join(" "); var gk = $("#gridKey"); if (!gk) { gk = document.createElement("p"); gk.id = "gridKey"; gk.className = "note"; $("#grid").insertAdjacentElement("afterend", gk); } gk.textContent = "\u2693 20 to 25 points \u00B7 \u{1F9ED} 8 to 19 \u00B7 \u{1F30A} under 8";
-    if (inked()) { $("#grid").innerHTML = res.pts.map(function (p) { return badge(p, 33); }).join(""); gk.innerHTML = badge(20, 15) + " 20 to 25 points \u00B7 " + badge(8, 15) + " 8 to 19 \u00B7 " + badge(0, 15) + " under 8"; } // the strip's own marks (0.15.92)
-    $("#legs").innerHTML = res.pts.map(function (p, i) { return '<li style="--p:' + p * 4 + '%">' + LEGS[i].name + ": " + p + " of 25</li>"; }).join("");
+    $("#big").textContent = res.score; $("#grid").textContent = res.pts.map(function (p, i) { return mark(share(p, i)); }).join(" "); var gk = $("#gridKey"); if (!gk) { gk = document.createElement("p"); gk.id = "gridKey"; gk.className = "note"; $("#grid").insertAdjacentElement("afterend", gk); } gk.textContent = NINE ? "\u2693 nearly all of a stop's points \u00B7 \u{1F9ED} a third or more \u00B7 \u{1F30A} less" : "\u2693 20 to 25 points \u00B7 \u{1F9ED} 8 to 19 \u00B7 \u{1F30A} under 8";
+    if (inked()) { $("#grid").innerHTML = res.pts.map(function (p, i) { return badge(share(p, i), 33); }).join(""); gk.innerHTML = badge(20, 15) + (NINE ? " nearly all of a stop's points \u00B7 " : " 20 to 25 points \u00B7 ") + badge(8, 15) + (NINE ? " a third or more \u00B7 " : " 8 to 19 \u00B7 ") + badge(0, 15) + (NINE ? " less" : " under 8"); } // the strip's own marks (0.15.92)
+    $("#legs").innerHTML = res.pts.map(function (p, i) { return '<li style="--p:' + Math.round(p / MAX[i] * 100) + '%">' + LEGS[i].name + ": " + p + " of " + MAX[i] + "</li>"; }).join("");
     $("#shareText").textContent = shareText();
     var best = Math.max.apply(null, Object.keys(save.results).map(function (k) { return save.results[k].score; })), y = save.results[N - 1];
     $("#streak").textContent = "Daily Voyage streak: " + st.cur + (st.cur === 1 ? " day" : " days") + ". Your best: " + best + "." + (y ? (res.score > y.score ? " Beat yesterday's " + y.score + "." : " Yesterday: " + y.score + ".") : "") + (window.MXS && MXS.untilNext ? " Next voyage in " + MXS.untilNext() + "." : "");
@@ -371,11 +394,12 @@
   if (!save.results[N] && !G.pts.length) { var started = false; document.addEventListener("click", function () { if (!started) { started = true; ping("start"); } }, { once: true, capture: true }); }
   $("#num").textContent = "No. " + N + (W.word ? " · " + W.day + " · " + W.word : "");
   if (SAT) { var ld = document.querySelector(".lede"); if (ld) ld.textContent = "Saturday's voyage is the hardest: one try at each choice" + (STEEP ? "." : ", a stricter pin."); }
+  if (NINE) { var l9 = document.querySelector(".lede"); if (l9) l9.textContent = "Today's voyage is to " + LEGS[3].place[0] + (LEGS[3].place[1] ? ", " + LEGS[3].place[1] : "") + ". Each of the first three stops you get right narrows the search for it on the last map." + (SAT ? " It's Saturday: one try at each." : ""); }
   show();
   // the map of the last stop (and of the reveals) is fetched while the first stop is on screen, so the pin never waits for it
   if (STEEP && !save.results[N]) setTimeout(function () { if (window.__WORLD || document.querySelector('script[src*="world-lite.js"]')) return; var wl = document.createElement("script"); wl.async = true; wl.src = document.querySelector('script[src*="daily.js"]').src.replace("daily.js", "world-lite.js"); document.head.appendChild(wl); }, 1200);
   if (window.MXS && MXS.newDay) MXS.newDay(function () { return !save.results[N] && G.pts.length > 0; });
   // kept for offline play like the other games, once the page itself has loaded and the map file is in (its share of a slow line first)
   if (location.protocol !== "file:" && "serviceWorker" in navigator) window.addEventListener("load", function () { var n = 0, t = setInterval(function () { if (!window.__WORLD && !save.results[N] && ++n < 20) return; clearInterval(t); navigator.serviceWorker.register("sw.js").catch(function () {}); }, 500); });
-  if (LOCAL) window.__dv = { N: N, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
+  if (LOCAL) window.__dv = { N: N, search: search, km: km, LEGS: LEGS, find: findCountry, plan: PLAN, G: function () { return G; }, total: total, save: function () { return save; } };
 })();

@@ -5,18 +5,20 @@ at the foot of the page (between <!-- copy:start --> and <!-- copy:end -->), the
 explainer), How to play (each game's steps) and copy.js (share invitations and home-page card lines).
 
 Explainers and steps may hold a passage that is true only from, or only until, a puzzle number:
-[[from steep|text]] or [[until 60|text]]. "steep" is STEEP in site.js. The page shows whichever is true today."""
+[[from steep|text]], [[until 60|text]] or [[for steep-nine|text]]. "steep" and "nine" are STEEP and NINE in site.js. The page shows whichever is true today."""
 import json, re, os, sys, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, 'copy', 'copy.json'), encoding='utf8'))
 esc = lambda t: html.escape(t, quote=True)
-STEEP = int(re.search(r'var STEEP = (\d+);', open(os.path.join(ROOT, 'site.js'), encoding='utf8').read()).group(1))
+STEEP, NINE = (int(re.search(r'var ' + v + r' = (\d+);', open(os.path.join(ROOT, 'site.js'), encoding='utf8').read()).group(1)) for v in ('STEEP', 'NINE'))
+DAY = lambda v: {'steep': STEEP, 'nine': NINE}.get(v) or int(v)
 def dated(t):
     """escaped text, with [[from N|...]] and [[until N|...]] as spans that site.js (or DATED, below) shows on the right days"""
     def one(m):
-        n = STEEP if m.group(2) == 'steep' else int(m.group(2))
-        return f'<span data-{m.group(1)}="{n}"{" hidden" if m.group(1) == "until" else ""}>{m.group(3)}</span>'
-    out = re.sub(r'\[\[(from|until) (steep|\d+)\|(.*?)\]\]', one, esc(t))
+        if m.group(1) == 'for': # [[for steep-nine|...]]: from the first, until the second
+            a, b = m.group(2).split('-'); return f'<span data-from="{DAY(a)}" data-until="{DAY(b)}" hidden>{m.group(3)}</span>'
+        return f'<span data-{m.group(1)}="{DAY(m.group(2))}"{" hidden" if m.group(1) == "until" else ""}>{m.group(3)}</span>'
+    out = re.sub(r'\[\[(from|until|for) ((?:steep|nine|\d+)(?:-(?:steep|nine|\d+))?)\|(.*?)\]\]', one, esc(t))
     if '[[' in out: sys.exit('Not applied: a [[...]] passage that cannot be read in: ' + t[:80])
     return out
 # the pages without site.js (How to play, All games) pick today's passages with this
@@ -24,7 +26,7 @@ DATED = ('<script>/* today\'s rules only (copy/apply.py) */(function(){var d=new
          'document.querySelectorAll("[data-from],[data-until]").forEach(function(e){var f=+e.getAttribute("data-from"),u=+e.getAttribute("data-until");e.hidden=!!(f&&n<f||u&&n>=u)})})()</script>')
 def restep(s):
     """hand-written passages marked data-steep carry STEEP's number"""
-    return re.sub(r'data-(from|until)="[^"]*" data-steep', lambda m: f'data-{m.group(1)}="{STEEP}" data-steep', s)
+    return re.sub(r'data-(from|until)="[^"]*" data-(steep|nine)', lambda m: f'data-{m.group(1)}="{DAY(m.group(2))}" data-{m.group(2)}', s)
 def with_dated(s):
     s = re.sub(r'<script>/\* today\'s rules only.*?</script>\n?', '', s, flags=re.S)
     return s.replace('</body>', DATED + '\n</body>', 1)

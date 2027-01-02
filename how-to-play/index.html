@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Mapelago: a ship's lantern over the sea at night, and the words Free daily geography games">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../site.css">
-<link rel="stylesheet" href="../ink.css?v=0.15.94">
+<link rel="stylesheet" href="../ink.css?v=0.15.96">
 </head>
 <body>
 <div class="wrap">
@@ -49,23 +49,23 @@
 <p class="jump"><a href="#daily">Daily Voyage</a> <a href="#crossings">Crossings</a> <a href="#mystery">Mystery</a> <a href="#ballast">Ballast</a> <a href="#fathoms">Atlas</a> <a href="#streaks">Streaks</a></p>
 
 <h2 id="daily">Daily Voyage</h2><span id="bigger"></span>
-<p>Four quick stops, each worth up to 25 points.</p>
+<p><span data-until="59" data-nine hidden>Four quick stops, each worth up to 25 points.</span><span data-from="59" data-nine>Four quick stops on the way to one place, named at the start. The first three are worth up to 15 points each, and each one you get right narrows the search for the place on the last map. The last stop is worth up to 55.</span></p>
 <ol>
 <li data-until="52" data-steep hidden><strong>Pin.</strong> Put a place on a blank map. The closer you land, the more it scores.</li>
 <li><strong>Bigger.</strong> Tap the bigger of two countries, or two cities.</li>
 <li><strong>Crossing.</strong> Pick the country that lies between two others.</li>
-<li><strong>One that changes.</strong> A naming prompt from Atlas, which of two events came first (Logbook), or which city is at the mark (Voyage). For a naming prompt, the smaller the country's biggest city, the more it scores; the ten smallest countries score about halfway.</li>
-<li data-from="52" data-steep><strong>Pin.</strong> Last and hardest: put a place on a blank map. The closer you land, the more it scores: about half marks at 200 km, or 120 km on a Saturday.</li>
+<li><strong>One that changes.</strong> A naming prompt from Atlas, which of two events came first (Logbook), or which city is at the mark (Voyage). <span data-until="59" data-nine hidden>For a naming prompt, the smaller the country's biggest city, the more it scores; the ten smallest countries score about halfway.</span><span data-from="59" data-nine>For a naming prompt, the less known the country, the more it scores, as in Atlas.</span></li>
+<li data-from="52" data-steep><strong>Pin.</strong> Last and hardest: put <span data-until="59" data-nine hidden>a place on a blank map</span><span data-from="59" data-nine>the day's place on a blank map. The ring shows how far your clues have narrowed it</span>. The closer you land, the more it scores: about half marks at 200 km, or 120 km on a Saturday.</li>
 </ol>
-<p>Crossing and Voyage give you a second try for 12 points, except on a Saturday. Everything else is one try.<span data-from="52" data-steep> For a naming prompt a near miss, such as a country on the edge of the continent asked for, gets another try.</span></p>
+<p>Crossing and Voyage give you a second try for <span data-until="59" data-nine hidden>12</span><span data-from="59" data-nine>8</span> points, except on a Saturday. Everything else is one try.<span data-from="52" data-steep> For a naming prompt a near miss, such as a country on the edge of the continent asked for, gets another try.</span></p>
 
 <h2 id="crossings">Crossings</h2>
 <!-- rules:crossings -->
 <ol>
-<li>Read today&#x27;s two countries and par, the fewest countries between them.</li>
+<li>Read today&#x27;s two countries<span data-from="59">, the one that&#x27;s closed,</span> and par, the fewest countries between them.</li>
 <li>Type a country you&#x27;d pass through. Any order works.</li>
 <li>The darker its colour, the closer it is to a shortest route.</li>
-<li>Join the two at par for 1,000 points. Each extra guess costs 100, and after four extra the border stays shut.</li>
+<li>Join the two at par for 1,000 points. <span data-until="59" hidden>Each extra guess costs 100, and after four extra the border stays shut.</span><span data-from="59">Any country on a shortest route is free, whichever route you take. A wrong turn costs 100, and the fifth shuts the border.</span></li>
 <li>A hint names a country on a shortest route. It costs 150<span data-from="52">, and your score can&#x27;t go above 600</span>.</li>
 </ol>
 <!-- /rules:crossings -->
@@ -77,8 +77,8 @@
 <ol>
 <li>Read the clue, then drop a pin on the map. You have five.</li>
 <li>A pin within 50 km finds the city<span data-from="52">, or within 75 km on a phone</span>. A miss shows the distance and the direction, and opens the next clue.</li>
-<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="52" hidden>250</span><span data-from="52">225</span> on a Saturday. Five misses still score up to 100, by how close your best pin came.</li>
-<li>In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
+<li><span data-until="59" hidden>Find it on your first pin for 1,000 points. Each miss costs 200, or </span><span data-until="52" hidden>250</span><span data-from="52" data-until="59" hidden>225</span><span data-until="59" hidden> on a Saturday.</span><span data-from="59">Finding it is worth 800 points, less 150 for each miss (170 on a Saturday). Then name the city from four for 200 more.</span> Five misses still score up to 100, by how close your best pin came.</li>
+<li>In Tiles<span data-from="59"> (the link under the game)</span> you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
 <li>Share your result. It shows how close each pin came, never the city.</li>
 </ol>
 <!-- /rules:city -->
@@ -87,13 +87,13 @@
 <ol>
 <li>Read the clue, then drop a pin on the map. You have five.</li>
 <li>A pin inside the country, or within about 30 km of its border, finds it. A miss shows the distance and the direction, and opens the next clue.</li>
-<li>Find it on your first pin for 1,000 points. Each miss costs 200, or <span data-until="52" hidden>250</span><span data-from="52">225</span> on a Saturday. Five misses still score up to 100, by how close your best pin came.</li>
-<li>In Tiles you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
+<li><span data-until="59" hidden>Find it on your first pin for 1,000 points. Each miss costs 200, or </span><span data-until="52" hidden>250</span><span data-from="52" data-until="59" hidden>225</span><span data-until="59" hidden> on a Saturday.</span><span data-from="59">Finding it is worth 800 points, less 150 for each miss (170 on a Saturday). Then name the country from four for 200 more.</span> Five misses still score up to 100, by how close your best pin came.</li>
+<li>In Tiles<span data-from="59"> (the link under the game)</span> you earn the clues instead. Each new tile size, 4 up to 64, opens one and adds half its value. A move costs 6 points (10 on a Saturday), a miss 50 to 150, and you have three pins.</li>
 <li>Share your result. It shows how close each pin came, never the country.</li>
 </ol>
 <!-- /rules:country -->
 <h3>The six clues</h3>
-<p>You start with the first. In Quick, each miss opens the next one; in Tiles, each new tile size does too.<span data-from="52" data-steep> On Mondays and Tuesdays, Quick starts with two.</span></p>
+<p>You start with the first. In Quick, each miss opens the next one; in Tiles, each new tile size does too.<span data-from="52" data-steep> On Mondays and Tuesdays, Quick starts with two.</span><span data-from="59" data-nine> Quick starts from the continent and keeps the hemisphere for last.</span></p>
 <table>
   <tr><th scope="col">Tile</th><th scope="col">City</th><th scope="col">Country</th></tr>
   <tr><td><span class="sw" style="background:var(--t2,#fff)">2</span></td><td>Hemisphere</td><td>Hemisphere</td></tr>
@@ -111,7 +111,7 @@
 <!-- rules:ballast -->
 <ol>
 <li>Press and drag the country to move it. Tap it to turn it. Let go to drop it.<span data-from="52"> In the Daily it waits beside the ship, so bring it over the deck first.</span></li>
-<li>Hold the stack above the load line for two seconds to clear the level.</li>
+<li>Hold the stack above the load line for two seconds to clear the level.<span data-from="59"> In the Daily, only a country resting on another country counts, so one tall one on the deck won&#x27;t do.</span></li>
 <li>A country is lost only if it falls in the sea. Lose three from one load<span data-from="52"> (in the Daily on a Saturday, two)</span>, or run out of cargo below the line, and it costs a life.</li>
 <li>Name each country for 10 points.<span data-from="52"> In the Daily, a wrong name costs 5; skipping is free.</span></li>
 <li>On a voyage, answer a question to earn each country. You get three tries at every level.</li>
@@ -123,9 +123,9 @@
 <h2 id="fathoms">Atlas</h2>
 <!-- rules:fathoms -->
 <ol>
-<li>Read what counts as deep today, then the prompt.</li>
+<li><span data-until="59" hidden>Read what counts as deep today, then the prompt.</span><span data-from="59">Read the prompt. Many answers are right.</span></li>
 <li>Type one country, or one capital, that fits.</li>
-<li>It scores up to 1,000 fathoms by its place in the list. The shallowest right answer scores <span data-until="52" hidden>250, or 0 on a Saturday</span><span data-from="52">0</span>. The ten tiniest countries count about halfway<span data-from="52">, unless only they fit</span>.</li>
+<li><span data-until="59" hidden>It scores up to 1,000 fathoms by its place in the list. The shallowest right answer scores </span><span data-until="52" hidden>250, or 0 on a Saturday</span><span data-from="52" data-until="59" hidden>0</span><span data-until="59" hidden>. The ten tiniest countries count about halfway</span><span data-from="52" data-until="59" hidden>, unless only they fit</span><span data-until="59" hidden>.</span><span data-from="59">Any right answer scores. The least known one scores 1,000 fathoms, the best known 100, and the rest fall in between by their place in the list.</span></li>
 <li>A wrong answer or a pass scores 0.<span data-from="52"> A near miss, such as a country on the edge of the continent asked for, gets another try.</span> Pass if you&#x27;re stuck.</li>
 <li>Play all seven, for up to 7,000 fathoms.<span data-from="52"> Monday&#x27;s prompts are the easiest and Saturday&#x27;s the hardest.</span></li>
 </ol>
@@ -160,7 +160,7 @@
     <a href="../privacy/">Privacy</a>
   </nav>
 </div>
-<script src="../analytics.js?v=0.15.94" defer></script>
+<script src="../analytics.js?v=0.15.96" defer></script>
 <script>/* today's rules only (copy/apply.py) */(function(){var d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,10,14))/864e5)+1;document.querySelectorAll("[data-from],[data-until]").forEach(function(e){var f=+e.getAttribute("data-from"),u=+e.getAttribute("data-until");e.hidden=!!(f&&n<f||u&&n>=u)})})()</script>
 </body>
 </html>
