@@ -346,10 +346,11 @@
   // In the Daily and practice the name question is about the country just placed, and never holds up the next piece.
   // On a voyage each piece is earned first (see renderEarn).
   var asked = null, queued = null; // { s, answer: null | true | false, body, lv }; queued: the newest landing, asked once the open question is done
+  var lastAt = 0; // when Continue took the place of Drop: a tap meant for Drop must not press it
   function lastCall() { // the load is over: one last chance to name the final country, then Continue
     hover = null;
     if (asked && asked.answer === null && L.name !== "none" && L.name !== "earn") { // the question stays open: answer it or skip it, then on
-      state = "last"; $("#dropBtn").hidden = true; $("#contBtn").hidden = false; renderHud(); return;
+      state = "last"; lastAt = Date.now(); $("#dropBtn").hidden = true; $("#contBtn").hidden = false; renderHud(); return;
     }
     finish();
   }
@@ -426,6 +427,15 @@
   // that never asks for more than is left after the losses the rules allow: a load of four that lost two could not be cleared.
   // (Losses carried over by Menu and Carry on are null in S.lost: those countries are back in the hold, so they don't count here.)
   function need() { var n = L.list.length, gone = steepRun(RUN) ? S.lost.filter(Boolean).length : 0; return Math.min(n - gone, Math.max(3, Math.ceil(n * (L.climb || L.tut ? 0.5 : 0.6)))); }
+  // From MXS.nine the line has to be reached by stacking (scorecard 7: on levels 1 to 4 one tall country, stood on the deck, often
+  // cleared it alone): what counts is the top of the highest country that rests on another one, not on the deck.
+  var NINE = (window.MXS && MXS.nine) || 59;
+  function stackRule() { return !!RUN && RUN.mode === "daily" && RUN.seed >= NINE && RUN.seed < 1e5; }
+  function lineKmNow(h) {
+    if (!stackRule() || h < L.lineKm) return h;
+    var top = DECK_Y; pieces.forEach(function (b) { if (!b.mxGone && b !== (state === "fall" ? lastBody : null) && b.bounds.min.y < top && !M.Query.collides(ship, [b]).length) top = b.bounds.min.y; });
+    return Math.max(0, Math.round((DECK_Y - top) / S.k));
+  }
   function endLevel(ok) {
     if (S.judged) return;
     S.judged = true; S.cleared = ok; S.height = heightKm(); hover = null;
@@ -463,12 +473,12 @@
         next();
       }
     }
-    var h = heightKm(); S.height = h;
+    var h = heightKm(); S.height = h; h = lineKmNow(h); S.lone = h < L.lineKm && S.height >= L.lineKm; // tall enough, but standing on the deck
     if (S.lost.length > L.spare) { S.cause = "overboard"; endLevel(false); return; }
     // the goal: the stack must stand above the line for two seconds
     if (h >= L.lineKm && aboard() >= need() && state !== "fall" && state !== "earn") holdT += dt; else if (h < L.lineKm || state !== "fall") holdT = 0; // never while a question is open
     if (holdT >= HOLD) { endLevel(true); return; }
-    if (state === "wait") { stillT = settled() ? stillT + dt : 0; if (stillT > 1200 && (h < L.lineKm || aboard() < need())) { if (h >= L.lineKm) S.cause = "overboard"; /* all loaded and settled: below the line, or too few left aboard */ endLevel(false); return; } }
+    if (state === "wait") { stillT = settled() ? stillT + dt : 0; if (stillT > 1200 && (h < L.lineKm || aboard() < need())) { if (S.lone) S.cause = "lone"; else if (h >= L.lineKm) S.cause = "overboard"; /* all loaded and settled: below the line, or too few left aboard */ endLevel(false); return; } }
     if ((time / (1000 / 60) | 0) % 6 === 0) renderHud();
   }
   var fpsNow = 60;
@@ -1026,14 +1036,14 @@
     }
     box.classList.remove("right", "wrong");
   }
-  function markName(ok, skipped) {
+  function markName(ok, skipped, pick) { // pick: the country chosen, marked when it was wrong
     if (!asked || asked.answer !== null) return;
     asked.answer = ok; S.named.push(ok ? 1 : 0); if (!ok && !skipped) S.wrong++; $("#skipName").hidden = true; if (asked.body) asked.body.mxShow = true;
     var s = asked.s, box = $("#nameBox");
     box.classList.add(ok ? "right" : "wrong");
     var tn = (/^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Central African|Dominican|Czech Republic|Solomon|Marshall|Democratic Republic|Republic of)/.test(s.n) ? "the " : "") + s.n;
     $("#nameSay").textContent = ok ? "Right: " + tn + ". +" + nameBonus() : skipped ? "Unnamed: that was " + tn + "." : "It was " + tn + ".";
-    Array.prototype.forEach.call(document.querySelectorAll("#nameOpts .opt"), function (b) { b.disabled = true; if (b.dataset.cc === s.cc) b.classList.add("is"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#nameOpts .opt"), function (b) { b.disabled = true; if (b.dataset.cc === s.cc) b.classList.add("is"); else if (!ok && pick && b.dataset.cc === pick) b.classList.add("no"); });
     $("#nin").disabled = true;
     if (!skipped) (ok ? SFX.right : SFX.wrong)();
     renderHud();
@@ -1076,7 +1086,7 @@
 
   // a name is worth 10 points in a Daily or practice run (where the levels are the score) and 100 on a voyage
   function nameBonus() { return RUN ? 10 : 100; }
-  function answer(cc) { if (!asked || asked.answer !== null || S.over) return; markName(cc === asked.s.cc); }
+  function answer(cc) { if (!asked || asked.answer !== null || S.over) return; markName(cc === asked.s.cc, false, cc); }
 
   // ---------- HUD, end ----------
   function named() { return S.named.reduce(function (a, b) { return a + b; }, 0); }
@@ -1086,7 +1096,7 @@
     $("#hHeight").textContent = fmt(S.judged || !engine ? S.height : shownKm()) + " of " + fmt(L.lineKm);
     $("#hNamed").textContent = named();
     $("#hLost").textContent = L.tut ? S.lost.length : S.lost.length > L.spare ? S.lost.length + ": one too many" : S.lost.length + " of " + L.spare;
-    var more = need() - aboard(); $("#hNeed").textContent = S.judged ? "" : more > 0 ? more + " more aboard before the line counts" : S.height >= L.lineKm ? "hold above the line" : "build up to the line";
+    var more = need() - aboard(); $("#hNeed").textContent = S.judged ? "" : S.lone ? "rest it on another country" : more > 0 ? more + " more aboard before the line counts" : S.height >= L.lineKm ? "hold above the line" : "build up to the line";
   }
   function stars() {
     if (!S.cleared) return 0;
@@ -1142,7 +1152,7 @@
       pendT = setTimeout(function () { if (RUN === r) start(TUTORIAL[r.lvl - 1]); }, ok ? 700 : 1100); return;
     }
     if (ok) { r.cleared++; r.marks.push(S.lost.length ? "\u{1F7E8}" : "\u{1F7E9}"); r.lvl++; r.attempt = 0; SFX.line(); turtle("swim"); var spare = L.list.length - S.i; toast("Level " + (r.lvl - 1) + " loaded" + (spare > 0 ? ", " + spare + " left unneeded" : "") + ". Next: level " + r.lvl + ".", true); /* a level cleared lands as a stamped seal */ }
-    else { r.lives--; r.marks.push("\u{1F7E5}"); r.attempt++; SFX.fail(); turtle("peek"); if (r.lives > 0) toast((S.cause === "overboard" ? "Too many overboard. " : "Below the line. ") + r.lives + (r.lives === 1 ? " life" : " lives") + " left: the same cargo again for level " + r.lvl + "."); }
+    else { r.lives--; r.marks.push("\u{1F7E5}"); r.attempt++; SFX.fail(); turtle("peek"); if (r.lives > 0) toast((S.cause === "overboard" ? "Too many overboard. " : S.cause === "lone" ? "The tall one stood on the deck, not on another country. " : "Below the line. ") + r.lives + (r.lives === 1 ? " life" : " lives") + " left: the same cargo again for level " + r.lvl + "."); }
     if (r.mode === "daily") { save.run = { day: dayNo, lvl: r.lvl, lives: r.lives, cleared: r.cleared, named: r.named, lost: r.lost, wrong: r.wrong || 0, marks: r.marks, attempt: r.attempt, pic: r.pic }; store(); }
     if (r.lives > 0) { pendT = setTimeout(function () { if (RUN === r) start(runLevel(r)); }, 900); return; }
     endRun();
@@ -1315,7 +1325,7 @@
     $("#cwBtn").onclick = function () { turn(1); };
     $("#helpBtn").onclick = function () { var d = $("#helpDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); d.scrollTop = 0; /* the browser goes to the first button, at its foot */ };
     $("#helpClose").onclick = function () { var d = $("#helpDlg"); if (d.close) d.close(); else d.removeAttribute("open"); };
-    $("#dropBtn").onclick = drop; $("#contBtn").onclick = cont; $("#skipName").onclick = function () { if (asked && asked.answer === null) markName(false, true); };
+    $("#dropBtn").onclick = drop; $("#contBtn").onclick = function () { if (Date.now() - lastAt > 450) cont(); }; $("#skipName").onclick = function () { if (asked && asked.answer === null) markName(false, true); };
     window.addEventListener("keydown", function (e) {
       if (/^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName)) return;
       if (state === "last" && (e.key === " " || e.key === "Enter") && !onLiveButton(e)) { cont(); e.preventDefault(); return; }

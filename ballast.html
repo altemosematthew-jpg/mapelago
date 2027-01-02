@@ -403,7 +403,7 @@ a.act{text-decoration:none}
 .hud{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0 0 4px;font-size:13px;font-weight:600;color:var(--ground-ink-2)}.hud b{font-weight:800;color:var(--ground-ink);font-variant-numeric:tabular-nums}
 .ctrl{display:flex;justify-content:center;gap:6px;margin:6px 0}
 .ctrl .tool{width:auto;min-width:44px;height:44px;padding:0 12px;font-size:17px;font-weight:800}
-#contBtn{flex:1 1 0;min-width:0;min-height:48px}#nameBox #contBtn{display:block;width:100%;margin-top:6px}#nameBox #contBtn[hidden]{display:none}#contBtn[hidden],#dropBtn[hidden]{display:none}
+#contBtn{flex:1 1 0;min-width:0;min-height:48px}#contBtn[hidden],#dropBtn[hidden]{display:none}
 .ctrl{flex-wrap:nowrap;max-width:100%}.ctrl .tool{flex:0 1 auto;padding:0 10px}
 #nameBox[data-mode="pick"]{min-height:136px}#nameBox.six[data-mode="pick"]{min-height:188px}#nameBox[data-mode="type"]{min-height:92px}#nameBox{box-sizing:border-box}
 #nameBox.right #nameQ,#nameBox.wrong #nameQ,#nameSay:empty{display:none}
@@ -414,7 +414,7 @@ a.act{text-decoration:none}
 #nameQ{margin:0 0 4px;font-weight:800;font-size:14.5px}
 #nameOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #nameOpts .opt{min-height:44px;padding:2px 6px;font-weight:700;font-size:14.5px;line-height:1.1;border:2px solid var(--line);border-radius:var(--r-btn);background:var(--paper);color:var(--ink)}
-#nameOpts .opt.is{background:var(--accent);color:var(--on-accent)}
+#nameOpts .opt.is{background:#1a7f37;border-color:#1a7f37;color:#fff}#nameOpts .opt.no{border-color:var(--accent);opacity:1}
 #nameOpts .opt:disabled:not(.is){opacity:.55}
 #nin{display:block;width:100%;height:48px;padding:0 12px;font:600 17px var(--font);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:var(--r-btn);box-sizing:border-box}
 #nameSay{margin:0 0 4px;font-weight:800;font-size:14.5px}
@@ -451,7 +451,7 @@ a.act{text-decoration:none}
     <p id="lvlMeta"></p>
     <p id="tip" class="tipline" hidden></p>
     <p class="hud" aria-label="This load"><span>Stack <b id="hHeight">0</b> km</span><span><b id="hPieces"></b> in the hold</span><span>Lost <b id="hLost">0</b></span><span><b id="hNamed">0</b> right</span><span id="hNeed" class="hneed"></span></p>
-    <!-- scorecard 6: the question and Continue sit above the play field, so nothing below the deck jumps -->
+    <!-- the question sits above the play field at a fixed height, and Continue takes Drop's place, so nothing jumps (scorecard 7) -->
     <section id="nameBox" class="panel" aria-label="Question">
       <div class="nq"><p id="nameQ"></p><button class="linkbtn" id="skipName" type="button" hidden>Skip naming</button></div>
       <div id="nameOpts"></div>
@@ -461,13 +461,13 @@ a.act{text-decoration:none}
         <ul class="sugs" id="nsugs" role="listbox" aria-label="Matching countries"></ul>
       </div>
       <p id="nameSay" aria-live="polite"></p>
-      <button class="act" id="contBtn" type="button" hidden>Continue</button>
     </section>
     <div id="stage"><canvas id="sea" role="img" aria-label="The ship's deck, the stack of countries and the load line. Press and drag to move the country in hand; let go to drop it; tap to turn it."></canvas></div>
     <div class="ctrl" role="group" aria-label="Buttons for moving, turning and dropping without dragging">
       <button class="tool" id="leftBtn" type="button" aria-label="Move left">&larr;</button>
       <button class="tool" id="ccwBtn" type="button" aria-label="Turn left (Q)">&#x27F2;</button>
       <button class="tool" id="dropBtn" type="button">Drop</button>
+      <button class="act" id="contBtn" type="button" hidden>Continue</button>
       <button class="tool" id="cwBtn" type="button" aria-label="Turn right (E)">&#x27F3;</button>
       <button class="tool" id="rightBtn" type="button" aria-label="Move right">&rarr;</button>
     </div>

@@ -216,6 +216,9 @@
   // copy (data-from / data-until, below). To move it, change this line alone, then run `npm run golden` in tests/. It has to
   // be at least two days after the release goes live, and a Monday, so its first week runs from gentlest to hardest.
   var STEEP = 52; // Monday 4 January 2027
+  // The first puzzle played by scorecard 7's rules (Atlas by how well known a country is, the closed country in Crossings, the
+  // joined-up Daily Voyage, naming the place in Mystery, Ballast's line above any one country). Same conditions as STEEP.
+  var NINE = 59; // Monday 11 January 2027
   // Mystery city's place in its list for puzzle n. The list was made with Sunday hardest. From No. 22 Saturday and Sunday
   // trade places; from STEEP the days match the level they show: Friday takes the list's Saturday city (hard), Saturday its
   // Sunday city (hardest) and Sunday its Friday city (medium). The game and the hints page both read this.
@@ -332,7 +335,7 @@
     var used = Date.now(); ["pointerdown", "keydown", "wheel", "scroll"].forEach(function (e) { window.addEventListener(e, function () { used = Date.now(); }, { passive: true, capture: true }); });
     setInterval(function () { if (Date.now() - used > 6e5) look(); }, 60000);
   }
-  window.MXS = { newDay: newDay, streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, nearly: nearly, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
+  window.MXS = { newDay: newDay, streak: streak, info: info, today: today, games: GAMES, siteStreak: siteStreak, untilNext: untilNext, weekLevel: weekLevel, puzzleDay: puzzleDay, steep: STEEP, nine: NINE, nearly: nearly, cityIndex: cityIndex, shareCard: function () { return shareImageClick({ id: "daily" }); }, card: function (t, id) { return inkCard(t, id); }, inkOn: function () { return isInk(); }, modeLine: function (g) { return modeLine(g); } };
 
   var CSS = '.mx-stats~.stats{display:none}.mx-risk{display:block;margin:0 0 10px;line-height:1.45;padding:8px 12px;border:var(--bw,2px) solid var(--line,#000);border-radius:var(--r,12px);background:var(--tint,#dcedf5);color:var(--ink,#000);font-size:14px;font-weight:600}'
     + '.mx-risk a{color:inherit;font-weight:800}'

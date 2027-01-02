@@ -459,7 +459,7 @@ a.act{text-decoration:none}
     <div class="mark"><a href="./" id="logoMascot" aria-label="Mapelago home"></a><div class="name"><p class="word">Crossings</p><span class="no" id="num"></span></div></div>
     <div class="tools"><button class="tool" id="soundBtn" type="button"></button></div>
   </header>
-  <p class="lede">Name the countries between these two, one border at a time.</p>
+  <p class="lede" id="lede">Name the countries between these two, one border at a time.</p>
   <div class="endpoints">
     <div class="pt from"><span>From</span><b id="fromName"></b></div><span class="arrow" aria-hidden="true">→</span><div class="pt to"><span>To</span><b id="toName"></b></div>
   </div>
@@ -592,14 +592,14 @@ a.act{text-decoration:none}
   // countries on the best-known shortest route. Every pair belongs to one weekday at most, so none can come back on another.
   // Four extra guesses are allowed (six before); each still costs 100. Measured in review/difficulty.md.
   var NEW = 16;
-  function obscurity(a, b) { var cur = a, s = 0, k = 0; while (dist[cur][b] > 1) { var best = -1; for (var i = 0; i < N; i++) if (dist[cur][i] === 1 && dist[i][b] === dist[cur][b] - 1 && (best < 0 || rank[i] < rank[best])) best = i; s += rank[best]; k++; cur = best; } return k ? s / k : 0; }
+  function obscurity(a, b) { var cur = a, s = 0, k = 0; while (DAILY.dist[cur][b] > 1) { var best = -1; for (var i = 0; i < N; i++) if (DAILY.dist[cur][i] === 1 && DAILY.dist[i][b] === DAILY.dist[cur][b] - 1 && (best < 0 || rank[i] < rank[best])) best = i; s += rank[best]; k++; cur = best; } return k ? s / k : 0; }
   var CLASSES2 = ["Sunday's long road", "Monday's short hop", "Tuesday's middle distance", "Wednesday's hard middle", "Thursday's long road", "Friday's far road", "Saturday's long haul"];
   function weekday2(L, o) { return L === 3 ? 1 : L === 4 ? (o < 25 ? -1 : o < 50 ? 2 : 3) : L === 5 ? (o < 40 ? -1 : o < 70 ? 4 : 5) : L >= 6 && L <= 8 ? (o < 40 ? -1 : o < 70 ? 0 : 6) : -1; }
   var lists2 = null, SAT_FROM = 29, satList = null;
-  function satHard() { if (!satList) { if (!lists2) makeLists2(); var played = Math.floor((SAT_FROM - NEW) / 7); satList = lists2[6].filter(function (p, i) { return i >= played && (dist[p[0]][p[1]] >= 7 || obscurity(p[0], p[1]) >= 95); }); } return satList; }
+  function satHard() { if (!satList) { if (!lists2) makeLists2(); var played = Math.floor((SAT_FROM - NEW) / 7); satList = lists2[6].filter(function (p, i) { return i >= played && (DAILY.dist[p[0]][p[1]] >= 7 || obscurity(p[0], p[1]) >= 95); }); } return satList; }
   function makeLists2() {
     lists2 = [[], [], [], [], [], [], []];
-    for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) { var L = dist[a][b]; if (L < 3) continue; var w = weekday2(L, obscurity(a, b)); if (w >= 0) lists2[w].push([a, b]); }
+    for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) { var L = DAILY.dist[a][b]; if (L < 3) continue; var w = weekday2(L, obscurity(a, b)); if (w >= 0) lists2[w].push([a, b]); }
     // the 15 pairs played before No. 16 (Nos. 1 to 15, by country code) never come back
     var played = {}; [["NO","QA"],["TH","AE"],["MA","EG"],["LA","ID"],["TD","MZ"],["GQ","TN"],["QA","KZ"],["UZ","NL"],["ID","LT"],["CI","MA"],["RU","RS"],["KR","HU"],["BG","QA"],["LV","SA"],["AF","CH"]].forEach(function (q) { var a = at[q[0]], b = at[q[1]]; played[Math.min(a, b) + "-" + Math.max(a, b)] = 1; });
     lists2 = lists2.map(function (list) { return list.filter(function (p) { return !played[Math.min(p[0], p[1]) + "-" + Math.max(p[0], p[1])]; }); });
@@ -615,12 +615,12 @@ a.act{text-decoration:none}
     if (lists3m) return lists3m;
     var played = {}; for (var k = 1; k < NEW3; k++) { var q = daily(k); played[Math.min(q.from, q.to) + "-" + Math.max(q.from, q.to)] = 1; }
     lists3m = [[], [], [], [], [], [], []];
-    for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) { var L = dist[a][b]; if (L < 3 || L > 5 || played[a + "-" + b]) continue; var w = weekday3(L, obscurity(a, b)); if (w >= 0) lists3m[w].push([a, b]); }
+    for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) { var L = DAILY.dist[a][b]; if (L < 3 || L > 5 || played[a + "-" + b]) continue; var w = weekday3(L, obscurity(a, b)); if (w >= 0) lists3m[w].push([a, b]); }
     lists3m.forEach(function (list, w) { var r = rng(28001 + w * 7919); for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; } });
     return lists3m;
   }
   function daily(n) {
-    if (n >= NEW3) { var w3 = weekday(n), l3 = lists3()[w3], p3 = l3[Math.floor((n - NEW3) / 7) % l3.length], f3 = rng(n * 31 + 7)() < 0.5;
+    if (n >= NEW3) { var w3 = weekday(n), l3 = lists3()[w3], p3 = n >= NINE ? open9(w3, Math.floor((n - NINE) / 7)) : l3[Math.floor((n - NEW3) / 7) % l3.length], f3 = rng(n * 31 + 7)() < 0.5;
       return { from: f3 ? p3[1] : p3[0], to: f3 ? p3[0] : p3[1], kind: CLASSES3[w3], hard: 1, cap: 1, n: n }; }
     if (n >= NEW) { if (!lists2) makeLists2(); var w2 = weekday(n), l2 = lists2[w2], p2 = l2[Math.floor((n - NEW) / 7) % l2.length], f2 = rng(n * 31 + 7)() < 0.5;
       // From No. 29 (scorecard 5: Saturday No. 22 scored 84-100%) Saturday takes only the longest or least-known of its
@@ -630,6 +630,31 @@ a.act{text-decoration:none}
     var w = weekday(n), list = getLists()[w], k = Math.floor((n - 1) / 7), p = list[k % list.length];
     var flip = rng(n * 31 + 7)() < 0.5;
     return { from: flip ? p[1] : p[0], to: flip ? p[0] : p[1], kind: CLASSES[w].name };
+  }
+  // From MXS.nine (scorecard 7: the game needed a twist of its own) one country on the best-known shortest route is closed for the
+  // day, so the way everyone knows is shut and par is set by the way round. Of the countries on that route it is the one whose
+  // detour is nearest one country longer and best known; never one whose closing adds more than two (one on a
+  // Monday or a Tuesday), makes par more than five or cuts the two ends apart.
+  // (review/crossings-closed.md: what it does to each day's par.)
+  var NINE = (window.MXS && MXS.nine) || 59;
+  function best(g, a, b) { var out = [], cur = a; while (g.dist[cur][b] > 1) { var n = -1; g.adj[cur].forEach(function (i) { if (g.dist[i][b] === g.dist[cur][b] - 1 && (n < 0 || rank[i] < rank[n])) n = i; }); out.push(n); cur = n; } return out; }
+  // the same lists from NINE on, less the pairs already played and those no single closing would turn into a fair detour
+  var walk9 = {};
+  function open9(w, k) {
+    var l = lists3()[w], t = walk9[w] || (walk9[w] = { at: Math.ceil((NINE - NEW3) / 7), got: [] });
+    while (t.got.length <= k) { var p = l[t.at++ % l.length]; if (closure(p[0], p[1]) || t.at > l.length * 20) t.got.push(p); }
+    return t.got[k];
+  }
+  function without(x) { var cc = C[x][0]; return graph(D.e.filter(function (e) { return e[0] !== cc && e[1] !== cc; })); }
+  function closure(a, b) {
+    var pick = null, L = DAILY.dist[a][b];
+    best(DAILY, a, b).forEach(function (x) {
+      if (/^(UA|RU|IL|PS|SY|SD|SS|YE|LY|AF|MM|CD)$/.test(C[x][0])) return; // at war or close to it: "closed today" would not read as a game
+      var g = without(x), l = g.dist[a][b]; if (l < 0 || l > L + (L === 3 ? 1 : 2) || l > 6) return;
+      var w = best(g, a, b), o = w.reduce(function (s, i) { return s + rank[i]; }, 0) / w.length, cost = [45, 0, 60][l - L] + o;
+      if (!pick || cost < pick.cost) pick = { i: x, g: g, cost: cost };
+    });
+    return pick;
   }
   // Hard practice (scorecard 6): a random route from Saturday's list, four countries between, little-known ones
   function hardPair() { var l = lists3()[6], p = l[Math.floor(Math.random() * l.length)]; return Math.random() < 0.5 ? { from: p[0], to: p[1], kind: "Hard practice", hard: 1, cap: 1 } : { from: p[1], to: p[0], kind: "Hard practice", hard: 1, cap: 1 }; }
@@ -666,7 +691,8 @@ a.act{text-decoration:none}
 
   var P, G; // P: puzzle {from,to,kind,par}; G: game {steps:[{i,hint}], over, won}
   function start(pz, saved) {
-    P = pz; P.par = dist[P.from][P.to]; STEP = pz.n === 16 ? 250 : 100; /* No. 16 keeps the 250 it was published with */ EXTRA = pz.hard ? 4 : 6;
+    P = pz; if (!practice) { P.nine = dayNo >= NINE; var shut = P.nine ? closure(P.from, P.to) : null; P.shut = shut ? shut.i : -1; useGraph(shut ? shut.g : DAILY); } else { P.nine = today >= NINE; P.shut = -1; }
+    P.par = dist[P.from][P.to]; STEP = pz.n === 16 ? 250 : 100; /* No. 16 keeps the 250 it was published with */ EXTRA = pz.hard ? 4 : 6;
     G = { steps: [], over: false, won: false };
     if (saved && Array.isArray(saved.steps)) saved.steps.forEach(function (s) { if (C[at[s.c]]) G.steps.push({ i: at[s.c], hint: !!s.h }); });
     settle(true);
@@ -678,8 +704,12 @@ a.act{text-decoration:none}
   }
   function guesses() { return G.steps.filter(function (s) { return !s.hint; }).length; }
   function hints() { return G.steps.filter(function (s) { return s.hint; }).length; }
+  // From MXS.nine any country on a shortest route is free, whether your chain uses it or not (scorecard 7: Poland was on one and
+  // cost 100). Only a wrong turn, a country on no shortest route, costs 100, and the fifth shuts the border.
+  function wrong() { return P.nine ? G.steps.filter(function (s) { return !s.hint && heat(s.i) > 0; }).length : Math.max(0, guesses() - (P.par - 1)); }
+  function left() { return P.nine ? EXTRA + 1 - wrong() : allowed() - guesses(); }
   function allowed() { return P.par - 1 + EXTRA; }
-  function score() { var v = Math.max(0, FULL - STEP * Math.max(0, guesses() - (P.par - 1)) - HINT * hints()); return P.cap && hints() ? Math.min(600, v) : v; }
+  function score() { var v = Math.max(0, FULL - STEP * wrong() - HINT * hints()); return P.cap && hints() ? Math.min(600, v) : v; }
   function have() { var h = {}; h[P.from] = 1; h[P.to] = 1; G.steps.forEach(function (s) { h[s.i] = 1; }); return h; }
   // the route through countries you've named, if there is one (fewest borders)
   function route() {
@@ -699,7 +729,7 @@ a.act{text-decoration:none}
   function settle(quiet) {
     if (G.over) return;
     if (route()) { G.over = true; G.won = true; }
-    else if (guesses() >= allowed()) { G.over = true; G.won = false; }
+    else if (left() <= 0) { G.over = true; G.won = false; }
     if (G.over && !practice) {
       save.results[dayNo] = { score: G.won ? score() : 0, par: P.par, guesses: guesses(), hints: hints(), won: G.won };
     }
@@ -854,6 +884,7 @@ a.act{text-decoration:none}
     drawn = true;
     var b = VIEW.box, w = b[2] - b[0], h = b[3] - b[1], fills = {}, sea = seaChart(box, w, h), sw = (w / (sea ? 300 : 400)).toFixed(3);
     G.steps.forEach(function (s) { var x = band(heat(s.i)); fills[s.i] = s.hint ? band(0).fill : x.fill; });
+    if (P.shut >= 0 && !way) fills[P.shut] = "url(#shut)";
     var shown = G.over ? (G.won ? route() : shortest()) : null, onShown = {};
     if (way) Object.keys(fills).forEach(function (i) { fills[i] = "#8C6B30"; }); // guesses are only darker land behind the finished route
     else if (shown && !G.won) shown.forEach(function (i) { onShown[i] = 1; });
@@ -896,15 +927,15 @@ a.act{text-decoration:none}
       labels += '<text x="' + best.x.toFixed(2) + '" y="' + best.y.toFixed(2) + '" font-size="' + best.f.toFixed(2) + '" class="' + cls + '">' + name.replace(/&/g, "&amp;") + "</text>";
     }
     if (way) label = function () {};
-    label(P.from, "lb end"); label(P.to, "lb end");
+    label(P.from, "lb end"); label(P.to, "lb end"); if (P.shut >= 0) label(P.shut, "lb shut");
     // while you play, names keep the places they have and the new one looks for its own; at the end the route goes first
-    var had = {}; had[P.from] = had[P.to] = 1;
+    var had = {}; had[P.from] = had[P.to] = had[P.shut] = 1;
     (shown || []).concat(G.steps.map(function (s) { return s.i; })).forEach(function (i) { if (!had[i]) { had[i] = 1; label(i, "lb"); } });
     // the first names can be measured before the map's font has arrived: draw once more when it has
     if (!drawMap.f && document.fonts && document.fonts.load) { drawMap.f = 1; if (!document.fonts.check("800 20px " + font)) document.fonts.load("800 20px " + font).then(function () { if (drawn) drawMap(); }, function () {}); }
     if (ties) marks = '<g fill="none" stroke-linecap="round"><path d="' + ties + '" stroke="var(--paper)" stroke-width="' + (w / 110).toFixed(3) + '"/><path d="' + ties + '" stroke="var(--ink)" stroke-width="' + (w / 260).toFixed(3) + '"/></g>';
     box.innerHTML = '<svg viewBox="0 0 ' + w.toFixed(2) + " " + h.toFixed(2) + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-      + '<defs><pattern id="hatch" width="' + (w / 60).toFixed(2) + '" height="' + (w / 60).toFixed(2) + '" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="100%" height="100%" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="' + (w / 60).toFixed(2) + '" stroke="#7a0177" stroke-width="' + (w / 120).toFixed(2) + '"/></pattern></defs>'
+      + '<defs><pattern id="shut" width="' + (w / 45).toFixed(2) + '" height="' + (w / 45).toFixed(2) + '" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="100%" height="100%" fill="#3a3530"/><line x1="0" y1="0" x2="0" y2="' + (w / 45).toFixed(2) + '" stroke="#F3C46B" stroke-width="' + (w / 90).toFixed(2) + '"/></pattern><pattern id="hatch" width="' + (w / 60).toFixed(2) + '" height="' + (w / 60).toFixed(2) + '" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="100%" height="100%" fill="var(--land)"/><line x1="0" y1="0" x2="0" y2="' + (w / 60).toFixed(2) + '" stroke="#7a0177" stroke-width="' + (w / 120).toFixed(2) + '"/></pattern></defs>'
       + (sea ? "" : '<rect width="100%" height="100%" fill="var(--sea)"/>') + '<g stroke="' + (sea ? "#2b1f0e" : "var(--land-line)") + '" stroke-width="' + sw + '" stroke-linejoin="round">' + land + "</g>" + marks
       + '<g class="lbs" stroke-width="' + (w / 160).toFixed(3) + '">' + labels + "</g></svg>";
     if (sea) box.insertBefore(sea, box.firstChild); else if (window.MXS && MXS.chart && !window.MXChart) MXS.chart(function () { if (drawn) drawMap(); });
@@ -966,9 +997,10 @@ a.act{text-decoration:none}
     $("#num").textContent = practice ? "Practice · not saved" : "No. " + dayNo + " · " + P.kind;
     $("#fromName").textContent = shortName(P.from); $("#toName").textContent = shortName(P.to);
     $("#par").textContent = P.par - 1;
-    $("#left").textContent = Math.max(0, allowed() - guesses());
+    $("#left").textContent = Math.max(0, left()); if (P.nine) $("#left").nextElementSibling.textContent = left() === 1 ? "wrong turn left" : "wrong turns left"; else $("#left").nextElementSibling.textContent = "guesses left";
+    $("#lede").innerHTML = P.shut >= 0 ? "<b>" + The(P.shut) + (/(s|Emirates)$/.test(nameOf(P.shut)) && /^the /i.test(The(P.shut)) ? " are" : " is") + " closed today.</b> Name the countries on the way round." : "Name the countries between these two, one border at a time.";
     $("#pts").textContent = fmt(score());
-    $("#parNote").textContent = "Par: " + (P.par - 1) + (P.par - 1 === 1 ? " country" : " countries") + " between, crossing " + P.par + " borders. Each guess beyond par costs " + STEP + ".";
+    $("#parNote").textContent = "Par: " + (P.par - 1) + (P.par - 1 === 1 ? " country" : " countries") + " between, crossing " + P.par + " borders. " + (P.nine ? "A wrong turn costs " : "Each guess beyond par costs ") + STEP + ".";
     var list = $("#steps");
     list.innerHTML = G.steps.map(function (s, k) {
       var b = s.hint ? { word: "Hint", fill: band(0).fill, ink: band(0).ink } : band(heat(s.i));
@@ -987,6 +1019,7 @@ a.act{text-decoration:none}
 
   function guess(i) {
     if (G.over) return;
+    if (i === P.shut) { say(nameOf(i) + " is closed today: find the way round. That one was free."); SFX.bad(); return; }
     if (i === P.from || i === P.to) { say(nameOf(i) + " is where the crossing " + (i === P.from ? "starts" : "ends") + ". Name a country in between."); SFX.bad(); return; }
     if (G.steps.some(function (s) { return s.i === i; })) { say("You've already named " + nameOf(i) + "."); SFX.bad(); return; }
     G.steps.push({ i: i, hint: false });
@@ -995,8 +1028,8 @@ a.act{text-decoration:none}
     if (G.over) return; // finish() has drawn it
     draw();
     if (b.none) { say(nameOf(i) + ": no land route connects it to this crossing." + (adj[i].length ? "" : " It has no land borders at all.")); SFX.cold(); }
-    else { say(nameOf(i) + ": " + b.word.toLowerCase() + "." + (h === 0 ? " Keep going." : "")); (h === 0 ? SFX.on : h <= 2 ? SFX.warm : SFX.cold)(); if (h === 1) turtle("peek"); }
-    if (allowed() - guesses() === 2) toast("Two guesses left.");
+    else { say(nameOf(i) + ": " + b.word.toLowerCase() + "." + (h === 0 ? " Keep going." : P.nine ? " A wrong turn: " + STEP + " points." : "")); (h === 0 ? SFX.on : h <= 2 ? SFX.warm : SFX.cold)(); if (h === 1) turtle("peek"); }
+    if (P.nine ? h > 0 && left() === 2 : left() === 2) toast(P.nine ? "Two wrong turns left." : "Two guesses left.");
   }
   function hint() {
     if (G.over) return;
@@ -1021,7 +1054,20 @@ a.act{text-decoration:none}
   }
 
   // ---------- the end ----------
+  function ways() { // how many shortest routes there are today
+    var w = []; w[P.from] = 1; for (var d = 1; d <= P.par; d++) for (var i = 0; i < N; i++) if (dist[P.from][i] === d && d + dist[i][P.to] === P.par) w[i] = adj[i].reduce(function (s, n) { return s + (dist[P.from][n] === d - 1 && d - 1 + dist[n][P.to] === P.par ? w[n] : 0); }, 0);
+    return w[P.to];
+  }
+  function The(i) { return (/^(United |Netherlands$|Central African|Gambia$|Dominican R|Republic of|Democratic R)/.test(nameOf(i)) ? "The " : "") + nameOf(i); }
+  function shareText9(sc) { // from MXS.nine: what was closed, the wrong turns, and how many ways there were
+    var w = wrong(), n = ways(), won = G.won && route().length === P.par + 1;
+    return "Mapelago Crossings No. " + dayNo + " \u{1F422} " + fmt(sc) + " points\n" + G.steps.map(function (s) { return s.hint ? "\u{1F4A1}" : band(heat(s.i)).mark; }).join("") + "\n"
+      + nameOf(P.from) + " to " + nameOf(P.to) + (P.shut >= 0 ? ", \u{1F6A7} " + nameOf(P.shut) + " closed" : "") + "\n"
+      + (G.won ? (w ? w + (w === 1 ? " wrong turn" : " wrong turns") : "No wrong turns") + (hints() ? ", " + hints() + (hints() === 1 ? " hint" : " hints") : "") + (won && n > 1 ? " \u00B7 I took 1 of " + n + " shortest ways" : " \u00B7 par " + (P.par - 1)) : "I didn't make it across") + "\n"
+      + ((window.MXCOPY && MXCOPY.invite && MXCOPY.invite.crossings) || "Can you cross it?") + " mapelago.com/crossings.html#c-" + dayNo + "-" + sc;
+  }
   function shareText() {
+    if (P.nine) return shareText9(G.won ? score() : 0);
     var marks = G.steps.map(function (s) { return s.hint ? "\u{1F4A1}" : band(heat(s.i)).mark; }).join("");
     var sc = G.won ? score() : 0;
     // the picture card names the country at each stepping stone (the text stays as it was)
@@ -1031,12 +1077,12 @@ a.act{text-decoration:none}
   }
   function showDone() {
     var d = $("#done"), r = G.won ? route() : shortest();
-    $("#doneTitle").textContent = G.won ? (guesses() <= P.par - 1 && !hints() ? "A perfect crossing" : "You made it across") : "The border stayed shut";
+    $("#doneTitle").textContent = G.won ? (!wrong() && !hints() ? "A perfect crossing" : "You made it across") : "The border stayed shut";
     $("#bigScore").textContent = fmt(G.won ? score() : 0);
     var notes = [];
     for (var k = 1; k < r.length; k++) { var nt = extraNote(r[k - 1], r[k]); if (nt) notes.push(nameOf(r[k - 1]) + "–" + nameOf(r[k]) + " (" + nt + ")"); }
     var best = shortest(), atPar = G.won && r.length === best.length;
-    $("#routeLine").textContent = (G.won ? (atPar ? "Your route, a shortest one: " : "Your route: ") : "A shortest route: ") + r.map(nameOf).join(" → ") + "." + (G.won && !atPar ? " A shortest route: " + best.map(nameOf).join(" → ") + "." : "") + (notes.length ? " It crosses " + notes.join(" and ") + ", a border that counts in practice only, never in a daily crossing." : "");
+    $("#routeLine").textContent = (G.won ? (atPar ? "Your route, a shortest one: " : "Your route: ") : "A shortest route: ") + r.map(nameOf).join(" → ") + "." + (G.won && !atPar ? " A shortest route: " + best.map(nameOf).join(" → ") + "." : "") + (P.nine && !practice && ways() > 1 ? " There were " + ways() + " shortest routes." : "") + (notes.length ? " It crosses " + notes.join(" and ") + ", a border that counts in practice only, never in a daily crossing." : "");
     if (practice) {
       $("#shareText").hidden = true; $("#shareBtn").hidden = true; $("#streakNote").hidden = true;
       var im = document.getElementById("imgBtn") || document.querySelector(".mx-img"); if (im) im.hidden = true;
@@ -1053,8 +1099,8 @@ a.act{text-decoration:none}
   }
   function finish() {
     draw(true);
-    if (G.won) { SFX.win(); turtle("swim"); say("Across in " + guesses() + (guesses() === 1 ? " guess" : " guesses") + (hints() ? " and " + hints() + (hints() === 1 ? " hint" : " hints") : "") + "."); }
-    else { SFX.lose(); say("Out of guesses. The map shows a shortest route."); }
+    if (G.won) { SFX.win(); turtle("swim"); say(P.nine ? "Across with " + (wrong() ? wrong() + (wrong() === 1 ? " wrong turn" : " wrong turns") : "no wrong turns") + "." : "Across in " + guesses() + (guesses() === 1 ? " guess" : " guesses") + (hints() ? " and " + hints() + (hints() === 1 ? " hint" : " hints") : "") + "."); }
+    else { SFX.lose(); say((P.nine ? "Five wrong turns" : "Out of guesses") + ". The map shows a shortest route."); }
     var t = $("#doneTitle"); if (t) setTimeout(function () { t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: false }); }, 50);
   }
 
@@ -1123,7 +1169,7 @@ a.act{text-decoration:none}
     if (window.MXS && MXS.newDay) MXS.newDay(function () { return !G.over && (practice || G.steps.length > 0); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (drawn) drawMap(); });
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-      window.__cross = { P: function () { return P; }, G: function () { return G; }, daily: daily, name: nameOf, at: at, dist: dist, lists: getLists(), guess: guess, hint: hint, heat: heat, C: C };
+      window.__cross = { P: function () { return P; }, G: function () { return G; }, daily: daily, name: nameOf, at: at, get dist() { return dist; }, wrong: wrong, closure: closure, ways: ways, lists: getLists(), guess: guess, hint: hint, heat: heat, C: C };
     }
   }
   init();
